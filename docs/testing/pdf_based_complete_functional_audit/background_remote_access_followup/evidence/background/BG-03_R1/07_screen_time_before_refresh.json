@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "alias": "P0",
+  "captured_host_utc": "2026-11-27T06:48:52Z",
+  "dump_exit": 0,
+  "raw_content_retained": false,
+  "per_app_identities_retained": false,
+  "usage_access": "Granted",
+  "last_usage_upload": "Nov 27, 2026 11:18 AM · 58 min ago",
+  "freshness_label": "Recent",
+  "aggregate_duration_values": [
+    "7h 50m",
+    "73h 59m",
+    "38h 45m",
+    "27h 32m",
+    "3h 6m",
+    "2h 4m",
+    "45m",
+    "29m",
+    "25m",
+    "24m",
+    "9m",
+    "3m",
+    "2m"
+  ],
+  "phase": "AFTER_SCREEN_OFF_BEFORE_MANUAL_REFRESH"
+}

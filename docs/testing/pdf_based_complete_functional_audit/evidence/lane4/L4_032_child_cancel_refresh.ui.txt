@@ -21,7 +21,7 @@ omitted_notification_nodes=0
 12|text=|desc=|id=|class=android.view.View|clickable=false|bounds=[0,275][1080,2112]
 13|text=|desc=Assistance requests
 A parent is asking to speak with you. Camera and microphone stay off until you accept and then start the session.
-ankit
+[REDACTED_ACCOUNT]
 Video assistance · expires in 8 min|id=|class=android.widget.Button|clickable=true|bounds=[48,299][1032,911]
 14|text=|desc=|id=|class=android.view.View|clickable=false|bounds=[48,911][1032,947]
 15|text=|desc=|id=|class=android.view.View|clickable=false|bounds=[48,947][1032,1097]

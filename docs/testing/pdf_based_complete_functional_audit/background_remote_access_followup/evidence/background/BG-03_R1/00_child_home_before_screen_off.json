@@ -1,0 +1,414 @@
+{
+  "action_host_utc": "2026-11-27T06:25:36Z",
+  "action": "KEYCODE_HOME",
+  "adb_exit": 0,
+  "before": {
+    "P0": {
+      "schema": 1,
+      "alias": "P0",
+      "host_utc": "2026-11-27T06:25:30Z",
+      "device_utc": "2026-11-27T06:25:30Z",
+      "clock": {
+        "device_minus_host_seconds": 0.0,
+        "confidence": "high"
+      },
+      "foreground_role": "HAVEN",
+      "power": {
+        "wakefulness": "Awake",
+        "display_state": null
+      },
+      "network": {
+        "network_state_observed": true,
+        "validated_default_network": true
+      },
+      "services": {
+        "GuardianService": {
+          "present": false
+        },
+        "LocationTrackingService": {
+          "present": false
+        },
+        "AudioAssistanceService": {
+          "present": false
+        }
+      },
+      "notifications": {
+        "present": false,
+        "matching_dump_lines": 0,
+        "contents_retained": false,
+        "observation": "package-scoped presence only; title/body/channel contents not retained"
+      },
+      "ui": {
+        "dump_exit": 0,
+        "records": [
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Refresh dashboard"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Open device"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Alerts"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Dashboard\nTab 1 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Dashboard"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Devices\nTab 2 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Devices"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Alerts\nTab 3 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Settings\nTab 4 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Settings"
+          }
+        ],
+        "dashboard_status": [
+          "Revoked",
+          "last seen 337 h ago · Nov 13, 2026 10:18 AM",
+          "last seen 330 h ago · Nov 13, 2026 5:23 PM",
+          "Online",
+          "synced 3 min ago · Nov 27, 2026 11:52 AM"
+        ],
+        "telemetry_values": [],
+        "status_values": [
+          "Revoked",
+          "100% (charging)",
+          "Device admin only",
+          "Not enforced",
+          "Online"
+        ],
+        "state_labels": [
+          "Revoked",
+          "Online"
+        ],
+        "screen_hint": "Parent Dashboard; only navigation and last-seen status retained"
+      },
+      "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+      "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE",
+      "version": {
+        "android_release": "17",
+        "android_sdk": "37",
+        "version_name": "1.0.0",
+        "version_code": "1",
+        "target_sdk": "36"
+      }
+    },
+    "C0": {
+      "schema": 1,
+      "alias": "C0",
+      "host_utc": "2026-11-27T06:25:32Z",
+      "device_utc": "2026-11-27T06:25:33Z",
+      "clock": {
+        "device_minus_host_seconds": 1.0,
+        "confidence": "high"
+      },
+      "foreground_role": "SYSTEM_LAUNCHER_OR_RECENTS",
+      "power": {
+        "wakefulness": "Awake",
+        "display_state": null
+      },
+      "network": {
+        "network_state_observed": true,
+        "validated_default_network": true
+      },
+      "services": {
+        "GuardianService": {
+          "present": true,
+          "startRequested": "true",
+          "isForeground": "true",
+          "foregroundId": "4101",
+          "app": "[REDACTED]"
+        },
+        "LocationTrackingService": {
+          "present": true,
+          "startRequested": "true",
+          "isForeground": "true",
+          "foregroundId": "4202",
+          "app": "[REDACTED]"
+        },
+        "AudioAssistanceService": {
+          "present": false
+        }
+      },
+      "notifications": {
+        "present": true,
+        "matching_dump_lines": 6,
+        "contents_retained": false,
+        "observation": "package-scoped presence only; title/body/channel contents not retained"
+      },
+      "ui": {
+        "dump_exit": 0,
+        "records": [],
+        "dashboard_status": [],
+        "telemetry_values": [],
+        "status_values": [],
+        "state_labels": [],
+        "screen_hint": "Android launcher or Recents; unrelated UI omitted"
+      },
+      "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+      "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE",
+      "version": {
+        "android_release": "12",
+        "android_sdk": "31",
+        "version_name": "1.0.0",
+        "version_code": "1",
+        "target_sdk": "36"
+      }
+    }
+  },
+  "after": {
+    "P0": {
+      "schema": 1,
+      "alias": "P0",
+      "host_utc": "2026-11-27T06:25:38Z",
+      "device_utc": "2026-11-27T06:25:39Z",
+      "clock": {
+        "device_minus_host_seconds": 1.0,
+        "confidence": "high"
+      },
+      "foreground_role": "HAVEN",
+      "power": {
+        "wakefulness": "Awake",
+        "display_state": null
+      },
+      "network": {
+        "network_state_observed": true,
+        "validated_default_network": true
+      },
+      "services": {
+        "GuardianService": {
+          "present": false
+        },
+        "LocationTrackingService": {
+          "present": false
+        },
+        "AudioAssistanceService": {
+          "present": false
+        }
+      },
+      "notifications": {
+        "present": false,
+        "matching_dump_lines": 0,
+        "contents_retained": false,
+        "observation": "package-scoped presence only; title/body/channel contents not retained"
+      },
+      "ui": {
+        "dump_exit": 0,
+        "records": [
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Refresh dashboard"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Open device"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Alerts"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Dashboard\nTab 1 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Dashboard"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Devices\nTab 2 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Devices"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Alerts\nTab 3 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Settings\nTab 4 of 4"
+          },
+          {
+            "class": "android.widget.Button",
+            "clickable": "true",
+            "enabled": "true",
+            "text": "",
+            "desc": "Settings"
+          }
+        ],
+        "dashboard_status": [
+          "Revoked",
+          "last seen 337 h ago · Nov 13, 2026 10:18 AM",
+          "last seen 330 h ago · Nov 13, 2026 5:23 PM",
+          "Online",
+          "synced 3 min ago · Nov 27, 2026 11:52 AM"
+        ],
+        "telemetry_values": [],
+        "status_values": [
+          "Revoked",
+          "100% (charging)",
+          "Device admin only",
+          "Not enforced",
+          "Online"
+        ],
+        "state_labels": [
+          "Revoked",
+          "Online"
+        ],
+        "screen_hint": "Parent Dashboard; only navigation and last-seen status retained"
+      },
+      "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+      "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE",
+      "version": {
+        "android_release": "17",
+        "android_sdk": "37",
+        "version_name": "1.0.0",
+        "version_code": "1",
+        "target_sdk": "36"
+      }
+    },
+    "C0": {
+      "schema": 1,
+      "alias": "C0",
+      "host_utc": "2026-11-27T06:25:41Z",
+      "device_utc": "2026-11-27T06:25:41Z",
+      "clock": {
+        "device_minus_host_seconds": 0.0,
+        "confidence": "high"
+      },
+      "foreground_role": "SYSTEM_LAUNCHER_OR_RECENTS",
+      "power": {
+        "wakefulness": "Awake",
+        "display_state": null
+      },
+      "network": {
+        "network_state_observed": true,
+        "validated_default_network": true
+      },
+      "services": {
+        "GuardianService": {
+          "present": true,
+          "startRequested": "true",
+          "isForeground": "true",
+          "foregroundId": "4101",
+          "app": "[REDACTED]"
+        },
+        "LocationTrackingService": {
+          "present": true,
+          "startRequested": "true",
+          "isForeground": "true",
+          "foregroundId": "4202",
+          "app": "[REDACTED]"
+        },
+        "AudioAssistanceService": {
+          "present": false
+        }
+      },
+      "notifications": {
+        "present": true,
+        "matching_dump_lines": 6,
+        "contents_retained": false,
+        "observation": "package-scoped presence only; title/body/channel contents not retained"
+      },
+      "ui": {
+        "dump_exit": 0,
+        "records": [],
+        "dashboard_status": [],
+        "telemetry_values": [],
+        "status_values": [],
+        "state_labels": [],
+        "screen_hint": "Android launcher or Recents; unrelated UI omitted"
+      },
+      "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+      "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE",
+      "version": {
+        "android_release": "12",
+        "android_sdk": "31",
+        "version_name": "1.0.0",
+        "version_code": "1",
+        "target_sdk": "36"
+      }
+    }
+  },
+  "audio_assistance_absent": true
+}

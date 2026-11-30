@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "alias": "P0",
+  "captured_host_utc": "2026-11-27T07:21:49Z",
+  "label": "Location",
+  "requested_occurrence": null,
+  "match_count": 0,
+  "matches": [],
+  "screen": {
+    "dump_exit": 0,
+    "records": [
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Back"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Refresh device"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Granted"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Location"
+      }
+    ],
+    "dashboard_status": [
+      "Online",
+      "synced 2 min ago · Nov 27, 2026 12:48 PM"
+    ],
+    "telemetry_values": [
+      "Nov 25, 2026 10:23 AM"
+    ],
+    "status_values": [
+      "Online",
+      "100% (charging)",
+      "Device admin only",
+      "Enforced on device"
+    ],
+    "state_labels": [
+      "Online",
+      "Granted"
+    ],
+    "screen_hint": "Parent Device Detail; only approved controls and status retained"
+  },
+  "performed": false,
+  "eligible_count": 0,
+  "next_step": "Inspect this projection; call again with perform only after verifying the intended visible control."
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "haven-ra-privacy-scan-v1",
+  "captured_at": "2026-11-27T09:53:26.868Z",
+  "status": "PASS",
+  "scope": "Assigned 03/05 Markdown reports and all evidence/remote files except this scan and the self-excluding manifest",
+  "scanned_file_count": 12,
+  "scanned_files": [
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\03_PARENT_INITIATED_REMOTE_ACCESS_RESULTS.md",
+      "sha256": "eb4cb16ac61460aacb72c4054aaf9816640d30a36ab554710f855f4ce2c59240",
+      "bytes": 17889
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\05_CONFIRMED_BUGS_AND_EVIDENCE.md",
+      "sha256": "34bc0bb454f846f56f2119d75d2ab3a5288415811428838cf2d531edbd2d7360",
+      "bytes": 9270
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\00_BASELINE.json",
+      "sha256": "dbbba90d41b30b76a5f7dfdf2e5ca8906036768cb154126491de37a6b2a4494f",
+      "bytes": 6012
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\FINAL_SAFETY_STATE.json",
+      "sha256": "5c9258265784ac8570240fa79f0bac05f41acbc53939c7af286197442168374c",
+      "bytes": 7817
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-01_R1.json",
+      "sha256": "599a5f126e7b91584d58cb96b7c3395c183fc5bdb91b00d29f92ae117accbfe6",
+      "bytes": 96731
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-02_R1.json",
+      "sha256": "d2a1740b1d6d92da402364a445ecef34663b63fe735e3f6768c9a46890792bba",
+      "bytes": 57389
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-03_R1.json",
+      "sha256": "62519b3d083afcb0bbca7d8715f9173cdfeb5bc81383f3874ceaebb526f1aafd",
+      "bytes": 89728
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-04_R1.json",
+      "sha256": "faedd6966e99a5b342c63a334ca88b59b39adbe0dd2005b4273511448e72f7e5",
+      "bytes": 19404
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-04_R1_SAMPLES.json",
+      "sha256": "0449f30f3fa51c30f8ed1e2824f7886f782bc557b33c84c0fa0df2dbcf069758",
+      "bytes": 70127
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-05_R1.json",
+      "sha256": "e0ea4fc00d4f2704f2d7ea44e06758899ac66ccbf70561ae52ff3884271cf58c",
+      "bytes": 34470
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-06_R1.json",
+      "sha256": "c40ae5d91f9623ac12045abe29a5776449203f7bc949ab8b4dfc3e673df1155c",
+      "bytes": 1361
+    },
+    {
+      "file": "docs\\testing\\pdf_based_complete_functional_audit\\background_remote_access_followup\\evidence\\remote\\RA-FINAL_R1.json",
+      "sha256": "57e1e66c81731cd9d7dd8319927489fd6fc9d6db96b78fd98675f8a42b7965dc",
+      "bytes": 19670
+    }
+  ],
+  "checks": [
+    "raw device serials",
+    "account names",
+    "emails",
+    "JWTs",
+    "UUID/device/session identifiers",
+    "credentials/tokens/secrets/private keys",
+    "IP addresses",
+    "coordinates",
+    "SSIDs",
+    "SDP/ICE/signaling fragments",
+    "notification content fields",
+    "unrelated package identities",
+    "raw UI XML",
+    "media extensions",
+    "media magic bytes",
+    "long base64 blobs",
+    "valid JSON"
+  ],
+  "allowed_relevant_package_identities": [
+    "com.android.permissioncontroller",
+    "com.android.systemui",
+    "com.parentcontrol.parent_control"
+  ],
+  "retained_media_bytes": 0,
+  "findings": [],
+  "note": "Findings retain only file/line/category/count, never the matched sensitive value. Manifest is excluded to avoid self-reference; it is hashed separately after creation."
+}

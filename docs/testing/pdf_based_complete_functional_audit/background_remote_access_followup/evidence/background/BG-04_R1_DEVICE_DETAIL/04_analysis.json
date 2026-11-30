@@ -1,0 +1,38 @@
+{
+  "run_id": "BG-04_R1_DEVICE_DETAIL",
+  "surface": "Device Detail",
+  "checkpoint_count": 5,
+  "requested_seconds": 130,
+  "parent_touch_events": 0,
+  "child_foreground_roles_observed": [
+    "SYSTEM_LAUNCHER_OR_RECENTS"
+  ],
+  "dashboard_status_sequence": [
+    "Online",
+    "synced 4 min ago · Nov 27, 2026 12:43 PM"
+  ],
+  "telemetry_values_sequence": [
+    "Nov 25, 2026 10:23 AM"
+  ],
+  "status_values_sequence": [
+    "Online",
+    "100% (charging)",
+    "Device admin only",
+    "Enforced on device"
+  ],
+  "state_labels_sequence": [
+    "Online",
+    "Granted"
+  ],
+  "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+  "dashboard_status_changed": false,
+  "telemetry_values_changed": false,
+  "status_values_changed": false,
+  "state_labels_changed": false,
+  "dashboard_absolute_last_seen_values": [
+    "Nov 27, 2026 12:43 PM"
+  ],
+  "dashboard_absolute_last_seen_changed": false,
+  "data_change_observed": false,
+  "interpretation": "No projected data value changed during the no-touch window; this is not backend receipt proof."
+}

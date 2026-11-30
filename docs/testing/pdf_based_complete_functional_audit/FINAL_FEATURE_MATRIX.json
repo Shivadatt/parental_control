@@ -1,0 +1,3733 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-27T09:51:23+05:30",
+  "audit": "HAVEN PDF-based complete real-time two-device functional audit",
+  "repository": "D:\\parentcontrol_app",
+  "runtime_dates": [
+    "2026-11-26",
+    "2026-11-27"
+  ],
+  "benchmark": "AirDroid_Parental_Control_Complete_Feature_Guide_Hinglish.pdf",
+  "pdf_requirement_count": 104,
+  "source_mapping_counts": {
+    "implemented_in_source_only": 29,
+    "partial_or_ambiguous": 32,
+    "not_located": 38,
+    "reference_or_scope_rule": 5
+  },
+  "official_test_count": 112,
+  "status_counts": {
+    "PASS": 23,
+    "PARTIAL": 27,
+    "FAIL": 4,
+    "BLOCKED": 21,
+    "NOT TESTED": 2,
+    "NOT IMPLEMENTED": 35,
+    "NOT APPLICABLE": 0
+  },
+  "group_counts": {
+    "ENV": {
+      "total": 4,
+      "PASS": 1,
+      "PARTIAL": 3,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 0,
+      "NOT APPLICABLE": 0
+    },
+    "DASH": {
+      "total": 4,
+      "PASS": 3,
+      "PARTIAL": 0,
+      "FAIL": 0,
+      "BLOCKED": 1,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 0,
+      "NOT APPLICABLE": 0
+    },
+    "USG": {
+      "total": 6,
+      "PASS": 0,
+      "PARTIAL": 4,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 1,
+      "NOT IMPLEMENTED": 1,
+      "NOT APPLICABLE": 0
+    },
+    "APP": {
+      "total": 16,
+      "PASS": 0,
+      "PARTIAL": 0,
+      "FAIL": 2,
+      "BLOCKED": 7,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 7,
+      "NOT APPLICABLE": 0
+    },
+    "POL": {
+      "total": 8,
+      "PASS": 1,
+      "PARTIAL": 2,
+      "FAIL": 0,
+      "BLOCKED": 5,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 0,
+      "NOT APPLICABLE": 0
+    },
+    "LOC": {
+      "total": 13,
+      "PASS": 7,
+      "PARTIAL": 3,
+      "FAIL": 0,
+      "BLOCKED": 2,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 1,
+      "NOT APPLICABLE": 0
+    },
+    "CAM": {
+      "total": 7,
+      "PASS": 2,
+      "PARTIAL": 1,
+      "FAIL": 1,
+      "BLOCKED": 1,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 2,
+      "NOT APPLICABLE": 0
+    },
+    "AUD": {
+      "total": 7,
+      "PASS": 1,
+      "PARTIAL": 3,
+      "FAIL": 1,
+      "BLOCKED": 0,
+      "NOT TESTED": 1,
+      "NOT IMPLEMENTED": 1,
+      "NOT APPLICABLE": 0
+    },
+    "MIR": {
+      "total": 3,
+      "PASS": 0,
+      "PARTIAL": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 3,
+      "NOT APPLICABLE": 0
+    },
+    "NTF": {
+      "total": 4,
+      "PASS": 1,
+      "PARTIAL": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 3,
+      "NOT APPLICABLE": 0
+    },
+    "SOC": {
+      "total": 3,
+      "PASS": 0,
+      "PARTIAL": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 3,
+      "NOT APPLICABLE": 0
+    },
+    "IMG": {
+      "total": 2,
+      "PASS": 1,
+      "PARTIAL": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 1,
+      "NOT APPLICABLE": 0
+    },
+    "CALL": {
+      "total": 2,
+      "PASS": 0,
+      "PARTIAL": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 2,
+      "NOT APPLICABLE": 0
+    },
+    "WEB": {
+      "total": 5,
+      "PASS": 1,
+      "PARTIAL": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 4,
+      "NOT APPLICABLE": 0
+    },
+    "ALT": {
+      "total": 11,
+      "PASS": 0,
+      "PARTIAL": 1,
+      "FAIL": 0,
+      "BLOCKED": 4,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 6,
+      "NOT APPLICABLE": 0
+    },
+    "BG": {
+      "total": 7,
+      "PASS": 1,
+      "PARTIAL": 5,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 1,
+      "NOT APPLICABLE": 0
+    },
+    "PRV": {
+      "total": 8,
+      "PASS": 3,
+      "PARTIAL": 4,
+      "FAIL": 0,
+      "BLOCKED": 1,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 0,
+      "NOT APPLICABLE": 0
+    },
+    "FIN": {
+      "total": 2,
+      "PASS": 1,
+      "PARTIAL": 1,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT TESTED": 0,
+      "NOT IMPLEMENTED": 0,
+      "NOT APPLICABLE": 0
+    }
+  },
+  "devices": {
+    "parent": {
+      "serial": "emulator-5554",
+      "model": "sdk_gphone64_x86_64",
+      "android_api": "17/37",
+      "package": "com.parentcontrol.parent_control",
+      "version": "1.0.0 (1)",
+      "final_availability": "offline after disk-space emulator shutdown"
+    },
+    "child": {
+      "serial": "5HXWRGQ4IFU8WS4T",
+      "model": "RMX2161",
+      "android_api": "12/31",
+      "package": "com.parentcontrol.parent_control",
+      "version": "1.0.0 (1)",
+      "final_state": "Launcher foreground; Guardian/Location services only; camera/recording/playback inactive; validated network"
+    }
+  },
+  "confirmed_defects": [
+    {
+      "id": "BUG-001",
+      "severity": "High",
+      "title": "Delayed Child capture release after Parent End",
+      "measured_seconds": {
+        "video": 52.624,
+        "audio": 51.051
+      }
+    },
+    {
+      "id": "BUG-002",
+      "severity": "High",
+      "title": "Installed-app snapshot rejected wholesale by package-name validation",
+      "observed": {
+        "installed": 343,
+        "accepted": 341,
+        "rejected": 2
+      }
+    },
+    {
+      "id": "BUG-003",
+      "severity": "Medium",
+      "title": "Same-process remote assistance can retain a stale revoked device target"
+    }
+  ],
+  "configuration_and_environment_gaps": [
+    {
+      "id": "CONFIG-001",
+      "classification": "configuration gap",
+      "title": "No TURN relay configured"
+    },
+    {
+      "id": "LIMIT-001",
+      "classification": "capability limit",
+      "title": "Device Admin only; Device Owner unavailable"
+    },
+    {
+      "id": "ENV-001",
+      "classification": "final verification limitation",
+      "title": "Parent emulator offline after disk-space shutdown"
+    }
+  ],
+  "evidence_validation": {
+    "generated_at": "2026-11-27T09:45:32+05:30",
+    "status": "PASS",
+    "lanes": {
+      "lane2": "PASS",
+      "lane3": "PASS",
+      "lane4": "PASS"
+    },
+    "privacy_findings": 0,
+    "hash_mismatches": 0
+  },
+  "final_verification": {
+    "schema_version": 1,
+    "measured_at": "2026-11-27T09:43:55+05:30",
+    "repository": "D:\\parentcontrol_app",
+    "git": {
+      "branch": "main",
+      "head": "03a2f7084bd09b131b5d91d1c64fcb94e45eac6b",
+      "mutation_performed": false,
+      "authorized_change_root": "docs/testing/pdf_based_complete_functional_audit/",
+      "confinement_status": "PASS",
+      "paths_outside_authorized_root": [],
+      "final_status_measured_at": "2026-11-27T09:46:32+05:30",
+      "changed_path_count": 44,
+      "tracked_changed_path_count": 26,
+      "untracked_path_count": 18,
+      "note": "All tracked and untracked changes are confined to the authorized audit directory."
+    },
+    "devices": {
+      "parent": {
+        "serial": "emulator-5554",
+        "model": "sdk_gphone64_x86_64",
+        "android_api": "17/37",
+        "package": "com.parentcontrol.parent_control",
+        "version": "1.0.0 (1)",
+        "connected_at_final_check": false,
+        "availability": "offline",
+        "reason": "Emulator shut down after restart/disk-space pressure; final current UI/native state could not be re-verified.",
+        "fin_01_status": "PARTIAL"
+      },
+      "child": {
+        "serial": "5HXWRGQ4IFU8WS4T",
+        "model": "RMX2161",
+        "android_api": "12/31",
+        "package": "com.parentcontrol.parent_control",
+        "version": "1.0.0 (1)",
+        "connected_at_final_check": true,
+        "state_measured_at": "2026-11-27T09:23:26+05:30",
+        "foreground": "Launcher",
+        "screen": "awake",
+        "services": [
+          "GuardianService",
+          "LocationTrackingService"
+        ],
+        "audio_assistance_service_running": false,
+        "camera_open": false,
+        "camera_package_in_active_clients": false,
+        "recording_active": false,
+        "playback_active": false,
+        "camera_app_op": "allow",
+        "microphone_app_op": "allow",
+        "state_interpretation": "Permissions remain granted; grants are not active-capture proof. No active camera, recording or playback was observed.",
+        "evidence": [
+          "evidence/lane2/FINAL_AUDIT_child.json",
+          "evidence/lane2/FINAL_AUDIT_child.txt",
+          "evidence/lane2/FINAL_AUDIT_child_network_settings.json",
+          "evidence/lane2/FINAL_AUDIT_child_connectivity.json",
+          "evidence/lane2/FINAL_AUDIT_child_ping.json"
+        ]
+      }
+    },
+    "network": {
+      "child_airplane_mode": false,
+      "child_low_power": false,
+      "child_wifi_enabled": true,
+      "child_mobile_data_enabled": true,
+      "child_default_network_validated": true,
+      "child_ping_packet_loss_percent": 0,
+      "turn_configured": false,
+      "turn_note": "Both media runs displayed Relay not configured; tested-network STUN media is not restrictive-network reliability proof."
+    },
+    "system_disk": {
+      "drive": "C:",
+      "measured_at": "2026-11-27T09:43:55+05:30",
+      "available_1024_byte_blocks": 3315476,
+      "available_bytes": 3395047424,
+      "capacity_percent": 99,
+      "note": "No destructive cleanup or snapshot deletion was attempted."
+    },
+    "official_test_reconciliation": {
+      "official_test_count": 112,
+      "lane_aliases_counted_separately": false,
+      "status_counts": {
+        "PASS": 23,
+        "PARTIAL": 27,
+        "FAIL": 4,
+        "BLOCKED": 21,
+        "NOT TESTED": 2,
+        "NOT IMPLEMENTED": 35,
+        "NOT APPLICABLE": 0
+      },
+      "confirmed_defect_count": 3,
+      "defect_severity_counts": {
+        "High": 2,
+        "Medium": 1
+      }
+    },
+    "evidence_validation": {
+      "generated_at": "2026-11-27T09:45:32+05:30",
+      "status": "PASS",
+      "lanes": {
+        "lane2": "PASS",
+        "lane3": "PASS",
+        "lane4": "PASS"
+      },
+      "privacy_findings": 0,
+      "hash_mismatches": 0,
+      "invalid_json": 0,
+      "missing_outputs": 0
+    },
+    "final_output_validation": {
+      "status": "PASS",
+      "required_report_count": 11,
+      "required_reports_missing": 0,
+      "official_test_count": 112,
+      "unique_official_ids": 112,
+      "plan_matrix_status_mismatches": 0,
+      "missing_test_evidence_paths": 0,
+      "stale_planning_state_remaining": false
+    },
+    "safety": {
+      "remediation_performed": false,
+      "application_source_modified": false,
+      "kotlin_modified": false,
+      "manifest_or_gradle_modified": false,
+      "dependencies_modified": false,
+      "backend_schema_rls_rpc_or_functions_modified": false,
+      "backend_deployed": false,
+      "credentials_tokens_or_device_secrets_manually_changed": false,
+      "existing_accounts_pairing_permissions_or_user_data_manually_changed_or_purged": false,
+      "device_owner_provisioned": false,
+      "privileged_permissions_granted_or_revoked": false,
+      "deletion_purge_uninstall_reinstall_or_factory_reset_performed": false,
+      "modified_apk_built_or_installed": false,
+      "covert_capture_performed": false,
+      "qa_test_zone_live_preserved": true
+    }
+  },
+  "tests": [
+    {
+      "id": "ENV-01",
+      "group": "ENV",
+      "number": 1,
+      "pdf_reference": "p2 §1; p6 §12; p7 accuracy",
+      "feature": "Identity/version/platform; C37, C48, C51, C59",
+      "title": "Identity/version/platform",
+      "source_anchors": [
+        "C37",
+        "C48",
+        "C51",
+        "C59"
+      ],
+      "parent_steps": "Open Settings/device details; record actual model, OS, package/app version, selected family/device and network.",
+      "child_steps": "Open This phone/Settings; record actual model, OS, package/app version and network.",
+      "preconditions": "`BASE`; no install/update.",
+      "permissions": "Read-only app/device information.",
+      "expected": "Both ends report actual installed build and Android platform; no historical identifier is assumed current.",
+      "evidence_needed": "`EVIDENCE-BASE`; branch/HEAD read-only record and version/OS on both ends.",
+      "safety": "`SAFE`; no credential/config display.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Both installed builds, serials, models, Android/API levels and app versions were read directly on the two devices.",
+      "evidence": [
+        "evidence/lane2/BG_ENV_parent_identity.txt",
+        "evidence/lane2/BG_ENV_child_identity.txt",
+        "evidence/lane2/POST_BG06_parent.txt",
+        "evidence/lane2/POST_BG06_child.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ENV-02",
+      "group": "ENV",
+      "number": 2,
+      "pdf_reference": "p2 §1; p6 §12",
+      "feature": "Existing binding/family relationship; C48, C55, C56",
+      "title": "Existing binding/family relationship",
+      "source_anchors": [
+        "C48",
+        "C55",
+        "C56"
+      ],
+      "parent_steps": "Open Family and linked Child/device; verify existing owner/member/device state.",
+      "child_steps": "Open Child ID/Requests; verify existing linked family/device state without copying ID into evidence.",
+      "preconditions": "`BASE`; existing pairing only.",
+      "permissions": "Authenticated existing sessions; no new pairing permission.",
+      "expected": "Same approved family/Child/device is visible at both ends; no request or relink is created.",
+      "evidence_needed": "`EVIDENCE-BASE` with identifiers redacted; relationship status both ends.",
+      "safety": "`SAFE`; no QR/ID retention, sign-out, unlink or re-pair.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "The existing family/Child/device relationship was visible at both ends; cryptographic pairing and re-pairing were not exercised.",
+      "evidence": [
+        "evidence/lane2/BG02_device_detail.ui.txt",
+        "evidence/lane2/BG02_child_final_visible.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ENV-03",
+      "group": "ENV",
+      "number": 3,
+      "pdf_reference": "p5 §9; p6 §11–12",
+      "feature": "OEM keep-alive/network baseline; C36, C39–C41",
+      "title": "OEM keep-alive/network baseline",
+      "source_anchors": [
+        "C36",
+        "C39",
+        "C41"
+      ],
+      "parent_steps": "Record network type and Parent connectivity/error state.",
+      "child_steps": "Using ordinary Android Settings, inspect battery optimization, power saver, autostart/background run, Data Saver/background data, Wi-Fi sleep and recent-app cleanup state where exposed.",
+      "preconditions": "`BASE`; Settings UI accessible.",
+      "permissions": "Read-only Android Settings; no privileged grant.",
+      "expected": "Actual OEM states and unavailable settings are recorded; HAVEN service state is not misreported as OEM exemption.",
+      "evidence_needed": "`EVIDENCE-BASE`; sanitized Settings screens and exact OEM labels/version.",
+      "safety": "`SAFE`; do not toggle or exempt anything.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Network/power/background baselines were captured, but not every Realme autostart/keep-alive setting was exposed read-only.",
+      "evidence": [
+        "evidence/lane2/BG_ENV_parent_identity.txt",
+        "evidence/lane2/BG_ENV_child_identity.txt",
+        "evidence/lane2/POST_BG06_parent.txt",
+        "evidence/lane2/POST_BG06_child.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ENV-04",
+      "group": "ENV",
+      "number": 4,
+      "pdf_reference": "p5 §10; p6 §12–13",
+      "feature": "Permission/capability baseline; C05, C36–C38, C59",
+      "title": "Permission/capability baseline",
+      "source_anchors": [
+        "C05",
+        "C36",
+        "C38",
+        "C59"
+      ],
+      "parent_steps": "Open device permission tiles; record every shown/unknown state.",
+      "child_steps": "Open Rules/Settings permission cards; compare with actual Android Settings/App info read-only.",
+      "preconditions": "`BASE`; no permission prompt accepted.",
+      "permissions": "`PERM-BASE`.",
+      "expected": "Parent and Child displayed states match actual reported capability; unknown is not presented as granted; Accessibility/Notification/MediaProjection absence is explicit.",
+      "evidence_needed": "`EVIDENCE-BASE`; side-by-side state matrix, no permission changes.",
+      "safety": "`SAFE`; no grant/revoke, Device Owner provisioning or OS bypass.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Principal permissions and capability gates were compared; Parent microphone remained unknown and MediaProjection absence was surface-confirmed only.",
+      "evidence": [
+        "evidence/lane2/BG_ENV_parent_identity.txt",
+        "evidence/lane2/BG_ENV_child_identity.txt",
+        "evidence/lane2/POST_BG06_parent.txt",
+        "evidence/lane2/POST_BG06_child.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "DASH-01",
+      "group": "DASH",
+      "number": 1,
+      "pdf_reference": "p2 §1–2",
+      "feature": "Parent navigation/reports; C01, C02, C05",
+      "title": "Parent navigation/reports",
+      "source_anchors": [
+        "C01",
+        "C02",
+        "C05"
+      ],
+      "parent_steps": "Open Dashboard, Devices, Alerts, Settings; open linked device and each available feature link.",
+      "child_steps": "Keep existing Child session unchanged; observe no unintended request.",
+      "preconditions": "`BASE`.",
+      "permissions": "Existing authenticated Parent session.",
+      "expected": "Navigation reaches actual HAVEN surfaces; absent PDF features are not represented by unrelated screens.",
+      "evidence_needed": "`EVIDENCE-BASE`; route/screens and selected device.",
+      "safety": "`SAFE`; avoid revoke/recovery controls.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Dashboard, Devices, Alerts, Settings, device details and Family navigation reached the actual HAVEN surfaces.",
+      "evidence": [
+        "evidence/lane4/L4_002_dashboard.ui.txt",
+        "evidence/lane4/L4_003_dashboard_refreshed.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt",
+        "evidence/lane2/BG02_device_detail.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "DASH-02",
+      "group": "DASH",
+      "number": 2,
+      "pdf_reference": "p2 §2; p6 limitations",
+      "feature": "Device health/presence/policy summary; C02–C07",
+      "title": "Device health/presence/policy summary",
+      "source_anchors": [
+        "C02",
+        "C07"
+      ],
+      "parent_steps": "Record device name, presence, last seen, battery, enforcement, policy version and permission gaps; pull-to-refresh.",
+      "child_steps": "Record current service/heartbeat state without opening a new session.",
+      "preconditions": "`BASE`; current telemetry available.",
+      "permissions": "Heartbeat/network; permission reporting.",
+      "expected": "Displayed values are internally consistent and timestamped; heartbeat freshness is not inferred from battery or service notification alone.",
+      "evidence_needed": "`EVIDENCE-BASE`; before/after values and Child heartbeat/service evidence.",
+      "safety": "`SAFE`; no manufactured telemetry.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Active/revoked records, heartbeat freshness, battery, policy version, enforcement and permission warnings were inspected.",
+      "evidence": [
+        "evidence/lane4/L4_002_dashboard.ui.txt",
+        "evidence/lane4/L4_003_dashboard_refreshed.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt",
+        "evidence/lane2/BG02_device_detail.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "DASH-03",
+      "group": "DASH",
+      "number": 3,
+      "pdf_reference": "p6 §11; p2 reports caveat",
+      "feature": "Cached/offline/error distinction; C02, C03, C06",
+      "title": "Cached/offline/error distinction",
+      "source_anchors": [
+        "C02",
+        "C03",
+        "C06"
+      ],
+      "parent_steps": "If ordinary offline/error state already exists, observe banners and retained data; otherwise inspect loading/error behavior without inducing outage.",
+      "child_steps": "Record actual network/service state at same time.",
+      "preconditions": "`BASE`; natural offline/error state or read-only inspection only.",
+      "permissions": "Network state observation.",
+      "expected": "Stale cached data and offline/error are distinguishable from fresh online telemetry; no false Online claim.",
+      "evidence_needed": "`EVIDENCE-BASE`; timestamps, cached values and network state.",
+      "safety": "`SAFE`; network interruption only under BG-07 authorization.",
+      "testability": "CONDITIONAL—existing state",
+      "status": "BLOCKED",
+      "runtime_basis": "No approved reversible offline/error path was available; cached/offline behavior was not induced.",
+      "evidence": [
+        "evidence/lane4/L4_002_dashboard.ui.txt",
+        "evidence/lane4/L4_003_dashboard_refreshed.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt",
+        "evidence/lane2/BG02_device_detail.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "DASH-04",
+      "group": "DASH",
+      "number": 4,
+      "pdf_reference": "p2 §1; p6 §12",
+      "feature": "Family/member/device overview; C55",
+      "title": "Family/member/device overview",
+      "source_anchors": [
+        "C55"
+      ],
+      "parent_steps": "Open Family details, guardians, children and linked devices; inspect retention summary.",
+      "child_steps": "Confirm linked family/device on Child home.",
+      "preconditions": "`BASE`.",
+      "permissions": "Existing family membership.",
+      "expected": "Existing relationship and device health are visible; no directory search, chat, SOS or unlink action is exercised.",
+      "evidence_needed": "`EVIDENCE-BASE`; family/device sections both ends.",
+      "safety": "`SAFE`; no unlink or pairing controls.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Family owner/member/device and retention overview matched the existing relationship; no pairing or unlink action was used.",
+      "evidence": [
+        "evidence/lane4/L4_002_dashboard.ui.txt",
+        "evidence/lane4/L4_003_dashboard_refreshed.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt",
+        "evidence/lane2/BG02_device_detail.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "USG-01",
+      "group": "USG",
+      "number": 1,
+      "pdf_reference": "p2 §2; p7 snapshot",
+      "feature": "Daily app usage; C12, C13, C20, C28, C38",
+      "title": "Daily app usage",
+      "source_anchors": [
+        "C12",
+        "C13",
+        "C20",
+        "C28",
+        "C38"
+      ],
+      "parent_steps": "Open Screen time; select Today; record totals, per-app durations, last-used times and last upload.",
+      "child_steps": "Use a pre-approved ordinary app for a short measured interval, then return Home; record Usage Access and upload time.",
+      "preconditions": "`BASE`; Usage Access already granted; policy permits test app.",
+      "permissions": "Usage Access; background sync/network.",
+      "expected": "Today totals reflect real foreground use within upload interval; report depth is duration/last-used, not private content.",
+      "evidence_needed": "`EVIDENCE-BASE`; measured interval, UsageStats-backed values, upload timestamp.",
+      "safety": "`SAFE`; no personal/private app content; no permission change.",
+      "testability": "CONDITIONAL—existing permission",
+      "status": "PARTIAL",
+      "runtime_basis": "Daily totals and per-app durations rendered from Usage Access data, but no controlled foreground-use interval was executed.",
+      "evidence": [
+        "evidence/lane4/L4_006_screen_time_settled.ui.txt",
+        "evidence/lane4/L4_007_usage_today.ui.txt",
+        "evidence/lane4/L4_007_usage_refreshed.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "USG-02",
+      "group": "USG",
+      "number": 2,
+      "pdf_reference": "p2 §2",
+      "feature": "Weekly activity; C12, C13",
+      "title": "Weekly activity",
+      "source_anchors": [
+        "C12",
+        "C13"
+      ],
+      "parent_steps": "Select Last 7 days; record total and per-app aggregation; compare available daily data.",
+      "child_steps": "Leave normal background sync running; record upload state.",
+      "preconditions": "`BASE`; existing 7-day data or newly accumulated ordinary use.",
+      "permissions": "Usage Access; network.",
+      "expected": "Seven-day aggregation matches available daily records and labels its period; missing days are not fabricated.",
+      "evidence_needed": "`EVIDENCE-BASE`; period, totals and Child upload evidence.",
+      "safety": "`SAFE`; no backend record fabrication.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Last-7-day totals and period switching rendered; completeness was not independently reconstructed from raw events.",
+      "evidence": [
+        "evidence/lane4/L4_006_screen_time_settled.ui.txt",
+        "evidence/lane4/L4_007_usage_today.ui.txt",
+        "evidence/lane4/L4_007_usage_refreshed.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "USG-03",
+      "group": "USG",
+      "number": 3,
+      "pdf_reference": "p2 §2",
+      "feature": "Most-used/app list; C08, C12, C19, C20",
+      "title": "Most-used/app list",
+      "source_anchors": [
+        "C08",
+        "C12",
+        "C19",
+        "C20"
+      ],
+      "parent_steps": "Compare per-app usage ordering and installed-app labels for ordinary test apps.",
+      "child_steps": "Record installed test app label/package and actual short use.",
+      "preconditions": "`BASE`; known pre-installed test app.",
+      "permissions": "Usage Access; package inventory.",
+      "expected": "Most-used ordering and labels correspond to observed duration/snapshot; system/unknown labels are handled honestly.",
+      "evidence_needed": "`EVIDENCE-BASE`; selected rows and Child app/usage evidence.",
+      "safety": "`SAFE`; no install or personal app inspection.",
+      "testability": "CONDITIONAL—existing app",
+      "status": "PARTIAL",
+      "runtime_basis": "Per-app rows and last-used values rendered, but the installed-app snapshot failure prevents a complete inventory-backed comparison.",
+      "evidence": [
+        "evidence/lane4/L4_006_screen_time_settled.ui.txt",
+        "evidence/lane4/L4_007_usage_today.ui.txt",
+        "evidence/lane4/L4_007_usage_refreshed.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "USG-04",
+      "group": "USG",
+      "number": 4,
+      "pdf_reference": "p6 §11; p2 report depth",
+      "feature": "Stale usage reporting; C12, C13, C39",
+      "title": "Stale usage reporting",
+      "source_anchors": [
+        "C12",
+        "C13",
+        "C39"
+      ],
+      "parent_steps": "Record last upload and stale warning; refresh Screen time and Dashboard separately.",
+      "child_steps": "Record last successful usage upload and Guardian status.",
+      "preconditions": "`BASE`; existing upload age observable.",
+      "permissions": "Usage Access; network/service status.",
+      "expected": "UI identifies stale/unknown upload age and refresh does not relabel old data as new.",
+      "evidence_needed": "`EVIDENCE-BASE`; last-upload timestamps and before/after display.",
+      "safety": "`SAFE`; do not force-stop or revoke Usage Access.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "The UI exposed upload age; Refresh did not advance the upload timestamp or prove a newly completed usage upload.",
+      "evidence": [
+        "evidence/lane4/L4_006_screen_time_settled.ui.txt",
+        "evidence/lane4/L4_007_usage_today.ui.txt",
+        "evidence/lane4/L4_007_usage_refreshed.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "USG-05",
+      "group": "USG",
+      "number": 5,
+      "pdf_reference": "p5–6 background; p2 activity",
+      "feature": "Background usage upload; C28, C39",
+      "title": "Background usage upload",
+      "source_anchors": [
+        "C28",
+        "C39"
+      ],
+      "parent_steps": "Keep Parent Screen time open; note pre-upload time.",
+      "child_steps": "Use approved app briefly, navigate Home, wait normal 60-minute upload interval or existing scheduled upload.",
+      "preconditions": "`BASE`; background service active; sufficient authorized wait.",
+      "permissions": "Usage Access; background execution/network.",
+      "expected": "A successful background upload advances server-reported usage without manually reopening Child for the upload.",
+      "evidence_needed": "`EVIDENCE-BASE`; Child background/service/network and Parent new upload time/data.",
+      "safety": "`SAFE`; do not treat service notification alone as upload proof.",
+      "testability": "CONDITIONAL—existing service",
+      "status": "NOT TESTED",
+      "runtime_basis": "A controlled background usage upload was not observed; report rendering is not credited as upload proof.",
+      "evidence": [
+        "evidence/lane4/L4_006_screen_time_settled.ui.txt",
+        "evidence/lane4/L4_007_usage_today.ui.txt",
+        "evidence/lane4/L4_007_usage_refreshed.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "USG-06",
+      "group": "USG",
+      "number": 6,
+      "pdf_reference": "p2 §2",
+      "feature": "Per-app mobile-data usage; C20, C37",
+      "title": "Per-app mobile-data usage",
+      "source_anchors": [
+        "C20",
+        "C37"
+      ],
+      "parent_steps": "Inspect Screen time and device statistics for mobile-data columns/views.",
+      "child_steps": "Inspect available HAVEN screens for per-app data usage.",
+      "preconditions": "`BASE`.",
+      "permissions": "No additional permission; NetworkStats not mapped.",
+      "expected": "No HAVEN mobile-data report is found; foreground duration is not mislabeled as data usage. Confirm absence before `NOT IMPLEMENTED`.",
+      "evidence_needed": "`EVIDENCE-BASE`; both ends' available report surfaces and labels.",
+      "safety": "`SAFE`; do not install a data monitor or change network settings.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No per-app mobile-data usage report was found; foreground duration was not substituted for network-data usage.",
+      "evidence": [
+        "evidence/lane4/L4_006_screen_time_settled.ui.txt",
+        "evidence/lane4/L4_007_usage_today.ui.txt",
+        "evidence/lane4/L4_007_usage_refreshed.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-01",
+      "group": "APP",
+      "number": 1,
+      "pdf_reference": "p2 §3",
+      "feature": "Installed-app inventory; C08, C19, C28, C39",
+      "title": "Installed-app inventory",
+      "source_anchors": [
+        "C08",
+        "C19",
+        "C28",
+        "C39"
+      ],
+      "parent_steps": "Open Restrictions installed-app section; record snapshot age, count, labels and selected test packages.",
+      "child_steps": "Record actual pre-installed ordinary apps and last snapshot upload.",
+      "preconditions": "`BASE`; existing inventory.",
+      "permissions": "Package query/upload; network.",
+      "expected": "Parent inventory corresponds to Child snapshot and shows staleness/limits honestly.",
+      "evidence_needed": "`EVIDENCE-BASE`; package labels redacted as needed, counts and upload time.",
+      "safety": "`SAFE`; no app install/uninstall.",
+      "testability": "FEASIBLE—read-only",
+      "status": "FAIL",
+      "runtime_basis": "Parent showed no installed-app snapshot because the Child upload was rejected wholesale: 343 installed, 341 accepted, 2 rejected.",
+      "evidence": [
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": [
+        "BUG-002"
+      ]
+    },
+    {
+      "id": "APP-02",
+      "group": "APP",
+      "number": 2,
+      "pdf_reference": "p2 §3",
+      "feature": "Inventory search/completeness; C08, C09",
+      "title": "Inventory search/completeness",
+      "source_anchors": [
+        "C08",
+        "C09"
+      ],
+      "parent_steps": "Search known test app; inspect unfiltered/search limits and snapshot warnings.",
+      "child_steps": "Compare actual package presence without exposing personal apps.",
+      "preconditions": "`BASE`; known pre-installed test app.",
+      "permissions": "Inventory reporting.",
+      "expected": "Search finds known package; limited list is not presented as complete inventory; stale snapshot is identified.",
+      "evidence_needed": "`EVIDENCE-BASE`; query/result and snapshot timestamp.",
+      "safety": "`SAFE`; no package changes.",
+      "testability": "FEASIBLE—read-only",
+      "status": "FAIL",
+      "runtime_basis": "Inventory search/completeness could not be demonstrated without an accepted Parent snapshot; the producer/validator mismatch is BUG-002.",
+      "evidence": [
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": [
+        "BUG-002"
+      ]
+    },
+    {
+      "id": "APP-03",
+      "group": "APP",
+      "number": 3,
+      "pdf_reference": "p2 §3; p7 limits",
+      "feature": "Block selected app; C08–C10, C18",
+      "title": "Block selected app",
+      "source_anchors": [
+        "C08",
+        "C10",
+        "C18"
+      ],
+      "parent_steps": "Record original policy; if authorized, block one ordinary non-protected test app and save.",
+      "child_steps": "Observe downloaded version and actual app suspension/launch result; do not alter policy.",
+      "preconditions": "`BASE`; owner-approved reversible policy; test app nonessential.",
+      "permissions": "Device Owner for enforcement; Guardian/network.",
+      "expected": "Policy reaches Child and Android actually suspends target while rule active; save/ack alone is insufficient.",
+      "evidence_needed": "`EVIDENCE-BASE`; original/new policy IDs/versions, Child DPM result and blocked launch.",
+      "safety": "`SAFE`; exact authorized restoration; no Device Owner provisioning.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "Actual package suspension requires Device Owner, which is unavailable; no policy mutation was performed.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-04",
+      "group": "APP",
+      "number": 4,
+      "pdf_reference": "p2 §3",
+      "feature": "Unblock selected app; C08–C10, C18",
+      "title": "Unblock selected app",
+      "source_anchors": [
+        "C08",
+        "C10",
+        "C18"
+      ],
+      "parent_steps": "After APP-03, if authorized, remove block and save.",
+      "child_steps": "Observe restoration and launch of same test app.",
+      "preconditions": "APP-03 completed; original state known.",
+      "permissions": "Device Owner; Guardian/network.",
+      "expected": "Target is restored through DPM and becomes launchable; correlated enforcement report matches new policy.",
+      "evidence_needed": "`EVIDENCE-BASE`; policy correlation, DPM state and launch.",
+      "safety": "`SAFE`; restore exact original policy; no protected app target.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "Actual package restoration could not be tested without a managed blocked state and Device Owner.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-05",
+      "group": "APP",
+      "number": 5,
+      "pdf_reference": "p2 §3",
+      "feature": "Shared selected-app allowance; C17, C43",
+      "title": "Shared selected-app allowance",
+      "source_anchors": [
+        "C17",
+        "C43"
+      ],
+      "parent_steps": "Inspect limit editors for a combined budget over a selected group.",
+      "child_steps": "Inspect received policy fields for selected-group allowance.",
+      "preconditions": "`BASE`.",
+      "permissions": "Usage Access alone cannot provide group-budget enforcement.",
+      "expected": "No shared selected-app allowance workflow/schema is found; device-wide quota is not accepted as equivalent.",
+      "evidence_needed": "`EVIDENCE-BASE`; editor/policy fields and absence confirmation.",
+      "safety": "`SAFE`; do not substitute a different limit.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No shared selected-app combined allowance control or payload was found.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-06",
+      "group": "APP",
+      "number": 6,
+      "pdf_reference": "p2 §3",
+      "feature": "Individual per-app time budget; C14, C43",
+      "title": "Individual per-app time budget",
+      "source_anchors": [
+        "C14",
+        "C43"
+      ],
+      "parent_steps": "Inspect per-app editor for time-budget field distinct from schedule.",
+      "child_steps": "Inspect app-rule payload for budget field.",
+      "preconditions": "`BASE`.",
+      "permissions": "Usage Access; policy schema.",
+      "expected": "Only block state/windows are available; no per-app minute budget is found.",
+      "evidence_needed": "`EVIDENCE-BASE`; editor and received rule structure.",
+      "safety": "`SAFE`; do not call a schedule a usage budget.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No individual per-app minute budget was found; recurring schedules are not usage budgets.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-07",
+      "group": "APP",
+      "number": 7,
+      "pdf_reference": "p2 §3",
+      "feature": "Fixed downtime/schedule; C07, C08, C14–C18",
+      "title": "Fixed downtime/schedule",
+      "source_anchors": [
+        "C07",
+        "C08",
+        "C14",
+        "C18"
+      ],
+      "parent_steps": "If authorized, set a short active schedule for ordinary test app and save.",
+      "child_steps": "Observe target inside window; record DPM result and launch.",
+      "preconditions": "`BASE`; authorized reversible schedule; safe timing.",
+      "permissions": "Device Owner; Guardian; network.",
+      "expected": "Target suspends only in configured active window; policy-correlated counts and Child DPM agree.",
+      "evidence_needed": "`EVIDENCE-BASE`; window/timezone, policy ID, DPM and launch.",
+      "safety": "`SAFE`; no bedtime/system-wide claim; exact restoration.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "No existing named blocked rule or authorized reversible persistent schedule mutation was available.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-08",
+      "group": "APP",
+      "number": 8,
+      "pdf_reference": "p2 §3",
+      "feature": "Overnight schedule semantics; C07, C14, C15",
+      "title": "Overnight schedule semantics",
+      "source_anchors": [
+        "C07",
+        "C14",
+        "C15"
+      ],
+      "parent_steps": "Inspect/set an overnight window only if authorized and safely observable.",
+      "child_steps": "Compare actual window evaluation before/after midnight without keeping device awake unnaturally.",
+      "preconditions": "`BASE`; approved overnight window; no essential app target.",
+      "permissions": "Device Owner; correct device timezone; Guardian.",
+      "expected": "Overnight window is interpreted across dates as configured; no all-day block from start greater than end.",
+      "evidence_needed": "`EVIDENCE-BASE`; configured days/minutes, device time, evaluations and DPM state.",
+      "safety": "`SAFE`; do not change device clock; restore exact original.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "Overnight schedule semantics could not be exercised without a configured rule and safe restoration authorization.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-09",
+      "group": "APP",
+      "number": 9,
+      "pdf_reference": "p2 §3",
+      "feature": "Always Allowed; C08, C14, C16, C18",
+      "title": "Always Allowed",
+      "source_anchors": [
+        "C08",
+        "C14",
+        "C16",
+        "C18"
+      ],
+      "parent_steps": "If authorized, enable block-all with one ordinary allowed test app and save.",
+      "child_steps": "Observe allowed app remains usable while another eligible app is suspended.",
+      "preconditions": "`BASE`; approved reversible policy; two nonessential test apps.",
+      "permissions": "Device Owner; Guardian/network.",
+      "expected": "Allowed package remains usable; eligible non-allowed package suspends; protected packages remain guarded.",
+      "evidence_needed": "`EVIDENCE-BASE`; allowed list, policy counts, both app outcomes.",
+      "safety": "`SAFE`; never target essential/system apps; restore original.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "The Allowed-app picker refused selection because no snapshot existed; block-all mutation and Device Owner enforcement were unavailable.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-10",
+      "group": "APP",
+      "number": 10,
+      "pdf_reference": "p2 §3 Instant Block",
+      "feature": "Immediate restriction latency; C08, C11, C42, C44",
+      "title": "Immediate restriction latency",
+      "source_anchors": [
+        "C08",
+        "C11",
+        "C42",
+        "C44"
+      ],
+      "parent_steps": "Record time of authorized block save for ordinary test app.",
+      "child_steps": "Record command receipt, policy apply and first confirmed suspension times.",
+      "preconditions": "`BASE`; approved reversible block; Child background.",
+      "permissions": "Device Owner; Guardian polling/network.",
+      "expected": "Observed latency is reported against normal 20-second polling/60-second policy tick; no dedicated Instant Block promise is inferred.",
+      "evidence_needed": "`EVIDENCE-BASE`; timestamp chain save→poll→apply→DPM→Parent.",
+      "safety": "`SAFE`; restore original; no force-stop.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "Immediate restriction latency could not be tested because actual suspension is unsupported without Device Owner.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-11",
+      "group": "APP",
+      "number": 11,
+      "pdf_reference": "p2 §3 Instant Block",
+      "feature": "Duration options; C08, C43",
+      "title": "Duration options",
+      "source_anchors": [
+        "C08",
+        "C43"
+      ],
+      "parent_steps": "Inspect available block controls for fixed period/until-midnight/manual-off choices.",
+      "child_steps": "Inspect received policy for duration/expiry field.",
+      "preconditions": "`BASE`.",
+      "permissions": "Policy UI/schema only.",
+      "expected": "No Instant Block duration selector or expiry field is found; normal unblock is not mislabeled duration control.",
+      "evidence_needed": "`EVIDENCE-BASE`; both ends' control/field inventory.",
+      "safety": "`SAFE`; no invented timer.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No Instant Block duration/expiry selector was found.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-12",
+      "group": "APP",
+      "number": 12,
+      "pdf_reference": "p2 §3 Instant Block",
+      "feature": "Manual off; C08, C09",
+      "title": "Manual off",
+      "source_anchors": [
+        "C08",
+        "C09"
+      ],
+      "parent_steps": "If a block was authorized, use ordinary unblock/save control and record user action/time.",
+      "child_steps": "Observe restore and launch.",
+      "preconditions": "Authorized active test block from APP-03/07.",
+      "permissions": "Device Owner; network.",
+      "expected": "Manual removal restores target and produces a new correlated policy state; no special Instant Block mode is claimed.",
+      "evidence_needed": "`EVIDENCE-BASE`; action, policy IDs, DPM and launch.",
+      "safety": "`SAFE`; exact original-state restoration.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No dedicated manual-off workflow was found; ordinary policy editing was not relabeled as Instant Block control.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-13",
+      "group": "APP",
+      "number": 13,
+      "pdf_reference": "p2 §3",
+      "feature": "New-install alert; C19, C28, C37, C39",
+      "title": "New-install alert",
+      "source_anchors": [
+        "C19",
+        "C28",
+        "C37",
+        "C39"
+      ],
+      "parent_steps": "Observe Alerts and installed-app snapshot before any approved install; do not install.",
+      "child_steps": "Inspect app/package-event surfaces read-only.",
+      "preconditions": "`BASE`; no install authorization.",
+      "permissions": "Package-added receiver would be required.",
+      "expected": "No new-install alert workflow/producer is found. If absence is confirmed, use `NOT IMPLEMENTED`; install-dependent proof is `BLOCKED`.",
+      "evidence_needed": "`EVIDENCE-BASE`; Alerts/snapshot surfaces and source-mapped absence confirmation.",
+      "safety": "`SAFE`; installing an app is prohibited.",
+      "testability": "BLOCKED—prohibited mutation",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No new-install alert workflow was found and no install was performed to manufacture evidence.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-14",
+      "group": "APP",
+      "number": 14,
+      "pdf_reference": "p2 §3",
+      "feature": "Automatic new-app blocking; C16, C18, C19",
+      "title": "Automatic new-app blocking",
+      "source_anchors": [
+        "C16",
+        "C18",
+        "C19"
+      ],
+      "parent_steps": "Inspect settings for new-install auto-block option.",
+      "child_steps": "Inspect policy/snapshot behavior without installing.",
+      "preconditions": "`BASE`.",
+      "permissions": "Device Owner plus install-event trigger for PDF behavior.",
+      "expected": "No new-install auto-block option/event trigger is found; next-tick evaluation of current packages is not equivalent.",
+      "evidence_needed": "`EVIDENCE-BASE`; controls/policy fields and absence confirmation.",
+      "safety": "`SAFE`; no install or policy mutation solely to simulate event.",
+      "testability": "BLOCKED—prohibited mutation",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No automatic new-app blocking workflow was found; install-dependent execution was not authorized.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-15",
+      "group": "APP",
+      "number": 15,
+      "pdf_reference": "p2 §3; p4 §8",
+      "feature": "Restricted-app request/review; C36, C43, C59",
+      "title": "Restricted-app request/review",
+      "source_anchors": [
+        "C36",
+        "C43",
+        "C59"
+      ],
+      "parent_steps": "Inspect Alerts/Requests and Restrictions for blocked-app extra-time/access review.",
+      "child_steps": "Inspect Requests for a blocked-app request action.",
+      "preconditions": "`BASE`.",
+      "permissions": "Request schema/UI; no new account.",
+      "expected": "Requests cover linking/assistance only; no restricted-app request or Parent approve/refuse path is found.",
+      "evidence_needed": "`EVIDENCE-BASE`; both ends' request surfaces.",
+      "safety": "`SAFE`; do not create pairing/assistance request as substitute.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "Child Requests contains linking/assistance requests only; no restricted-app request or Parent review inbox exists.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "APP-16",
+      "group": "APP",
+      "number": 16,
+      "pdf_reference": "p3 §3",
+      "feature": "Location-based downtime; C14–C18, C28, C43",
+      "title": "Location-based downtime",
+      "source_anchors": [
+        "C14",
+        "C18",
+        "C28",
+        "C43"
+      ],
+      "parent_steps": "Inspect policy/schedule/zone editors for area-plus-time app restriction.",
+      "child_steps": "Inspect received policy for location condition.",
+      "preconditions": "`BASE`; existing zone may be observed read-only.",
+      "permissions": "Location and Device Owner would be required; no mapped policy condition.",
+      "expected": "Geofence alerts exist, but no location-based downtime enforcement field/workflow is found.",
+      "evidence_needed": "`EVIDENCE-BASE`; editors and policy structure; absence confirmation.",
+      "safety": "`SAFE`; do not equate geofence alert with app downtime.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "BLOCKED",
+      "runtime_basis": "No location-based downtime workflow was found; physical movement and persistent policy mutation were not authorized.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_011_restrictions_bottom.ui.txt",
+        "evidence/lane4/L4_012_allowed_picker.ui.txt",
+        "evidence/lane4/L4_031_child_package_validation_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-01",
+      "group": "POL",
+      "number": 1,
+      "pdf_reference": "p2–3 enforcement caveat",
+      "feature": "Policy save/delivery; C09–C11, C42–C44",
+      "title": "Policy save/delivery",
+      "source_anchors": [
+        "C09",
+        "C11",
+        "C42",
+        "C44"
+      ],
+      "parent_steps": "Capture original policy; if authorized, save a harmless reversible change and record policy/command IDs and version.",
+      "child_steps": "Record downloaded version/time and Guardian command poll without manually syncing.",
+      "preconditions": "`BASE`; authorized reversible policy; Child background.",
+      "permissions": "Network; Guardian; Parent verified account.",
+      "expected": "New version reaches Child through normal polling; delivery/receipt is recorded separately from enforcement.",
+      "evidence_needed": "`EVIDENCE-BASE`; policy/command IDs, versions, poll/receive timestamps.",
+      "safety": "`SAFE`; exact restoration; no direct DB/API manufacturing.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "Policy save/delivery required a persistent mutation for which exact restoration authorization was unavailable.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-02",
+      "group": "POL",
+      "number": 2,
+      "pdf_reference": "p2–3; brief ack rule",
+      "feature": "Acknowledgement versus enforcement; C09, C10, C18, C44, C45",
+      "title": "Acknowledgement versus enforcement",
+      "source_anchors": [
+        "C09",
+        "C10",
+        "C18",
+        "C44",
+        "C45"
+      ],
+      "parent_steps": "Observe command ack and policy enforcement status/counters.",
+      "child_steps": "Observe actual DPM package state and launch result.",
+      "preconditions": "Authorized test policy from POL-01/APP-03.",
+      "permissions": "Device Owner for actual block; policy-correlated report.",
+      "expected": "Ack/receipt alone never proves blocking; full claim requires matching `policy_id`, targets/counters and DPM confirmation.",
+      "evidence_needed": "`EVIDENCE-BASE`; ack record, correlated report, DPM result, app launch.",
+      "safety": "`SAFE`; no unmanaged device pass.",
+      "testability": "CONDITIONAL—existing managed state",
+      "status": "BLOCKED",
+      "runtime_basis": "Acknowledgement-versus-enforcement could not be exercised with a configured managed rule on this Device Admin-only device.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-03",
+      "group": "POL",
+      "number": 3,
+      "pdf_reference": "p2 §3; p3 caveat",
+      "feature": "Schedule boundary; C07, C14, C18",
+      "title": "Schedule boundary",
+      "source_anchors": [
+        "C07",
+        "C14",
+        "C18"
+      ],
+      "parent_steps": "Record authorized schedule and current device time.",
+      "child_steps": "Observe target immediately before/inside/after a safe short window.",
+      "preconditions": "`BASE`; approved reversible short window.",
+      "permissions": "Device Owner; Guardian 60-second evaluation; timezone.",
+      "expected": "Suspension follows active window and normal evaluation latency; outside-window restoration is verified.",
+      "evidence_needed": "`EVIDENCE-BASE`; boundary timestamps, policy ID, DPM state and launches.",
+      "safety": "`SAFE`; no clock change; restore original.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "BLOCKED",
+      "runtime_basis": "Schedule-boundary enforcement could not be run without a configured rule and Device Owner.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-04",
+      "group": "POL",
+      "number": 4,
+      "pdf_reference": "p2 §3 bedtime; p6 limitations",
+      "feature": "Bedtime informational semantics; C18, C45, C60",
+      "title": "Bedtime informational semantics",
+      "source_anchors": [
+        "C18",
+        "C45",
+        "C60"
+      ],
+      "parent_steps": "If authorized, save bedtime-only window and inspect status wording.",
+      "child_steps": "Observe that bedtime alone does not independently suspend apps; inspect Child informational notice.",
+      "preconditions": "`BASE`; approved reversible bedtime-only policy.",
+      "permissions": "Device Owner/network for status; no system-wide lock capability.",
+      "expected": "Native behavior remains informational unless separate app rule applies; backend/UI must not falsely claim independent bedtime enforcement.",
+      "evidence_needed": "`EVIDENCE-BASE`; policy ID/status, Child notice and app availability in window.",
+      "safety": "`SAFE`; restore exact original; record SA-02 discrepancy, not speculative bug.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "PARTIAL",
+      "runtime_basis": "Bedtime controls and informational/unenforced wording were inspected, but no configured bedtime window was executed.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-05",
+      "group": "POL",
+      "number": 5,
+      "pdf_reference": "p2 §3; p7 limits",
+      "feature": "Managed actual block; C10, C18, C45, C60",
+      "title": "Managed actual block",
+      "source_anchors": [
+        "C10",
+        "C18",
+        "C45",
+        "C60"
+      ],
+      "parent_steps": "Open correlated enforcement report for authorized test block.",
+      "child_steps": "Open full Rules and verify each configured app via DPM; launch target.",
+      "preconditions": "`BASE`; Device Owner already provisioned; authorized policy.",
+      "permissions": "Device Owner; DPM package suspension.",
+      "expected": "Every claimed target is actually suspended and blocked-launch behavior agrees; failures/unknowns are not called enforced.",
+      "evidence_needed": "`EVIDENCE-BASE`; desired/applied/failed counts, per-app DPM and launch.",
+      "safety": "`SAFE`; no provisioning; nonessential target only.",
+      "testability": "CONDITIONAL—existing managed state",
+      "status": "BLOCKED",
+      "runtime_basis": "Managed actual blocking is unavailable without Device Owner; stored policy flags were not credited as enforcement.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-06",
+      "group": "POL",
+      "number": 6,
+      "pdf_reference": "p2 §3 Always Allowed",
+      "feature": "Block-all exceptions; C08, C16, C18",
+      "title": "Block-all exceptions",
+      "source_anchors": [
+        "C08",
+        "C16",
+        "C18"
+      ],
+      "parent_steps": "Record authorized block-all/allowed configuration and counts.",
+      "child_steps": "Verify allowed app, eligible blocked app and protected package behavior.",
+      "preconditions": "APP-09 authorized state.",
+      "permissions": "Device Owner; package inventory.",
+      "expected": "Allowed and protected packages behave as designed; eligible non-allowed apps suspend; unknown/failed targets are surfaced.",
+      "evidence_needed": "`EVIDENCE-BASE`; lists, counters, DPM and app outcomes.",
+      "safety": "`SAFE`; no essential app denial; restore original.",
+      "testability": "CONDITIONAL—existing managed state",
+      "status": "BLOCKED",
+      "runtime_basis": "Block-all exceptions could not be exercised without a snapshot, managed enforcement and authorized mutation.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-07",
+      "group": "POL",
+      "number": 7,
+      "pdf_reference": "p3 enforcement caveat; p6 limitations",
+      "feature": "Unmanaged advisory behavior; C05, C08, C18, C45, C60",
+      "title": "Unmanaged advisory behavior",
+      "source_anchors": [
+        "C05",
+        "C08",
+        "C18",
+        "C45",
+        "C60"
+      ],
+      "parent_steps": "On the actual unmanaged Child, inspect save/status wording without expecting suspension.",
+      "child_steps": "Inspect Rules banner and try only an ordinary permitted app launch.",
+      "preconditions": "`BASE`; Device Owner absent; no provisioning authorized.",
+      "permissions": "Device Admin may exist; Device Owner required for suspension.",
+      "expected": "HAVEN clearly reports advisory/unsupported and never claims configured apps are blocked.",
+      "evidence_needed": "`EVIDENCE-BASE`; Parent/Child warnings, status and actual app availability.",
+      "safety": "`SAFE`; do not provision Device Owner or label expected limitation a defect.",
+      "testability": "CONDITIONAL—existing unmanaged state",
+      "status": "PASS",
+      "runtime_basis": "Parent and Child accurately warned that Device Admin-only devices cannot suspend apps and that a database flag does not block an app.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "POL-08",
+      "group": "POL",
+      "number": 8,
+      "pdf_reference": "p5 §10; p6 permission failures",
+      "feature": "Fail-closed capability/permission state; C05, C36, C38, C45, C59",
+      "title": "Fail-closed capability/permission state",
+      "source_anchors": [
+        "C05",
+        "C36",
+        "C38",
+        "C45",
+        "C59"
+      ],
+      "parent_steps": "Compare displayed permission/enforcement mode with Child actual state.",
+      "child_steps": "Inspect Rules/permission cards and Guardian error if present.",
+      "preconditions": "`BASE`; no permission change.",
+      "permissions": "`PERM-BASE`; Device Owner gate.",
+      "expected": "Missing/unknown capability is shown accurately and cannot produce a false enforced/blocked claim.",
+      "evidence_needed": "`EVIDENCE-BASE`; capability matrix and status wording both ends.",
+      "safety": "`SAFE`; no grant/revoke or bypass.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Fail-closed capability warnings were visible, but conflicting 'Enforced on device' wording remains a semantic concern without a configured-rule run.",
+      "evidence": [
+        "evidence/lane4/L4_008_app_restrictions.ui.txt",
+        "evidence/lane4/L4_021_child_rules.ui.txt",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-01",
+      "group": "LOC",
+      "number": 1,
+      "pdf_reference": "p3 §4; p7 snapshot",
+      "feature": "Latest reported location; C21, C23, C26–C28",
+      "title": "Latest reported location",
+      "source_anchors": [
+        "C21",
+        "C23",
+        "C26",
+        "C28"
+      ],
+      "parent_steps": "Open linked device Location; record latest fix time, age, accuracy and source label.",
+      "child_steps": "Record location-sharing switch, service notification, permission and latest upload.",
+      "preconditions": "`BASE`; location sharing already on.",
+      "permissions": "Precise/background location; notification; network/GPS.",
+      "expected": "Parent latest fix corresponds to a Child-reported fix; timestamp/accuracy/freshness are visible.",
+      "evidence_needed": "`EVIDENCE-BASE`; redacted map/list view, fix time/accuracy and Child upload evidence.",
+      "safety": "`SAFE`; no raw coordinates in evidence.",
+      "testability": "CONDITIONAL—existing permission/state",
+      "status": "PASS",
+      "runtime_basis": "Parent ultimately displayed a fresh Child-reported fix with recorded/received timestamps, accuracy and source.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-02",
+      "group": "LOC",
+      "number": 2,
+      "pdf_reference": "p3 §4; p6 GPS caveat",
+      "feature": "Fresh versus stale/cached; C21, C22, C26, C27",
+      "title": "Fresh versus stale/cached",
+      "source_anchors": [
+        "C21",
+        "C22",
+        "C26",
+        "C27"
+      ],
+      "parent_steps": "Record fix age before and after refresh; note stale warning.",
+      "child_steps": "Compare service's latest fix timestamp/provider and last upload.",
+      "preconditions": "`BASE`; existing location data.",
+      "permissions": "Location service/permissions; network.",
+      "expected": "Old or seeded last-known fix is not labeled fresh; stale/inaccurate state is explicit.",
+      "evidence_needed": "`EVIDENCE-BASE`; timestamps/accuracy/provider and warning, coordinates redacted.",
+      "safety": "`SAFE`; do not mock GPS or expose location.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "The old fix was explicitly marked stale and not current; the later fix was marked Recent.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-03",
+      "group": "LOC",
+      "number": 3,
+      "pdf_reference": "p3 §4; p6 setup test",
+      "feature": "Location refresh workflow; C22, C23, C39",
+      "title": "Location refresh workflow",
+      "source_anchors": [
+        "C22",
+        "C23",
+        "C39"
+      ],
+      "parent_steps": "Tap Refresh and record whether `recorded_at` changes or only display reloads.",
+      "child_steps": "Observe location service/network; do not manually request a fix unless normal UI offers it.",
+      "preconditions": "`BASE`; Child background.",
+      "permissions": "Background location; network; location service.",
+      "expected": "Refresh outcome distinguishes new fix from cached data; no new GPS request is inferred from a screen reload.",
+      "evidence_needed": "`EVIDENCE-BASE`; pre/post fix time, service/network and received data.",
+      "safety": "`SAFE`; no ADB/mock location.",
+      "testability": "CONDITIONAL—existing service",
+      "status": "PARTIAL",
+      "runtime_basis": "Refresh reloaded stored data and did not demonstrably request a new Android fix; later relaunch uploads cannot be attributed to Refresh.",
+      "evidence": [
+        "evidence/lane2/BG02_location_before_refresh.ui.txt",
+        "evidence/lane2/BG02_refresh_location_tap.txt",
+        "evidence/lane2/BG02_location_after_refresh.ui.txt",
+        "evidence/lane2/BG02_child_location_requests.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-04",
+      "group": "LOC",
+      "number": 4,
+      "pdf_reference": "p3 §4 Route History",
+      "feature": "Last-24-hour timeline; C21–C23",
+      "title": "Last-24-hour timeline",
+      "source_anchors": [
+        "C21",
+        "C23"
+      ],
+      "parent_steps": "Select Last 24 hours; inspect ordering, timestamps and gaps.",
+      "child_steps": "Record actual upload interval and any known ordinary movement.",
+      "preconditions": "`BASE`; existing 24h points.",
+      "permissions": "Location permissions/service/network.",
+      "expected": "Timeline contains real uploaded points in time order; gaps and 500-point cap are not hidden.",
+      "evidence_needed": "`EVIDENCE-BASE`; redacted timeline, point count and upload evidence.",
+      "safety": "`SAFE`; no coordinates retained.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Timestamped accepted points rendered in order with visible gaps; provider requests alone were not treated as uploaded points.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-05",
+      "group": "LOC",
+      "number": 5,
+      "pdf_reference": "p3 §4 Route History",
+      "feature": "Last-7-day timeline; C21–C23",
+      "title": "Last-7-day timeline",
+      "source_anchors": [
+        "C21",
+        "C23"
+      ],
+      "parent_steps": "Select Last 7 days; inspect available days and oldest visible point.",
+      "child_steps": "Record location-sharing continuity and service state.",
+      "preconditions": "`BASE`; existing history.",
+      "permissions": "Location permissions/service/network.",
+      "expected": "Available history is accurately bounded to HAVEN's 7-day view/500 points, not presented as guaranteed 30 days.",
+      "evidence_needed": "`EVIDENCE-BASE`; selected period, oldest/newest redacted timestamps, count.",
+      "safety": "`SAFE`; no backend history fabrication.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "The 7-day view disclosed the 500-point cap and approximately 23-hour visible span accurately.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-06",
+      "group": "LOC",
+      "number": 6,
+      "pdf_reference": "p3 §4; p6 privacy",
+      "feature": "Retention versus route view; C22, C54",
+      "title": "Retention versus route view",
+      "source_anchors": [
+        "C22",
+        "C54"
+      ],
+      "parent_steps": "Compare visible history period with Settings retention window; do not alter it.",
+      "child_steps": "No action beyond preserving existing sharing state.",
+      "preconditions": "`BASE`; retention report readable.",
+      "permissions": "Authenticated Parent; location history.",
+      "expected": "UI view limit and server retention are described separately; absence of older points is not called data loss without evidence.",
+      "evidence_needed": "`EVIDENCE-BASE`; history selector and retention report/window.",
+      "safety": "`SAFE`; no purge or old-row creation.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "The 7-day/500-point route-view limit was visibly distinguished from 30-day location and 90-day usage retention.",
+      "evidence": [
+        "evidence/lane2/BG02_parent_settings.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-07",
+      "group": "LOC",
+      "number": 7,
+      "pdf_reference": "p3 §4 Geofence",
+      "feature": "Named area/radius configuration; C24, C25, C27",
+      "title": "Named area/radius configuration",
+      "source_anchors": [
+        "C24",
+        "C25",
+        "C27"
+      ],
+      "parent_steps": "Inspect existing zones including `QA_Test_Zone_Live` if present; verify name/radius/active state; inspect editor validation without saving.",
+      "child_steps": "Confirm location sharing/service state.",
+      "preconditions": "`BASE`; existing zone preferred.",
+      "permissions": "Location permission/network for evaluation; Parent family access.",
+      "expected": "Named family zone and 50–5000 m radius are represented; no per-device assignment or map picker is invented.",
+      "evidence_needed": "`EVIDENCE-BASE`; redacted zone card/editor and validation, no coordinates.",
+      "safety": "`SAFE`; preserve all residual zones; no edit/delete/create without separate approval.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Existing QA_Test_Zone_Live remained Active at 150 m; editor validation 50–5000 m and Cancel were verified without mutation.",
+      "evidence": [
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt",
+        "evidence/lane2/BG02_safe_zones_after_cancel.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-08",
+      "group": "LOC",
+      "number": 8,
+      "pdf_reference": "p3 §4; p4 alerts",
+      "feature": "Geofence first-sample baseline; C28, C48",
+      "title": "Geofence first-sample baseline",
+      "source_anchors": [
+        "C28",
+        "C48"
+      ],
+      "parent_steps": "Observe existing zone state/alerts before movement.",
+      "child_steps": "Record next accepted location upload and zone baseline state if observable.",
+      "preconditions": "`BASE`; existing active zone; safe stationary observation.",
+      "permissions": "Background location; network; server zone evaluation.",
+      "expected": "First sample establishes baseline and does not create a false entry/exit transition.",
+      "evidence_needed": "`EVIDENCE-BASE`; upload time, prior/current state and alert list, coordinates redacted.",
+      "safety": "`SAFE`; no DB state manipulation or mock movement.",
+      "testability": "CONDITIONAL—existing zone/state",
+      "status": "PARTIAL",
+      "runtime_basis": "Stationary inputs were collected, but a complete first-sample geofence baseline-plus-alert sequence was not proven.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-09",
+      "group": "LOC",
+      "number": 9,
+      "pdf_reference": "p3 §4; p4 alerts",
+      "feature": "Geofence entry alert; C28, C29",
+      "title": "Geofence entry alert",
+      "source_anchors": [
+        "C28",
+        "C29"
+      ],
+      "parent_steps": "Keep Alerts open; observe entry event and acknowledge only after capture.",
+      "child_steps": "With approval, physically move safely into existing zone; record service/upload continuity.",
+      "preconditions": "`BASE`; active zone; safe authorized movement; no zone edits.",
+      "permissions": "Precise/background location; network/GPS; realtime.",
+      "expected": "Accepted outside→inside transition creates one correctly named entry alert and Parent receives it.",
+      "evidence_needed": "`EVIDENCE-BASE`; timestamp-correlated transition, alert and both device states; no coordinates.",
+      "safety": "`SAFE`; no driving/mocking; preserve zone and residual data.",
+      "testability": "CONDITIONAL—safe physical movement",
+      "status": "BLOCKED",
+      "runtime_basis": "No authorized safe physical outside-to-inside transition occurred; no mock location was used.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-10",
+      "group": "LOC",
+      "number": 10,
+      "pdf_reference": "p3 §4; p4 alerts",
+      "feature": "Geofence exit alert; C28, C29",
+      "title": "Geofence exit alert",
+      "source_anchors": [
+        "C28",
+        "C29"
+      ],
+      "parent_steps": "After entry, keep Alerts open and observe exit.",
+      "child_steps": "Safely leave the same existing zone and record uploads.",
+      "preconditions": "LOC-09 or existing inside baseline; safe movement approved.",
+      "permissions": "Location/network/GPS; realtime.",
+      "expected": "Accepted inside→outside transition creates one exit alert; entry is not duplicated as exit.",
+      "evidence_needed": "`EVIDENCE-BASE`; state transition and alert timestamps both ends.",
+      "safety": "`SAFE`; no unsafe travel or coordinate retention.",
+      "testability": "CONDITIONAL—safe physical movement",
+      "status": "BLOCKED",
+      "runtime_basis": "No authorized safe physical inside-to-outside transition occurred; entry precondition also did not occur.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-11",
+      "group": "LOC",
+      "number": 11,
+      "pdf_reference": "p3 §4 accuracy",
+      "feature": "Geofence accuracy/false transitions; C26–C29",
+      "title": "Geofence accuracy/false transitions",
+      "source_anchors": [
+        "C26",
+        "C29"
+      ],
+      "parent_steps": "Observe alert frequency/accuracy near boundary without manufacturing jitter.",
+      "child_steps": "Record GPS/network provider, accuracy and battery-saver state during ordinary movement.",
+      "preconditions": "`BASE`; existing zone; natural boundary proximity only.",
+      "permissions": "Location permissions; GPS/network.",
+      "expected": "Accuracy limitations are reported; repeated borderline fixes are not silently called definitive safe/unsafe transitions.",
+      "evidence_needed": "`EVIDENCE-BASE`; accuracy/source/timestamps and alert sequence, redacted.",
+      "safety": "`SAFE`; no mock provider or boundary loitering in unsafe place.",
+      "testability": "CONDITIONAL—natural conditions",
+      "status": "PARTIAL",
+      "runtime_basis": "Network accuracy ±100.0 m and stale/fresh labels were verified; natural boundary robustness was unavailable.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-12",
+      "group": "LOC",
+      "number": 12,
+      "pdf_reference": "p3 §4; p6 §11",
+      "feature": "Indoor/weak-signal stale behavior; C21, C26, C27",
+      "title": "Indoor/weak-signal stale behavior",
+      "source_anchors": [
+        "C21",
+        "C26",
+        "C27"
+      ],
+      "parent_steps": "Observe latest-fix age/accuracy and stale warning in ordinary indoor conditions.",
+      "child_steps": "Record provider/accuracy/location-setting state without changing settings.",
+      "preconditions": "`BASE`; naturally weak/indoor signal if available.",
+      "permissions": "Location service; network/GPS.",
+      "expected": "Stale/inaccurate fix is disclosed; app does not claim guaranteed live precision.",
+      "evidence_needed": "`EVIDENCE-BASE`; fix age/accuracy/provider and UI warning.",
+      "safety": "`SAFE`; do not disable GPS or battery saver.",
+      "testability": "CONDITIONAL—natural conditions",
+      "status": "PASS",
+      "runtime_basis": "Naturally observed stale/inaccurate state was disclosed truthfully without disabling location or network controls.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "LOC-13",
+      "group": "LOC",
+      "number": 13,
+      "pdf_reference": "p3 §4 Driving Detection",
+      "feature": "Driving/speed/risky events; C26",
+      "title": "Driving/speed/risky events",
+      "source_anchors": [
+        "C26"
+      ],
+      "parent_steps": "Inspect Location/Family/Reports for driving, speed, hard-braking or acceleration views.",
+      "child_steps": "Inspect Child location/settings for driving detection.",
+      "preconditions": "`BASE`.",
+      "permissions": "Sensors/region/plan would be qualified; no mapped pipeline.",
+      "expected": "No driving-detection workflow is found; ordinary route points are not called driving safety events.",
+      "evidence_needed": "`EVIDENCE-BASE`; available surfaces and absence confirmation.",
+      "safety": "`SAFE`; no risky driving or sensor changes.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No driving/speed/hard-braking/acceleration workflow was found on inspected HAVEN surfaces.",
+      "evidence": [
+        "evidence/lane2/BG02_final_location_settled.ui.txt",
+        "evidence/lane2/BG02_history_7d_settled.ui.txt",
+        "evidence/lane2/BG02_safe_zones_loaded.ui.txt",
+        "evidence/lane2/BG02_zone_editor.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "CAM-01",
+      "group": "CAM",
+      "number": 1,
+      "pdf_reference": "p3 §5; p4 caveat",
+      "feature": "Parent-initiated camera/consent; C30, C34–C35, C46",
+      "title": "Parent-initiated camera/consent",
+      "source_anchors": [
+        "C30",
+        "C34",
+        "C35",
+        "C46"
+      ],
+      "parent_steps": "From device Remote assistance, request video and record request time/status.",
+      "child_steps": "Start background; observe request notification/Requests; explicitly Accept then Join only with consent.",
+      "preconditions": "`BASE`; no open session; camera/mic already permitted.",
+      "permissions": "Child online; camera/mic; notification; WebRTC/TURN.",
+      "expected": "Request reaches Child; no media before Accept+Join; required Child interaction is documented, not bypassed.",
+      "evidence_needed": "`EVIDENCE-BASE`; request/accept/join timestamps, both UI states and service start.",
+      "safety": "`SAFE`; no hidden activation or OS bypass.",
+      "testability": "CONDITIONAL—existing permissions/consent",
+      "status": "PASS",
+      "runtime_basis": "Cold Parent request reached a background Child; explicit Accept then Join gated capture and no pre-consent camera activity occurred.",
+      "evidence": [
+        "evidence/lane4/L4_032_cold_parent_waiting.ui.txt",
+        "evidence/lane4/L4_032_cold_child_result.ui.txt",
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json"
+      ],
+      "defects": [
+        "BUG-003"
+      ]
+    },
+    {
+      "id": "CAM-02",
+      "group": "CAM",
+      "number": 2,
+      "pdf_reference": "p3 §5",
+      "feature": "Actual camera delivery; C33, C34",
+      "title": "Actual camera delivery",
+      "source_anchors": [
+        "C33",
+        "C34"
+      ],
+      "parent_steps": "Join Parent session after Child Join; observe changing front-camera image and video state.",
+      "child_steps": "Confirm front camera preview/capture and privacy indicators; use ordinary consented scene.",
+      "preconditions": "CAM-01 accepted; media permissions present.",
+      "permissions": "Camera/mic; WebRTC media transport.",
+      "expected": "Parent receives actual changing Child camera media; server Active/ICE alone is insufficient.",
+      "evidence_needed": "`EVIDENCE-BASE`; Parent renderer/recording of consented nonprivate scene, Child capture/service and advancing media evidence.",
+      "safety": "`SAFE`; no private person/data; no recording by HAVEN claimed.",
+      "testability": "CONDITIONAL—existing permissions/consent",
+      "status": "PASS",
+      "runtime_basis": "Parent raw UI showed Video live and three in-memory frame samples were nonblack and varying; direct RTP and a staged scene change were unavailable.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": [
+        "CONFIG-001"
+      ]
+    },
+    {
+      "id": "CAM-03",
+      "group": "CAM",
+      "number": 3,
+      "pdf_reference": "p3 §5; p5 network",
+      "feature": "Camera transport interruption/recovery; C33, C34",
+      "title": "Camera transport interruption/recovery",
+      "source_anchors": [
+        "C33",
+        "C34"
+      ],
+      "parent_steps": "Observe video during a separately approved brief network interruption and recovery.",
+      "child_steps": "Record capture/service/network state; do not force-stop.",
+      "preconditions": "Active consented CAM session; network change authorized and reversible.",
+      "permissions": "Wi-Fi/mobile data; WebRTC/TURN; camera/mic.",
+      "expected": "Loss/recovery is visible; stale image is not called live; capture pauses/stops as designed when media cannot recover.",
+      "evidence_needed": "`EVIDENCE-BASE`; network timestamps, RTP/video state, service/capture state both ends.",
+      "safety": "`SAFE`; no airplane/security change unless approved; end session if recovery unsafe.",
+      "testability": "CONDITIONAL—authorized network change",
+      "status": "BLOCKED",
+      "runtime_basis": "No approved reversible network interruption/recovery path was available.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "CAM-04",
+      "group": "CAM",
+      "number": 4,
+      "pdf_reference": "p3 §5; p5 permissions; p6 privacy",
+      "feature": "Camera indicators/visibility; C35, C37, C41, C59",
+      "title": "Camera indicators/visibility",
+      "source_anchors": [
+        "C35",
+        "C37",
+        "C41",
+        "C59"
+      ],
+      "parent_steps": "Observe Parent session state and absence of Parent camera activation.",
+      "child_steps": "Observe Android camera/mic indicators, ongoing notification and clear Stop sharing control.",
+      "preconditions": "Active consented video session.",
+      "permissions": "Camera/mic; notification; foreground service.",
+      "expected": "Child capture is visibly disclosed; Parent camera remains inactive; Child can stop sharing.",
+      "evidence_needed": "`EVIDENCE-BASE`; indicators/notifications and role-specific controls both ends.",
+      "safety": "`SAFE`; do not bypass privacy indicators.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "PARTIAL",
+      "runtime_basis": "Child controls/service and Parent capture inactivity were verified; exact Android indicator and ongoing-notification wording were not fully captured.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "CAM-05",
+      "group": "CAM",
+      "number": 5,
+      "pdf_reference": "p3 §5 camera selection",
+      "feature": "Front/rear camera switch; C30, C34",
+      "title": "Front/rear camera switch",
+      "source_anchors": [
+        "C30",
+        "C34"
+      ],
+      "parent_steps": "Inspect Parent camera-switch controls.",
+      "child_steps": "Observe actual selected camera; do not expect rear switch if absent.",
+      "preconditions": "Active or idle video workflow available.",
+      "permissions": "Camera; source maps front-facing only.",
+      "expected": "Current HAVEN path is front-facing; no rear-camera switch is found. Record narrower support, not a fabricated switch.",
+      "evidence_needed": "`EVIDENCE-BASE`; controls and Child capture-facing evidence.",
+      "safety": "`SAFE`; no private rear-camera view.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "Only the front-camera path was found; no rear-camera switch exists.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "CAM-06",
+      "group": "CAM",
+      "number": 6,
+      "pdf_reference": "p3 §5 camera controls",
+      "feature": "Rotate/full-screen/flashlight; C30, C33, C34",
+      "title": "Rotate/full-screen/flashlight",
+      "source_anchors": [
+        "C30",
+        "C33",
+        "C34"
+      ],
+      "parent_steps": "Inspect session for rotate/full-screen/flashlight controls.",
+      "child_steps": "Inspect Child session controls.",
+      "preconditions": "Video workflow available; no active capture required for absence check.",
+      "permissions": "Camera capability would be required for rear flashlight.",
+      "expected": "No mapped rotate/full-screen/flashlight controls are found; absence is recorded without claiming PDF parity.",
+      "evidence_needed": "`EVIDENCE-BASE`; both ends' control inventory.",
+      "safety": "`SAFE`; do not activate flashlight unexpectedly.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No rotate/full-screen/flashlight workflow was found.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "CAM-07",
+      "group": "CAM",
+      "number": 7,
+      "pdf_reference": "p3 §5; p4 on-demand",
+      "feature": "Audio during video and teardown; C30, C33–C35",
+      "title": "Audio during video and teardown",
+      "source_anchors": [
+        "C30",
+        "C33",
+        "C35"
+      ],
+      "parent_steps": "During consented video, verify receive-only audio; end session from Parent and observe media stop.",
+      "child_steps": "Observe camera/mic release, indicators/notification removal and terminal state after Parent end.",
+      "preconditions": "Active CAM-02 session.",
+      "permissions": "Camera/mic; WebRTC; Parent end authority.",
+      "expected": "Video session carries actual one-way audio if flowing; Parent End stops Child capture and both ends show terminal/no media.",
+      "evidence_needed": "`EVIDENCE-BASE`; audio RTP/received sound, end timestamp, Child released tracks/service/indicators.",
+      "safety": "`SAFE`; no recording; verify teardown before leaving.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "FAIL",
+      "runtime_basis": "Audio-during-video content was unproven and Parent End released Child capture only after 52.624 seconds.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": [
+        "BUG-001"
+      ]
+    },
+    {
+      "id": "AUD-01",
+      "group": "AUD",
+      "number": 1,
+      "pdf_reference": "p3 §5; p4 caveat",
+      "feature": "Parent-initiated audio/consent; C30, C34–C35, C46",
+      "title": "Parent-initiated audio/consent",
+      "source_anchors": [
+        "C30",
+        "C34",
+        "C35",
+        "C46"
+      ],
+      "parent_steps": "Request audio while Child UI is background; record request/pending state.",
+      "child_steps": "Observe request; explicitly Accept then Join; record microphone service start.",
+      "preconditions": "`BASE`; no open session; mic/notification already permitted.",
+      "permissions": "Child online; microphone; notification; WebRTC.",
+      "expected": "Audio request requires Child Accept+Join; no microphone media before Join.",
+      "evidence_needed": "`EVIDENCE-BASE`; request/accept/join times and both UI/service states.",
+      "safety": "`SAFE`; no silent activation or consent bypass.",
+      "testability": "CONDITIONAL—existing permissions/consent",
+      "status": "PASS",
+      "runtime_basis": "Background request, explicit Accept/Join and no pre-consent microphone activation were demonstrated.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": [
+        "BUG-003"
+      ]
+    },
+    {
+      "id": "AUD-02",
+      "group": "AUD",
+      "number": 2,
+      "pdf_reference": "p3 §5",
+      "feature": "Actual one-way audio delivery; C32–C35",
+      "title": "Actual one-way audio delivery",
+      "source_anchors": [
+        "C32",
+        "C35"
+      ],
+      "parent_steps": "Join and listen to a pre-agreed harmless spoken phrase from Child vicinity.",
+      "child_steps": "Speak phrase after Join; observe local capture state and mic indicator.",
+      "preconditions": "AUD-01 accepted/joined.",
+      "permissions": "Microphone; WebRTC media; speaker/audio output.",
+      "expected": "Parent hears live phrase; audio is one-way and based on flowing media, not merely session status.",
+      "evidence_needed": "`EVIDENCE-BASE`; timestamped phrase observation, advancing inbound RTP and Child capture/service evidence.",
+      "safety": "`SAFE`; no private conversation; no HAVEN recording.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "PARTIAL",
+      "runtime_basis": "Parent live/playback and Child recording were verified, but no harmless spoken phrase or direct inbound RTP counter was collected.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": [
+        "CONFIG-001"
+      ]
+    },
+    {
+      "id": "AUD-03",
+      "group": "AUD",
+      "number": 3,
+      "pdf_reference": "p3 §5; brief signalling rule",
+      "feature": "Signalling versus media; C32–C34",
+      "title": "Signalling versus media",
+      "source_anchors": [
+        "C32",
+        "C34"
+      ],
+      "parent_steps": "Compare requested/accepted/active/connected labels with actual received audio/RTP.",
+      "child_steps": "Compare local capture with sent RTP and transport state.",
+      "preconditions": "Active audio session.",
+      "permissions": "WebRTC/TURN; microphone.",
+      "expected": "ICE/DTLS/server Active without advancing RTP is not labeled or reported as successful audio delivery.",
+      "evidence_needed": "`EVIDENCE-BASE`; state labels plus sent/received RTP counters/timestamps.",
+      "safety": "`SAFE`; sanitize stats; no credential/ICE secret exposure.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "PARTIAL",
+      "runtime_basis": "Server/signalling/media states were compared, but direct sent/received RTP counters are unavailable in the release UI.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "AUD-04",
+      "group": "AUD",
+      "number": 4,
+      "pdf_reference": "p3 §5; p5 permissions",
+      "feature": "Parent mic inactive/privacy; C30, C34, C35, C41",
+      "title": "Parent mic inactive/privacy",
+      "source_anchors": [
+        "C30",
+        "C34",
+        "C35",
+        "C41"
+      ],
+      "parent_steps": "Verify Parent has no active microphone/camera control or capture; observe receive-only UI.",
+      "child_steps": "Observe microphone indicator, ongoing notification and Stop sharing.",
+      "preconditions": "Active audio session.",
+      "permissions": "Child microphone; Parent speaker output only.",
+      "expected": "Parent microphone remains inactive; Child capture is visibly disclosed and stoppable.",
+      "evidence_needed": "`EVIDENCE-BASE`; role controls and Android indicators/notification both ends.",
+      "safety": "`SAFE`; no privacy-toggle bypass.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "PARTIAL",
+      "runtime_basis": "Parent capture remained inactive and Child Stop controls existed; indicator/notification details remain incomplete.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "AUD-05",
+      "group": "AUD",
+      "number": 5,
+      "pdf_reference": "p3 §5; p6 stop controls",
+      "feature": "Child Stop sharing; C34, C35, C36",
+      "title": "Child Stop sharing",
+      "source_anchors": [
+        "C34",
+        "C35",
+        "C36"
+      ],
+      "parent_steps": "Observe media loss and server session remaining open after Child stops.",
+      "child_steps": "Tap Stop sharing and confirm; inspect capture/service/indicators.",
+      "preconditions": "Active audio session.",
+      "permissions": "Child consent control; native microphone service.",
+      "expected": "Child stop releases local mic/capture immediately but does not falsely claim Parent session ended; reopening requires fresh visible Join.",
+      "evidence_needed": "`EVIDENCE-BASE`; stop timestamp, released RTP/tracks/service and server state both ends.",
+      "safety": "`SAFE`; Parent must subsequently end server session.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "NOT TESTED",
+      "runtime_basis": "Stop sharing was executed independently for video, not for an audio-only session.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "AUD-06",
+      "group": "AUD",
+      "number": 6,
+      "pdf_reference": "p3 §5; p6 teardown",
+      "feature": "Parent End/teardown; C33, C34, C46",
+      "title": "Parent End/teardown",
+      "source_anchors": [
+        "C33",
+        "C34",
+        "C46"
+      ],
+      "parent_steps": "End from Parent; verify terminal state and no received audio.",
+      "child_steps": "Verify mic indicator/notification/service and capture stop after end.",
+      "preconditions": "Active audio session; network available for end.",
+      "permissions": "Parent end authority; Child mic service.",
+      "expected": "Parent End confirms server termination and Child capture/service stop; failed end is not reported as success.",
+      "evidence_needed": "`EVIDENCE-BASE`; end request/result, terminal status and Child teardown evidence.",
+      "safety": "`SAFE`; no unlink/sign-out substitute.",
+      "testability": "CONDITIONAL—existing consent",
+      "status": "FAIL",
+      "runtime_basis": "Parent End released Child capture only after 51.051 seconds.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": [
+        "BUG-001"
+      ]
+    },
+    {
+      "id": "AUD-07",
+      "group": "AUD",
+      "number": 7,
+      "pdf_reference": "p3 §5 recording; p4 on-demand",
+      "feature": "Recording/management absence; C30, C32, C33, C35",
+      "title": "Recording/management absence",
+      "source_anchors": [
+        "C30",
+        "C32",
+        "C33",
+        "C35"
+      ],
+      "parent_steps": "Inspect audio session/history for record/save/manage controls or artifacts.",
+      "child_steps": "Inspect Child disclosure for recording behavior.",
+      "preconditions": "`BASE`; no session needed for absence check.",
+      "permissions": "No recording capability mapped.",
+      "expected": "No recording/management workflow exists; live session is not credited as recording.",
+      "evidence_needed": "`EVIDENCE-BASE`; UI/history/disclosure and absence confirmation.",
+      "safety": "`SAFE`; do not externally record as substitute.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No recording/save/manage workflow exists; runtime disclosure states that nothing is recorded.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "MIR-01",
+      "group": "MIR",
+      "number": 1,
+      "pdf_reference": "p3 §5; p7 snapshot",
+      "feature": "Screen-mirroring initiation; C30, C37, C46",
+      "title": "Screen-mirroring initiation",
+      "source_anchors": [
+        "C30",
+        "C37",
+        "C46"
+      ],
+      "parent_steps": "With Child background, inspect Remote assistance for a screen-mirroring action; do not substitute camera.",
+      "child_steps": "Observe whether any screen-capture request/notification appears.",
+      "preconditions": "`BASE`; no open session.",
+      "permissions": "MediaProjection/system consent would be required; not mapped.",
+      "expected": "No screen-mirroring workflow is found; camera video is not accepted as proof. Confirm absence before `NOT IMPLEMENTED`.",
+      "evidence_needed": "`EVIDENCE-BASE`; Parent controls and Child request/notification state.",
+      "safety": "`SAFE`; no accessibility/screen-capture bypass.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No screen-mirroring initiation control exists; camera video was not substituted.",
+      "evidence": [
+        "03_remote_access_results.md",
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "MIR-02",
+      "group": "MIR",
+      "number": 2,
+      "pdf_reference": "p3 §5; p5 MediaProjection; p6 privacy",
+      "feature": "Android consent/session token; C37, C46",
+      "title": "Android consent/session token",
+      "source_anchors": [
+        "C37",
+        "C46"
+      ],
+      "parent_steps": "Inspect whether HAVEN can invoke a MediaProjection consent flow.",
+      "child_steps": "Inspect Android screen-capture permission/indicators read-only; do not grant.",
+      "preconditions": "`BASE`.",
+      "permissions": "MediaProjection consent/token; not declared.",
+      "expected": "No HAVEN screen-capture consent/token path exists; OS capability alone is not HAVEN support.",
+      "evidence_needed": "`EVIDENCE-BASE`; app controls and actual OS screen-capture state.",
+      "safety": "`SAFE`; no permanent/silent capture or consent bypass.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No HAVEN MediaProjection consent/token path was found.",
+      "evidence": [
+        "03_remote_access_results.md",
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "MIR-03",
+      "group": "MIR",
+      "number": 3,
+      "pdf_reference": "p3 §5; p4 on-demand",
+      "feature": "Changing screen content/audio/teardown; C33, C37, C46",
+      "title": "Changing screen content/audio/teardown",
+      "source_anchors": [
+        "C33",
+        "C37",
+        "C46"
+      ],
+      "parent_steps": "Do not start camera as substitute; inspect session types/history for mirrored screen artifacts.",
+      "child_steps": "Keep ordinary screen unchanged; observe no capture service.",
+      "preconditions": "`BASE`.",
+      "permissions": "MediaProjection and live transport would be required.",
+      "expected": "No changing Child screen content, mirrored audio, or mirroring teardown can be demonstrated; classify absent after confirmation.",
+      "evidence_needed": "`EVIDENCE-BASE`; session-kind/control inventory and Child no-capture state.",
+      "safety": "`SAFE`; no private screen content or external casting workaround.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No mirrored-screen media/control/teardown workflow was found.",
+      "evidence": [
+        "03_remote_access_results.md",
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "NTF-01",
+      "group": "NTF",
+      "number": 1,
+      "pdf_reference": "p4 §6; p7 snapshot",
+      "feature": "Supported-app notification sync; C37, C48",
+      "title": "Supported-app notification sync",
+      "source_anchors": [
+        "C37",
+        "C48"
+      ],
+      "parent_steps": "Inspect Dashboard/Alerts for incoming Child app notifications.",
+      "child_steps": "Inspect Notification Access state and HAVEN notification-listener setup read-only.",
+      "preconditions": "`BASE`.",
+      "permissions": "Notification Access would be required; absent from manifest.",
+      "expected": "No notification synchronization workflow is found; Safety Alerts are not app notifications.",
+      "evidence_needed": "`EVIDENCE-BASE`; Parent surfaces, Child access state and absence confirmation.",
+      "safety": "`SAFE`; do not grant Notification Access or generate private messages.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No Child supported-app notification synchronization exists.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "NTF-02",
+      "group": "NTF",
+      "number": 2,
+      "pdf_reference": "p4 §6",
+      "feature": "App-wise selection/mute; C51",
+      "title": "App-wise selection/mute",
+      "source_anchors": [
+        "C51"
+      ],
+      "parent_steps": "Inspect notification settings and distinguish local Parent toggle from Child app-wise controls.",
+      "child_steps": "Inspect Child settings for per-app notification listener configuration.",
+      "preconditions": "`BASE`.",
+      "permissions": "Notification Access; absent implementation.",
+      "expected": "No Child app-wise notification selection/mute exists; local Parent reminder is not equivalent.",
+      "evidence_needed": "`EVIDENCE-BASE`; labels and settings surfaces both ends.",
+      "safety": "`SAFE`; do not toggle server/local settings persistently without approval.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No app-wise notification selection/mute workflow exists; Parent reminder switches are local only.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "NTF-03",
+      "group": "NTF",
+      "number": 3,
+      "pdf_reference": "p4 §6 previews",
+      "feature": "Notification content/previews; C37, C48",
+      "title": "Notification content/previews",
+      "source_anchors": [
+        "C37",
+        "C48"
+      ],
+      "parent_steps": "Inspect any notification-content view without generating personal content.",
+      "child_steps": "Inspect listener/content storage surfaces read-only.",
+      "preconditions": "`BASE`.",
+      "permissions": "Notification Access and app preview settings; absent implementation.",
+      "expected": "No message preview/content sync exists; incomplete/encrypted-app caveat is preserved but cannot repair absent support.",
+      "evidence_needed": "`EVIDENCE-BASE`; available surfaces and absence confirmation.",
+      "safety": "`SAFE`; no private notification capture or retention.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No Child notification-content/preview synchronization exists; safety alerts were not treated as message sync.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "NTF-04",
+      "group": "NTF",
+      "number": 4,
+      "pdf_reference": "p2 §2; p4 §6",
+      "feature": "Notification counts versus safety alerts; C28, C29",
+      "title": "Notification counts versus safety alerts",
+      "source_anchors": [
+        "C28",
+        "C29"
+      ],
+      "parent_steps": "Compare Alerts event list with any claimed notification activity/count.",
+      "child_steps": "Trigger no private notification; observe HAVEN service notifications separately.",
+      "preconditions": "`BASE`.",
+      "permissions": "Existing safety-alert producers only.",
+      "expected": "Geofence/battery/offline safety alerts and foreground-service notifications are not mislabeled as synchronized app-notification activity.",
+      "evidence_needed": "`EVIDENCE-BASE`; event types/labels and Child service notification.",
+      "safety": "`SAFE`; no alert/data fabrication.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Notification-count claims were not substituted for HAVEN safety alerts; existing low-battery alerts and counts rendered correctly.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "SOC-01",
+      "group": "SOC",
+      "number": 1,
+      "pdf_reference": "p4 §6; p7 snapshot",
+      "feature": "Keyword alert; C37, C48",
+      "title": "Keyword alert",
+      "source_anchors": [
+        "C37",
+        "C48"
+      ],
+      "parent_steps": "Inspect Alerts/settings for social keyword detection.",
+      "child_steps": "Inspect Child notification/message access and detection status.",
+      "preconditions": "`BASE`.",
+      "permissions": "Notification/message access; supported app/version/language; absent implementation.",
+      "expected": "No social keyword detector/alert path exists; do not generate real harmful/private messages to test.",
+      "evidence_needed": "`EVIDENCE-BASE`; surface inventory and absence confirmation.",
+      "safety": "`SAFE`; no private message access or content retention.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No social keyword alert workflow exists.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "SOC-02",
+      "group": "SOC",
+      "number": 2,
+      "pdf_reference": "p4 §6",
+      "feature": "App Detection/Keyword Management; C37, C43",
+      "title": "App Detection/Keyword Management",
+      "source_anchors": [
+        "C37",
+        "C43"
+      ],
+      "parent_steps": "Inspect Parent settings for supported-app enablement and keyword editor.",
+      "child_steps": "Inspect Child detection configuration.",
+      "preconditions": "`BASE`.",
+      "permissions": "Notification/message access; absent implementation.",
+      "expected": "Neither management surface exists; package blocking is not social detection.",
+      "evidence_needed": "`EVIDENCE-BASE`; menus/settings and absence confirmation.",
+      "safety": "`SAFE`; no keywords containing personal data.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No App Detection/keyword management surface exists; package blocking is not social detection.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "SOC-03",
+      "group": "SOC",
+      "number": 3,
+      "pdf_reference": "p4 §6 caveat",
+      "feature": "Supported-app/version/language limits; C37",
+      "title": "Supported-app/version/language limits",
+      "source_anchors": [
+        "C37"
+      ],
+      "parent_steps": "Record actual app/OS/version and lack of compatibility UI.",
+      "child_steps": "Record actual social-app versions only if already visible without reading content.",
+      "preconditions": "`BASE`.",
+      "permissions": "Supported-app access would be required; absent implementation.",
+      "expected": "No universal chat-reading claim is made; variable PDF coverage does not establish HAVEN support.",
+      "evidence_needed": "`EVIDENCE-BASE`; compatibility/surface inventory, no message content.",
+      "safety": "`SAFE`; no social-account changes or private content.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No supported-social-app/version/language configuration exists.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_030_child_settings_scrolled.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "IMG-01",
+      "group": "IMG",
+      "number": 1,
+      "pdf_reference": "p4 §6; p7 Product-listed",
+      "feature": "Gallery image scanning; C37, C38, C59",
+      "title": "Gallery image scanning",
+      "source_anchors": [
+        "C37",
+        "C38",
+        "C59"
+      ],
+      "parent_steps": "Inspect Parent/Child settings for image detection enablement/results.",
+      "child_steps": "Inspect app permissions/settings for Gallery/media scanning; do not add images.",
+      "preconditions": "`BASE`.",
+      "permissions": "Media/Gallery access and detector would be required; absent implementation.",
+      "expected": "No internal-storage/Gallery image scanning workflow exists; camera permission is not image detection.",
+      "evidence_needed": "`EVIDENCE-BASE`; controls/permissions and absence confirmation.",
+      "safety": "`SAFE`; no private images, uploads or test media.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No Gallery/image-scanning workflow exists; camera permission was not treated as image detection.",
+      "evidence": [
+        "03_remote_access_results.md",
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "IMG-02",
+      "group": "IMG",
+      "number": 2,
+      "pdf_reference": "p4 §6 exclusions",
+      "feature": "Disappearing/encrypted/cloud/live-feed exclusions; C33, C59",
+      "title": "Disappearing/encrypted/cloud/live-feed exclusions",
+      "source_anchors": [
+        "C33",
+        "C59"
+      ],
+      "parent_steps": "Inspect disclosures for any scan coverage claim.",
+      "child_steps": "Confirm no screen capture/recording or Gallery scan is implied.",
+      "preconditions": "`BASE`.",
+      "permissions": "No additional permission.",
+      "expected": "HAVEN makes no image-scan coverage claim; PDF exclusions remain explicit and are not tested by exposing private media.",
+      "evidence_needed": "`EVIDENCE-BASE`; disclosure text and available surfaces.",
+      "safety": "`SAFE`; no encrypted/cloud/disappearing media access.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Disappearing/encrypted/cloud/live-feed exclusions are consistent with the confirmed absence of image scanning and the no-recording disclosure.",
+      "evidence": [
+        "03_remote_access_results.md",
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "CALL-01",
+      "group": "CALL",
+      "number": 1,
+      "pdf_reference": "p4 §6; p7 Product-listed",
+      "feature": "Calls/SMS monitoring; C37, C48",
+      "title": "Calls/SMS monitoring",
+      "source_anchors": [
+        "C37",
+        "C48"
+      ],
+      "parent_steps": "Inspect reports/settings for call logs, SMS content or timelines.",
+      "child_steps": "Inspect HAVEN permissions/surfaces read-only.",
+      "preconditions": "`BASE`.",
+      "permissions": "CallLog/SMS/Telephony access would be qualified; absent manifest/pipeline.",
+      "expected": "No call/SMS monitoring exists; usage duration is not communication content.",
+      "evidence_needed": "`EVIDENCE-BASE`; surfaces and absence confirmation.",
+      "safety": "`SAFE`; no calls/messages, contact access or content retention.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No Calls/SMS monitoring workflow exists.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_021_child_rules.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "CALL-02",
+      "group": "CALL",
+      "number": 2,
+      "pdf_reference": "p4 §6",
+      "feature": "Call filtering; C37, C43",
+      "title": "Call filtering",
+      "source_anchors": [
+        "C37",
+        "C43"
+      ],
+      "parent_steps": "Inspect restrictions/settings for call-filter rules.",
+      "child_steps": "Inspect Child rules for call filtering.",
+      "preconditions": "`BASE`.",
+      "permissions": "Telephony/call-screening capability; absent implementation.",
+      "expected": "No call-filter workflow exists; app package suspension is not call filtering.",
+      "evidence_needed": "`EVIDENCE-BASE`; control inventory and absence confirmation.",
+      "safety": "`SAFE`; no call blocking or telecom setting change.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No call-filter/screening workflow exists; package suspension is not call filtering.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_021_child_rules.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "WEB-01",
+      "group": "WEB",
+      "number": 1,
+      "pdf_reference": "p4 §7; p7 Product-listed",
+      "feature": "Website blacklist/whitelist; C37, C43",
+      "title": "Website blacklist/whitelist",
+      "source_anchors": [
+        "C37",
+        "C43"
+      ],
+      "parent_steps": "Inspect Restrictions/settings for URL/browser rules.",
+      "child_steps": "Inspect Child rules and Accessibility/VPN/DNS surfaces read-only.",
+      "preconditions": "`BASE`.",
+      "permissions": "Browser/UI/network filtering capability; absent implementation.",
+      "expected": "No website blacklist/whitelist exists; package block is not URL filtering.",
+      "evidence_needed": "`EVIDENCE-BASE`; controls and absence confirmation.",
+      "safety": "`SAFE`; no VPN/private DNS/Accessibility changes.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No website blacklist/whitelist workflow exists.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "WEB-02",
+      "group": "WEB",
+      "number": 2,
+      "pdf_reference": "p4 §7",
+      "feature": "Browsing history/URLs; C20, C48",
+      "title": "Browsing history/URLs",
+      "source_anchors": [
+        "C20",
+        "C48"
+      ],
+      "parent_steps": "Inspect Screen time/reports for browser URLs/history.",
+      "child_steps": "Inspect Child data surfaces without opening personal sites.",
+      "preconditions": "`BASE`.",
+      "permissions": "Browser/accessibility data; absent implementation.",
+      "expected": "Foreground duration is not browsing history; no URL/blocked-attempt history exists.",
+      "evidence_needed": "`EVIDENCE-BASE`; report labels and absence confirmation.",
+      "safety": "`SAFE`; no browsing-content retention.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No browsing URL/history workflow exists; foreground duration is not browsing history.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "WEB-03",
+      "group": "WEB",
+      "number": 3,
+      "pdf_reference": "p4 §7",
+      "feature": "Blocked-site alert; C28, C48, C49",
+      "title": "Blocked-site alert",
+      "source_anchors": [
+        "C28",
+        "C48",
+        "C49"
+      ],
+      "parent_steps": "Inspect Alerts for blocked-site type/producer.",
+      "child_steps": "Do not visit a restricted/test site; inspect available filtering state.",
+      "preconditions": "`BASE`.",
+      "permissions": "Web filter and alert producer; absent implementation.",
+      "expected": "No blocked-site alert producer/workflow exists; generic `other` alert type is not proof.",
+      "evidence_needed": "`EVIDENCE-BASE`; alert types/surfaces and absence confirmation.",
+      "safety": "`SAFE`; no harmful site visit or network configuration change.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No blocked-site alert workflow exists.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "WEB-04",
+      "group": "WEB",
+      "number": 4,
+      "pdf_reference": "p4 §6–7; p7 Product-listed",
+      "feature": "Safe search/AI chat/website time controls; C37, C43",
+      "title": "Safe search/AI chat/website time controls",
+      "source_anchors": [
+        "C37",
+        "C43"
+      ],
+      "parent_steps": "Inspect settings for safe-search, AI-chat monitoring or website/time controls.",
+      "child_steps": "Inspect Child policy/config for related fields.",
+      "preconditions": "`BASE`.",
+      "permissions": "Supported apps/countries/OS/plan/rollout would be qualified; absent implementation.",
+      "expected": "No mapped workflow exists; product-listed variability is preserved and no universal coverage is claimed.",
+      "evidence_needed": "`EVIDENCE-BASE`; both ends' controls and absence confirmation.",
+      "safety": "`SAFE`; no AI/social account interaction or private chat.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No safe-search/AI-chat/website-time control workflow exists.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "WEB-05",
+      "group": "WEB",
+      "number": 5,
+      "pdf_reference": "p4 §7 caveat",
+      "feature": "Browser/WebView/DNS coverage caveat; C37, C43",
+      "title": "Browser/WebView/DNS coverage caveat",
+      "source_anchors": [
+        "C37",
+        "C43"
+      ],
+      "parent_steps": "Record actual browser/app/OS versions only as context; do not attempt filter bypass.",
+      "child_steps": "Record ordinary network/browser state without changing it.",
+      "preconditions": "`BASE`.",
+      "permissions": "No filter capability mapped.",
+      "expected": "No claim is made that HAVEN filters every browser, WebView, private DNS or in-app content; benchmark caveat remains explicit.",
+      "evidence_needed": "`EVIDENCE-BASE`; version/context and available HAVEN surfaces.",
+      "safety": "`SAFE`; no alternate browser/VPN/DNS bypass testing.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "The inspected product does not claim Browser/WebView/DNS coverage; absent workflows were not disguised as partial web filtering.",
+      "evidence": [
+        "02_HAVEN_FEATURE_TO_PDF_MAPPING.md",
+        "evidence/lane4/L4_025_screen_time_policy.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-01",
+      "group": "ALT",
+      "number": 1,
+      "pdf_reference": "p4 §8 Requests",
+      "feature": "Extra-time/access request; C36, C43, C59",
+      "title": "Extra-time/access request",
+      "source_anchors": [
+        "C36",
+        "C43",
+        "C59"
+      ],
+      "parent_steps": "Inspect Parent request-review surfaces.",
+      "child_steps": "Inspect Child Requests for blocked-app request action.",
+      "preconditions": "`BASE`.",
+      "permissions": "Request schema/UI; absent implementation.",
+      "expected": "No restricted-app request exists; pairing/assistance requests are not substitutes.",
+      "evidence_needed": "`EVIDENCE-BASE`; both ends' request lists/controls.",
+      "safety": "`SAFE`; no new pairing/session created as substitute.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No restricted-app extra-time/access request workflow exists.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-02",
+      "group": "ALT",
+      "number": 2,
+      "pdf_reference": "p4 §8 low battery",
+      "feature": "Low-battery alert; C28, C29",
+      "title": "Low-battery alert",
+      "source_anchors": [
+        "C28",
+        "C29"
+      ],
+      "parent_steps": "Observe Alerts for low-battery event and dedupe.",
+      "child_steps": "Record actual battery/charging state and heartbeat; do not drain battery.",
+      "preconditions": "`BASE`; naturally <=20% and not charging if available.",
+      "permissions": "Heartbeat/network; battery state.",
+      "expected": "If threshold condition naturally occurs, one low-battery alert is created with six-hour dedupe; otherwise capability remains untested/blocked by condition.",
+      "evidence_needed": "`EVIDENCE-BASE`; battery/charging/heartbeat and alert timestamp/type.",
+      "safety": "`SAFE`; no battery drain/charging manipulation.",
+      "testability": "CONDITIONAL—natural battery state",
+      "status": "BLOCKED",
+      "runtime_basis": "Existing low-battery alerts rendered, but no safe battery-depletion trigger was authorized or executed.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-03",
+      "group": "ALT",
+      "number": 3,
+      "pdf_reference": "p4 §8 offline; p6 stale",
+      "feature": "Offline alert versus presence; C07, C49, C50",
+      "title": "Offline alert versus presence",
+      "source_anchors": [
+        "C07",
+        "C49",
+        "C50"
+      ],
+      "parent_steps": "Observe presence and offline alert separately during approved safe network interruption.",
+      "child_steps": "Record actual heartbeat cessation/network state without force-stop.",
+      "preconditions": "`BASE`; network interruption specifically authorized/reversible.",
+      "permissions": "Network; scheduler for offline detector.",
+      "expected": "Presence uses 12/30-minute model; offline alert uses >15-minute SQL threshold if scheduler runs. Any discrepancy is recorded, not hidden.",
+      "evidence_needed": "`EVIDENCE-BASE`; last heartbeat, presence label, alert time and network state both ends.",
+      "safety": "`SAFE`; no force-stop/airplane unless approved; restore network.",
+      "testability": "CONDITIONAL—authorized network change",
+      "status": "BLOCKED",
+      "runtime_basis": "No approved exact network interruption/restoration path was available.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-04",
+      "group": "ALT",
+      "number": 4,
+      "pdf_reference": "p4 §8 geofence",
+      "feature": "Geofence alert family; C28, C29",
+      "title": "Geofence alert family",
+      "source_anchors": [
+        "C28",
+        "C29"
+      ],
+      "parent_steps": "Observe entry alert details/name/severity.",
+      "child_steps": "Record safe transition/upload.",
+      "preconditions": "LOC-09 conditions.",
+      "permissions": "Location/network/GPS.",
+      "expected": "Entry event is distinct, correctly attributed and timestamped.",
+      "evidence_needed": "`EVIDENCE-BASE`; redacted alert and transition evidence.",
+      "safety": "`SAFE`; no coordinates retained.",
+      "testability": "CONDITIONAL—safe physical movement",
+      "status": "BLOCKED",
+      "runtime_basis": "No safe physical geofence entry transition occurred.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-05",
+      "group": "ALT",
+      "number": 5,
+      "pdf_reference": "p4 §8 geofence",
+      "feature": "Geofence exit alert family; C28, C29",
+      "title": "Geofence exit alert family",
+      "source_anchors": [
+        "C28",
+        "C29"
+      ],
+      "parent_steps": "Observe exit alert separately from entry.",
+      "child_steps": "Record safe transition/upload.",
+      "preconditions": "LOC-10 conditions.",
+      "permissions": "Location/network/GPS.",
+      "expected": "Exit event is distinct and correctly attributed; acknowledgement does not alter Child state.",
+      "evidence_needed": "`EVIDENCE-BASE`; redacted alert and transition evidence.",
+      "safety": "`SAFE`; preserve zone/data.",
+      "testability": "CONDITIONAL—safe physical movement",
+      "status": "BLOCKED",
+      "runtime_basis": "No safe physical geofence exit transition occurred.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-06",
+      "group": "ALT",
+      "number": 6,
+      "pdf_reference": "p4 §8 blocked app attempts",
+      "feature": "Blocked-app attempt alert; C18, C28, C48",
+      "title": "Blocked-app attempt alert",
+      "source_anchors": [
+        "C18",
+        "C28",
+        "C48"
+      ],
+      "parent_steps": "During an authorized test block, inspect Alerts after ordinary blocked launch attempt.",
+      "child_steps": "Attempt only the approved nonessential blocked app; observe result.",
+      "preconditions": "Authorized active test block; no alert producer mapped.",
+      "permissions": "Device Owner; network.",
+      "expected": "No blocked-app-attempt alert is generated by mapped HAVEN paths; absence is recorded without calling the allowed enum a producer.",
+      "evidence_needed": "`EVIDENCE-BASE`; launch outcome, alert list and policy ID.",
+      "safety": "`SAFE`; no repeated attempts or essential app; restore policy.",
+      "testability": "CONDITIONAL—authorized reversible change",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No blocked-app attempt alert can be generated on this unmanaged device and no such workflow was found.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-07",
+      "group": "ALT",
+      "number": 7,
+      "pdf_reference": "p4 §8 new installs",
+      "feature": "New-install alert; C19, C28, C37",
+      "title": "New-install alert",
+      "source_anchors": [
+        "C19",
+        "C28",
+        "C37"
+      ],
+      "parent_steps": "Inspect Alerts before/after snapshot refresh without installing.",
+      "child_steps": "Keep installed set unchanged.",
+      "preconditions": "`BASE`.",
+      "permissions": "Package-added event; absent implementation.",
+      "expected": "No new-install alert is found; no install is performed to manufacture evidence.",
+      "evidence_needed": "`EVIDENCE-BASE`; snapshot/alerts and absence confirmation.",
+      "safety": "`SAFE`; install-dependent execution is `BLOCKED`.",
+      "testability": "BLOCKED—prohibited mutation",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No new-install alert workflow exists and no install was performed.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-08",
+      "group": "ALT",
+      "number": 8,
+      "pdf_reference": "p4 §8 alerts; p6 status",
+      "feature": "Alert realtime/acknowledgement; C29",
+      "title": "Alert realtime/acknowledgement",
+      "source_anchors": [
+        "C29"
+      ],
+      "parent_steps": "Open Alerts, refresh, observe an existing/new safe alert, acknowledge and record state.",
+      "child_steps": "Leave Child state unchanged; record producing condition if known.",
+      "preconditions": "`BASE`; existing alert or naturally occurring authorized event.",
+      "permissions": "Parent network/realtime; no new permission.",
+      "expected": "Alert appears once, sorts correctly and acknowledgement changes Parent review state only, not Child or underlying condition.",
+      "evidence_needed": "`EVIDENCE-BASE`; pre/post alert list, ack timestamp and unchanged Child state.",
+      "safety": "`SAFE`; no fabricated alert/DB edit.",
+      "testability": "CONDITIONAL—existing alert/event",
+      "status": "PARTIAL",
+      "runtime_basis": "Alert load/filter/count behavior worked, but existing alerts were already acknowledged and acknowledgement mutation was prohibited.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-09",
+      "group": "ALT",
+      "number": 9,
+      "pdf_reference": "p5 §8; p6 setup warnings",
+      "feature": "Permission/update alert versus status tile; C05, C36, C51, C59",
+      "title": "Permission/update alert versus status tile",
+      "source_anchors": [
+        "C05",
+        "C36",
+        "C51",
+        "C59"
+      ],
+      "parent_steps": "Inspect permission gaps and Safety Alerts for a generated permission-missing notice.",
+      "child_steps": "Compare actual permission card with Parent state; do not revoke.",
+      "preconditions": "`BASE`.",
+      "permissions": "`PERM-BASE`; no alert producer mapped.",
+      "expected": "Status tiles may show gaps, but no generated permission alert is found; tile and alert are not conflated.",
+      "evidence_needed": "`EVIDENCE-BASE`; tile/alert comparison both ends.",
+      "safety": "`SAFE`; no permission revocation.",
+      "testability": "FEASIBLE—read-only",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No permission/update alert generator was found; permission tiles and version display are status surfaces, not alerts.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-10",
+      "group": "ALT",
+      "number": 10,
+      "pdf_reference": "p5 §8; p6 setup warnings",
+      "feature": "App-update notice; C51, C59",
+      "title": "App-update notice",
+      "source_anchors": [
+        "C51",
+        "C59"
+      ],
+      "parent_steps": "Inspect Settings/device warnings for update-required alert.",
+      "child_steps": "Inspect Child app version/settings for update notice.",
+      "preconditions": "`BASE`; no update action.",
+      "permissions": "App version/network; no update pipeline mapped.",
+      "expected": "Version display is not an update alert; no update-required generator is found.",
+      "evidence_needed": "`EVIDENCE-BASE`; version and warning surfaces.",
+      "safety": "`SAFE`; no app update/install.",
+      "testability": "FEASIBLE—read-only",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No app-update-required notice pipeline was found; version 1.0.0 display is not an update alert.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "ALT-11",
+      "group": "ALT",
+      "number": 11,
+      "pdf_reference": "p5 §8 Family tools",
+      "feature": "Family Chat/SOS/Focus Mode; C01, C36, C43, C59",
+      "title": "Family Chat/SOS/Focus Mode",
+      "source_anchors": [
+        "C01",
+        "C36",
+        "C43",
+        "C59"
+      ],
+      "parent_steps": "Inspect shell/family/settings for chat, SOS or Focus Mode.",
+      "child_steps": "Inspect Child shell/quick actions for those tools.",
+      "preconditions": "`BASE`.",
+      "permissions": "No mapped capability.",
+      "expected": "No workflow exists; Requests and app schedules are not substitutes.",
+      "evidence_needed": "`EVIDENCE-BASE`; navigation/control inventory both ends.",
+      "safety": "`SAFE`; no SOS activation or external messaging.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No Family Chat, SOS or Focus Mode workflow exists.",
+      "evidence": [
+        "evidence/lane4/L4_014_alerts.ui.txt",
+        "evidence/lane4/L4_015_alerts_all.ui.txt",
+        "evidence/lane4/L4_013_child_requests.ui.txt",
+        "evidence/lane4/L4_026_family.ui.txt"
+      ],
+      "defects": []
+    },
+    {
+      "id": "BG-01",
+      "group": "BG",
+      "number": 1,
+      "pdf_reference": "p5 §9–10; p6 §11–12",
+      "feature": "Background telemetry; C02, C26, C36, C39",
+      "title": "Background telemetry",
+      "source_anchors": [
+        "C02",
+        "C26",
+        "C36",
+        "C39"
+      ],
+      "parent_steps": "Record baseline heartbeat/telemetry; keep Dashboard open and observe normal refresh after Child leaves app.",
+      "child_steps": "Open Child, verify setup/service, navigate Android Home; record app background, Guardian/location service, notifications, network; wait normal sync interval.",
+      "preconditions": "`BASE`; existing setup/permissions; no force-stop.",
+      "permissions": "Usage/location/notification as already granted; background execution/network.",
+      "expected": "Child main UI is background while permitted services continue; a new successful heartbeat/telemetry upload reaches Parent without manual reopen.",
+      "evidence_needed": "`EVIDENCE-BASE`; separate app/process/FGS/notification/heartbeat/upload/parent/network timestamps.",
+      "safety": "`SAFE`; notification alone is not upload proof; do not force-stop.",
+      "testability": "CONDITIONAL—existing services",
+      "status": "PASS",
+      "runtime_basis": "With Child UI backgrounded, Guardian/Location services remained active and Parent heartbeat advanced without manual Refresh.",
+      "evidence": [
+        "evidence/02_background_location_permissions_results.md",
+        "evidence/lane2/BG01_summary.txt",
+        "evidence/lane2/BG06_child_monitor_summary.txt",
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "BG-02",
+      "group": "BG",
+      "number": 2,
+      "pdf_reference": "p3 §4; p5 background priority",
+      "feature": "Parent location access; C21–C23, C26, C39",
+      "title": "Parent location access",
+      "source_anchors": [
+        "C21",
+        "C23",
+        "C26",
+        "C39"
+      ],
+      "parent_steps": "With Child background, open Location, record old fix, tap Refresh, compare `recorded_at`/accuracy and service activity.",
+      "child_steps": "Remain Home; observe location service/network and any new accepted fix; do not manually reopen unless design requires it.",
+      "preconditions": "`BASE`; location sharing on; Child background.",
+      "permissions": "Precise/background location; notification; network/GPS.",
+      "expected": "Parent can access available telemetry; a genuinely new fix is distinguished from cached last-known data. Old display is not refresh success.",
+      "evidence_needed": "`EVIDENCE-BASE`; pre/post fix time, Child service/network/upload and Parent received result.",
+      "safety": "`SAFE`; no ADB/mock GPS; no coordinates retained.",
+      "testability": "CONDITIONAL—existing location state",
+      "status": "PARTIAL",
+      "runtime_basis": "Parent could read background telemetry and later fresh uploads resumed, but Refresh-to-new-fix was not demonstrated.",
+      "evidence": [
+        "evidence/02_background_location_permissions_results.md",
+        "evidence/lane2/BG01_summary.txt",
+        "evidence/lane2/BG06_child_monitor_summary.txt",
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "BG-03",
+      "group": "BG",
+      "number": 3,
+      "pdf_reference": "p3 §5; brief mandatory BG-03",
+      "feature": "Parent-initiated camera; C30, C34–C35",
+      "title": "Parent-initiated camera",
+      "source_anchors": [
+        "C30",
+        "C34",
+        "C35"
+      ],
+      "parent_steps": "Keep Child background; request video; observe whether Child must reopen; record OS/Child actions; Join only after consent.",
+      "child_steps": "Observe request in background; explicitly Accept/Join if required; verify capture, indicators and teardown after Parent End.",
+      "preconditions": "`BASE`; no open session; camera/mic already granted.",
+      "permissions": "Camera/mic/notification; WebRTC; online Child.",
+      "expected": "Exact Child interaction requirement is documented; actual camera media reaches Parent only after consent/Join; Parent camera inactive; End stops capture.",
+      "evidence_needed": "`EVIDENCE-BASE`; background/request/consent/join/RTP/end timeline and both-device capture states.",
+      "safety": "`SAFE`; no bypass; screen-lock camera support is not assumed.",
+      "testability": "CONDITIONAL—existing permissions/consent",
+      "status": "PARTIAL",
+      "runtime_basis": "Background request, consent, changing video and receive-only Parent behavior worked; Parent End teardown was delayed.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_VIDEO_STOP_VERIFIED_summary.json"
+      ],
+      "defects": [
+        "BUG-001",
+        "CONFIG-001"
+      ]
+    },
+    {
+      "id": "BG-04",
+      "group": "BG",
+      "number": 4,
+      "pdf_reference": "p3 §5; brief mandatory BG-04",
+      "feature": "Parent-initiated one-way audio; C30, C34–C35, C41",
+      "title": "Parent-initiated one-way audio",
+      "source_anchors": [
+        "C30",
+        "C34",
+        "C35",
+        "C41"
+      ],
+      "parent_steps": "Keep Child background; request audio; observe required Child action; verify actual audio and Parent mic inactivity; end.",
+      "child_steps": "Observe background request; Accept/Join with consent; verify mic service/indicator; verify release after End.",
+      "preconditions": "`BASE`; no open session; mic/notification already granted.",
+      "permissions": "Microphone/notification; WebRTC; online Child.",
+      "expected": "Actual one-way audio flows only after consent/Join; Parent mic remains off; teardown stops Child mic/service.",
+      "evidence_needed": "`EVIDENCE-BASE`; background/request/consent/RTP/end and native service/indicator evidence.",
+      "safety": "`SAFE`; signalling alone is not audio proof.",
+      "testability": "CONDITIONAL—existing permissions/consent",
+      "status": "PARTIAL",
+      "runtime_basis": "Background request and audio live/playback state worked; audible content and prompt teardown were not proven.",
+      "evidence": [
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json"
+      ],
+      "defects": [
+        "BUG-001",
+        "CONFIG-001"
+      ]
+    },
+    {
+      "id": "BG-05",
+      "group": "BG",
+      "number": 5,
+      "pdf_reference": "p3 §5; brief mandatory BG-05",
+      "feature": "Screen mirroring; C37, C46",
+      "title": "Screen mirroring",
+      "source_anchors": [
+        "C37",
+        "C46"
+      ],
+      "parent_steps": "With Child background, independently look for Parent screen-mirroring request; do not use camera.",
+      "child_steps": "Observe for MediaProjection/system consent request; do not grant or bypass.",
+      "preconditions": "`BASE`.",
+      "permissions": "MediaProjection consent/session token; absent implementation.",
+      "expected": "No HAVEN mirroring workflow is found; Android screen-capture capability is not HAVEN support; classify absent only after confirmation.",
+      "evidence_needed": "`EVIDENCE-BASE`; Parent controls and Child consent/indicator state.",
+      "safety": "`SAFE`; no screen capture workaround or private content.",
+      "testability": "NO WORKFLOW—confirm absence",
+      "status": "NOT IMPLEMENTED",
+      "runtime_basis": "No screen-mirroring/MediaProjection workflow exists.",
+      "evidence": [
+        "evidence/02_background_location_permissions_results.md",
+        "evidence/lane2/BG01_summary.txt",
+        "evidence/lane2/BG06_child_monitor_summary.txt",
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "BG-06",
+      "group": "BG",
+      "number": 6,
+      "pdf_reference": "p5–6; brief mandatory BG-06",
+      "feature": "Screen-off background operation; C26, C36, C39–C41",
+      "title": "Screen-off background operation",
+      "source_anchors": [
+        "C26",
+        "C36",
+        "C39",
+        "C41"
+      ],
+      "parent_steps": "Record heartbeat/location/telemetry before lock; observe Parent updates while Child screen is locked.",
+      "child_steps": "Leave Child background, lock screen; record FGS/notification/network/heartbeat/location upload; unlock only after observation.",
+      "preconditions": "`BASE`; existing permissions/services; ordinary lock allowed.",
+      "permissions": "Background location/Usage Access as granted; network; FGS types.",
+      "expected": "Ordinary heartbeat/location/telemetry behavior is measured separately from camera/mic/screen capture; no unsupported locked-screen media assumption.",
+      "evidence_needed": "`EVIDENCE-BASE`; lock/unlock times, service/notification/network, heartbeat/fix/upload and Parent values.",
+      "safety": "`SAFE`; do not force-stop or assume media works locked.",
+      "testability": "CONDITIONAL—existing services",
+      "status": "PARTIAL",
+      "runtime_basis": "Screen-off service survival, Parent heartbeat and provider activity were proven; accepted upload during the exact window was not.",
+      "evidence": [
+        "evidence/02_background_location_permissions_results.md",
+        "evidence/lane2/BG01_summary.txt",
+        "evidence/lane2/BG06_child_monitor_summary.txt",
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "BG-07",
+      "group": "BG",
+      "number": 7,
+      "pdf_reference": "p6 §11–12; brief mandatory BG-07",
+      "feature": "Background recovery; C03, C36, C39–C41",
+      "title": "Background recovery",
+      "source_anchors": [
+        "C03",
+        "C36",
+        "C39",
+        "C41"
+      ],
+      "parent_steps": "Observe stale status clearing and telemetry after approved brief network interruption/recovery and normal Child relaunch; reboot only with separate approval.",
+      "child_steps": "Record network loss/recovery, normal app relaunch/service recovery; if reboot approved, record boot behavior without re-pairing.",
+      "preconditions": "`BASE`; each mutation separately authorized/reversible; no force-stop/clear data.",
+      "permissions": "Existing network/background permissions; boot/autostart where already allowed.",
+      "expected": "Supported services recover or expose accurate errors/stale state; normal relaunch does not require re-pairing; reboot limitations are recorded, not bypassed.",
+      "evidence_needed": "`EVIDENCE-BASE`; interruption/relaunch/reboot timestamps, service/error/heartbeat/upload and Parent status.",
+      "safety": "`SAFE`; no uninstall, clear data, force-stop, reset, permission revocation or unapproved reboot.",
+      "testability": "CONDITIONAL—authorized recovery actions",
+      "status": "PARTIAL",
+      "runtime_basis": "Normal relaunch restored activity/services and Parent heartbeat; secure-keyguard recovery was not agent-controlled and reboot/network interruption were not authorized.",
+      "evidence": [
+        "evidence/02_background_location_permissions_results.md",
+        "evidence/lane2/BG01_summary.txt",
+        "evidence/lane2/BG06_child_monitor_summary.txt",
+        "evidence/lane3/L4_MEDIA_VIDEO_FRAME_VERIFIED2_summary.json",
+        "evidence/lane3/L4_MEDIA_AUDIO_VERIFIED_summary.json"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-01",
+      "group": "PRV",
+      "number": 1,
+      "pdf_reference": "p6 §12–13",
+      "feature": "Disclosure/visible identity; C35, C56, C59",
+      "title": "Disclosure/visible identity",
+      "source_anchors": [
+        "C35",
+        "C56",
+        "C59"
+      ],
+      "parent_steps": "Inspect Parent session/monitoring descriptions.",
+      "child_steps": "Inspect Child home/enrollment/session/settings notices and ongoing service identity.",
+      "preconditions": "`BASE`.",
+      "permissions": "Existing UI only.",
+      "expected": "Child can understand which services/features are enabled, purpose, consent and stop controls; app identity remains visible.",
+      "evidence_needed": "`EVIDENCE-BASE`; exact disclosure text and visible notices both ends.",
+      "safety": "`SAFE`; no legal-authority claim from UI alone.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Visible Child identity, consent, session controls and no-recording disclosures were inspected; final Parent re-verification was unavailable after emulator shutdown.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-02",
+      "group": "PRV",
+      "number": 2,
+      "pdf_reference": "p6 §12",
+      "feature": "Permission review accuracy; C05, C36, C38, C59",
+      "title": "Permission review accuracy",
+      "source_anchors": [
+        "C05",
+        "C36",
+        "C38",
+        "C59"
+      ],
+      "parent_steps": "Compare Parent permission tiles with Child actual state.",
+      "child_steps": "Compare Child cards with Android Settings read-only.",
+      "preconditions": "ENV-04 baseline.",
+      "permissions": "`PERM-BASE`.",
+      "expected": "Displayed/unknown permission states are accurate and missing permission disables only related feature without hiding rules.",
+      "evidence_needed": "`EVIDENCE-BASE`; matrix and exact labels.",
+      "safety": "`SAFE`; no permission grant/revoke.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Principal permission states matched capability, but Parent microphone remained unknown in the final native snapshot.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-03",
+      "group": "PRV",
+      "number": 3,
+      "pdf_reference": "p6 §13 security",
+      "feature": "Strong password/MFA; C51, C57",
+      "title": "Strong password/MFA",
+      "source_anchors": [
+        "C51",
+        "C57"
+      ],
+      "parent_steps": "Inspect account/security UI for password/MFA capability without revealing/changing secrets.",
+      "child_steps": "No Child credential action.",
+      "preconditions": "`BASE`.",
+      "permissions": "Existing authenticated session only.",
+      "expected": "Available security controls are recorded; no MFA flow is found; minimum-length error text is not proof of strong-password enforcement.",
+      "evidence_needed": "`EVIDENCE-BASE`; sanitized security surface only.",
+      "safety": "`SAFE`; never print/store password, token or MFA secret.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Existing authentication worked; password change and MFA enrollment were not exercised and no MFA flow was located.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-04",
+      "group": "PRV",
+      "number": 4,
+      "pdf_reference": "p6 §13 session safeguards",
+      "feature": "Access logs/stop controls; C33–C35, C46, C58",
+      "title": "Access logs/stop controls",
+      "source_anchors": [
+        "C33",
+        "C35",
+        "C46",
+        "C58"
+      ],
+      "parent_steps": "Inspect session status/end controls and audit history for available session events.",
+      "child_steps": "Inspect Stop sharing/session notice; do not start a session solely for log inspection unless authorized.",
+      "preconditions": "`BASE`; existing history/session if any.",
+      "permissions": "Parent audit access; session consent for live test.",
+      "expected": "Clear state and stop/end controls exist; audit coverage is reported exactly, including any missing automatic transition.",
+      "evidence_needed": "`EVIDENCE-BASE`; controls, status and sanitized audit entries.",
+      "safety": "`SAFE`; no fabricated session/audit event.",
+      "testability": "CONDITIONAL—existing history/session",
+      "status": "PARTIAL",
+      "runtime_basis": "Read-only audit history and remote stop controls exist, but acknowledgement/export mutations were prohibited and Parent End teardown was delayed.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-05",
+      "group": "PRV",
+      "number": 5,
+      "pdf_reference": "p6 §13; brief retention",
+      "feature": "Retention report/windows; C51, C54, C58",
+      "title": "Retention report/windows",
+      "source_anchors": [
+        "C51",
+        "C54",
+        "C58"
+      ],
+      "parent_steps": "Open Privacy & data/Audit & retention; record scope, 30/90 or configured windows, older-row counts and last-sweep wording; do not save/purge.",
+      "child_steps": "No mutation; preserve existing data.",
+      "preconditions": "`BASE`; report endpoint available.",
+      "permissions": "Authenticated role-scoped access; network.",
+      "expected": "Report matches family settings and states scope honestly; “not recorded/not reported” is not called “never ran”; sweep schedule is not assumed.",
+      "evidence_needed": "`EVIDENCE-BASE`; sanitized report/windows/scope/last-sweep label.",
+      "safety": "`SAFE`; no retention change, purge or old-data creation.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Location 30-day and usage 90-day retention, sweep wording and audit retention were inspected without save or purge.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-06",
+      "group": "PRV",
+      "number": 6,
+      "pdf_reference": "p6 §13 deletion/export",
+      "feature": "Export/deletion/purge safeguards; C51–C54, C58",
+      "title": "Export/deletion/purge safeguards",
+      "source_anchors": [
+        "C51",
+        "C54",
+        "C58"
+      ],
+      "parent_steps": "Inspect buttons, warnings, scope disclosure and confirmation gates; cancel before any export/write/delete/purge.",
+      "child_steps": "No action.",
+      "preconditions": "`BASE`; no owner approval for persistent mutation.",
+      "permissions": "UI inspection only.",
+      "expected": "Safeguards are visible; export (local JSON write), deletion and purge are not executed. If execution is required, classify `BLOCKED` pending approval.",
+      "evidence_needed": "`EVIDENCE-BASE`; warnings/buttons/gates only, no exported file or deleted data.",
+      "safety": "`SAFE`; no clipboard export, file creation, account deletion or purge.",
+      "testability": "BLOCKED—prohibited mutation",
+      "status": "BLOCKED",
+      "runtime_basis": "Export/deletion controls and warnings were inspected only; raw JSON export, deletion and purge were prohibited.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-07",
+      "group": "PRV",
+      "number": 7,
+      "pdf_reference": "p6 §13; p4 on-demand",
+      "feature": "Data minimization/no recording; C30, C33, C35, C59",
+      "title": "Data minimization/no recording",
+      "source_anchors": [
+        "C30",
+        "C33",
+        "C35",
+        "C59"
+      ],
+      "parent_steps": "Inspect media/session/history for recording/screenshot/screen-capture claims and artifacts.",
+      "child_steps": "Inspect disclosures and actual indicators during any already-authorized session.",
+      "preconditions": "`BASE`; no new session required for absence check.",
+      "permissions": "Existing session permissions only.",
+      "expected": "No HAVEN audio/video recording or screen capture is claimed; retained evidence is minimized/sanitized; live features are on-demand.",
+      "evidence_needed": "`EVIDENCE-BASE`; disclosures/history and sanitized evidence index.",
+      "safety": "`SAFE`; no external recording as substitute; no notification/message/location content retention.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "No recording/screen capture workflow exists and Parent capture remained inactive; media bytes were not retained.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "PRV-08",
+      "group": "PRV",
+      "number": 8,
+      "pdf_reference": "p6 permission note/privacy; p7 accuracy",
+      "feature": "Product-policy facts/limitations; C37–C41, C51, C54",
+      "title": "Product-policy facts/limitations",
+      "source_anchors": [
+        "C37",
+        "C41",
+        "C51",
+        "C54"
+      ],
+      "parent_steps": "Record what UI/source does and does not establish about encryption, server region, subscription, family access and retention.",
+      "child_steps": "Record actual OS/OEM limitations and visible notices.",
+      "preconditions": "`BASE`; official policy verification, if needed, is read-only.",
+      "permissions": "No privileged capability.",
+      "expected": "Product-policy facts remain unverified unless sourced; Android/OEM limitations are not misreported as defects; PDF table is not reverse engineering.",
+      "evidence_needed": "`EVIDENCE-BASE`; provenance, actual versions and limitation observations.",
+      "safety": "`SAFE`; no config/credential exposure or speculative bug claim.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "Device Admin/Owner, TURN, retention, export scope and privacy limitations were visibly disclosed without overstating support.",
+      "evidence": [
+        "evidence/lane4/L4_018_settings_bottom.ui.txt",
+        "evidence/lane4/L4_019_retention.ui.txt",
+        "evidence/lane4/L4_027_switches_original.ui.txt",
+        "evidence/lane4/L4_028_switches_restored.ui.txt",
+        "03_remote_access_results.md"
+      ],
+      "defects": []
+    },
+    {
+      "id": "FIN-01",
+      "group": "FIN",
+      "number": 1,
+      "pdf_reference": "p6 limitations; brief final state",
+      "feature": "Final service/session/data state; C05, C36, C39–C41",
+      "title": "Final service/session/data state",
+      "source_anchors": [
+        "C05",
+        "C36",
+        "C39",
+        "C41"
+      ],
+      "parent_steps": "Verify no unintended open session, changed family/device/policy/zone or stale false status; record any non-restored state.",
+      "child_steps": "Verify Guardian/location/audio service, notifications, permissions and session/capture state; confirm residual QA data untouched.",
+      "preconditions": "All executed cases complete or explicitly blocked; restoration records available.",
+      "permissions": "Existing permissions/services only.",
+      "expected": "Final state matches authorized baseline except documented approved residuals; no capture/session accidentally remains active.",
+      "evidence_needed": "`EVIDENCE-BASE`; final both-device state matrix and restoration/non-restoration list.",
+      "safety": "`SAFE`; do not clean residual data or unlink/sign-out to force state.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PARTIAL",
+      "runtime_basis": "Child final native/network state is clean; the Parent emulator shut down from disk-space pressure, so current Parent service/session state could not be re-verified.",
+      "evidence": [
+        "evidence/final_verification.json",
+        "evidence/evidence_reconciliation_summary.json",
+        "evidence/lane2/FINAL_AUDIT_child.json",
+        "evidence/lane2/FINAL_AUDIT_child_network_settings.txt",
+        "evidence/lane2/FINAL_AUDIT_child_connectivity.txt",
+        "evidence/lane2/FINAL_AUDIT_child_ping.txt"
+      ],
+      "defects": [
+        "ENV-001"
+      ]
+    },
+    {
+      "id": "FIN-02",
+      "group": "FIN",
+      "number": 2,
+      "pdf_reference": "brief evidence rules; p7 accuracy",
+      "feature": "Evidence/status completeness; all anchors",
+      "title": "Evidence/status completeness",
+      "source_anchors": [],
+      "parent_steps": "Reconcile every planned ID with status/reason, timestamps, versions, expected/actual and evidence paths.",
+      "child_steps": "Reconcile Child evidence and teardown for every two-device case; identify missing evidence.",
+      "preconditions": "Execution records available.",
+      "permissions": "Read-only evidence review.",
+      "expected": "No test silently skipped; no single-device/source/ack-only pass; no secret/private coordinate/content exposure; unresolved cases remain `NOT TESTED`/`BLOCKED`/`PARTIAL` as appropriate.",
+      "evidence_needed": "`EVIDENCE-BASE`; completed results index and sanitization check.",
+      "safety": "`SAFE`; do not create bug conclusions before testing is complete.",
+      "testability": "FEASIBLE—read-only",
+      "status": "PASS",
+      "runtime_basis": "All 112 official IDs are reconciled once, lane aliases are excluded from totals, and evidence privacy/hash/JSON validation passes.",
+      "evidence": [
+        "evidence/final_verification.json",
+        "evidence/evidence_reconciliation_summary.json",
+        "evidence/lane2/FINAL_AUDIT_child.json",
+        "evidence/lane2/FINAL_AUDIT_child_network_settings.txt",
+        "evidence/lane2/FINAL_AUDIT_child_connectivity.txt",
+        "evidence/lane2/FINAL_AUDIT_child_ping.txt"
+      ],
+      "defects": []
+    }
+  ]
+}

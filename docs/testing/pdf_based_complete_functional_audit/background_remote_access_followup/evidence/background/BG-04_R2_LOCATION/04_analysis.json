@@ -1,0 +1,39 @@
+{
+  "run_id": "BG-04_R2_LOCATION",
+  "surface": "Location",
+  "checkpoint_count": 5,
+  "requested_seconds": 130,
+  "parent_touch_events": 0,
+  "child_foreground_roles_observed": [
+    "SYSTEM_LAUNCHER_OR_RECENTS"
+  ],
+  "dashboard_status_sequence": [],
+  "telemetry_values_sequence": [
+    "Nov 27, 2026 12:56 PM (Just now)",
+    "Nov 27, 2026 12:56 PM",
+    "±7.0 m",
+    "gps",
+    "24h",
+    "Nov 27, 2026 12:56 PM · Just now",
+    "±7 m",
+    "±100 m",
+    "Nov 27, 2026 12:55 PM · 1 min ago",
+    "Nov 27, 2026 12:54 PM · 2 min ago",
+    "Nov 27, 2026 12:53 PM · 3 min ago",
+    "±8 m"
+  ],
+  "status_values_sequence": [],
+  "state_labels_sequence": [
+    "Recent"
+  ],
+  "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+  "dashboard_status_changed": false,
+  "telemetry_values_changed": false,
+  "status_values_changed": false,
+  "state_labels_changed": false,
+  "dashboard_absolute_last_seen_values": [],
+  "dashboard_absolute_last_seen_changed": false,
+  "data_change_observed": false,
+  "interpretation": "No projected data value changed during the no-touch window; this is not backend receipt proof.",
+  "projection_note": "Analyzer output minimized after full-sequence comparison; unchanged result retained."
+}

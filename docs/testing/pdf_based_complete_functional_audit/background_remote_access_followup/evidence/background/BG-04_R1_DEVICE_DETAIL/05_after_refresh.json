@@ -1,0 +1,92 @@
+{
+  "captured_host_utc": "2026-11-27T07:21:05Z",
+  "P0": {
+    "schema": 1,
+    "alias": "P0",
+    "host_utc": "2026-11-27T07:21:05Z",
+    "device_utc": "2026-11-27T07:21:05Z",
+    "clock": {
+      "device_minus_host_seconds": 0.0,
+      "confidence": "high"
+    },
+    "foreground_role": "HAVEN",
+    "power": {
+      "wakefulness": "Awake",
+      "display_state": null
+    },
+    "network": {
+      "network_state_observed": true,
+      "validated_default_network": true
+    },
+    "services": {
+      "GuardianService": {
+        "present": false
+      },
+      "LocationTrackingService": {
+        "present": false
+      },
+      "AudioAssistanceService": {
+        "present": false
+      }
+    },
+    "notifications": {
+      "present": false,
+      "matching_dump_lines": 0,
+      "contents_retained": false,
+      "observation": "package-scoped presence only; title/body/channel contents not retained"
+    },
+    "ui": {
+      "dump_exit": 0,
+      "records": [
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Back"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Refresh device"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Granted"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Location"
+        }
+      ],
+      "dashboard_status": [
+        "Online",
+        "synced 2 min ago · Nov 27, 2026 12:48 PM"
+      ],
+      "telemetry_values": [
+        "Nov 25, 2026 10:23 AM"
+      ],
+      "status_values": [
+        "Online",
+        "100% (charging)",
+        "Device admin only",
+        "Enforced on device"
+      ],
+      "state_labels": [
+        "Online",
+        "Granted"
+      ],
+      "screen_hint": "Parent Device Detail; only approved controls and status retained"
+    },
+    "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+    "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE"
+  }
+}

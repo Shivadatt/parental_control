@@ -1,0 +1,2717 @@
+{
+  "case": "RA-01_R1",
+  "run_id": "RA-01_R1",
+  "started_at": "2026-11-27T08:21:48.489Z",
+  "actions": [
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:21:43.145Z",
+      "action": "tap",
+      "intended_control": "Back",
+      "prefix_match": false,
+      "matched_enabled_visible_controls": 1,
+      "control_bounds": "[11,153][137,279]",
+      "tap_utc": "2026-11-27T08:21:45.319Z",
+      "after_utc": "2026-11-27T08:21:48.489Z",
+      "exit": 0,
+      "note": "Leave Screen time using its visible enabled Back control",
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:21:45.318Z",
+          "device": "P0",
+          "node_count": 26,
+          "retained_label_count": 4,
+          "omitted_non_audit_label_count": 9,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Screen time",
+            "class": "android.view.View",
+            "bounds": "[189,185][472,246]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh screen time",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Usage Access Reported by the child device Granted Usage Access is granted on the child device.",
+            "class": "android.view.View",
+            "bounds": "[42,310][1038,594]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:21:48.489Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+          "Manage",
+          "App restrictions",
+          "Screen time"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:23:03.850Z",
+      "action": "scroll",
+      "direction": "up",
+      "seek_label": "Active",
+      "tap_utc": "2026-11-27T08:23:03.850Z",
+      "after_utc": "2026-11-27T08:23:07.183Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll device detail upward to verify active online identity",
+      "attempt": 1,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:23:03.850Z",
+          "device": "P0",
+          "node_count": 27,
+          "retained_label_count": 6,
+          "omitted_non_audit_label_count": 8,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,289][1038,715]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Manage",
+            "class": "android.view.View",
+            "bounds": "[42,1859][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "App restrictions",
+            "class": "android.widget.Button",
+            "bounds": "[87,2003][993,2150]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Screen time",
+            "class": "android.widget.Button",
+            "bounds": "[87,2150][993,2297]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:23:07.183Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 2 min ago · Nov 27, 2026 12:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:23:09.408Z",
+      "action": "scroll",
+      "direction": "up",
+      "seek_label": "Active",
+      "tap_utc": "2026-11-27T08:23:09.408Z",
+      "after_utc": "2026-11-27T08:23:12.750Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll device detail upward to verify active online identity",
+      "attempt": 2,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:23:09.408Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 3,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 2 min ago · Nov 27, 2026 12:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+            "class": "android.view.View",
+            "bounds": "[42,289][1038,355]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,1240][993,1366]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,1442][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:23:12.750Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 2 min ago · Nov 27, 2026 12:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:23:14.923Z",
+      "action": "scroll",
+      "direction": "up",
+      "seek_label": "Active",
+      "tap_utc": "2026-11-27T08:23:14.923Z",
+      "after_utc": "2026-11-27T08:23:18.604Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll device detail upward to verify active online identity",
+      "attempt": 3,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:23:14.923Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 3,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 2 min ago · Nov 27, 2026 12:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+            "class": "android.view.View",
+            "bounds": "[42,310][1038,1147]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,2032][993,2158]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,2234][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:23:18.604Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:23:20.800Z",
+      "action": "scroll",
+      "direction": "up",
+      "seek_label": "Active",
+      "tap_utc": "2026-11-27T08:23:20.800Z",
+      "after_utc": "2026-11-27T08:23:24.207Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll device detail upward to verify active online identity",
+      "attempt": 4,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:23:20.800Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 3,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+            "class": "android.view.View",
+            "bounds": "[42,310][1038,1147]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,2032][993,2158]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,2234][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:23:24.207Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Refresh",
+          "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:23:26.404Z",
+      "action": "scroll",
+      "direction": "up",
+      "seek_label": "Active",
+      "tap_utc": "2026-11-27T08:23:26.404Z",
+      "after_utc": "2026-11-27T08:23:31.263Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll device detail upward to verify active online identity",
+      "attempt": 5,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:23:26.404Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 3,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+            "class": "android.view.View",
+            "bounds": "[42,310][1038,1147]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,2032][993,2158]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,2234][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:23:31.263Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:23:33.445Z",
+      "action": "scroll",
+      "direction": "up",
+      "seek_label": "Active",
+      "tap_utc": "2026-11-27T08:23:33.445Z",
+      "after_utc": "2026-11-27T08:23:37.102Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll device detail upward to verify active online identity",
+      "attempt": 6,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:23:33.445Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 3,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+            "class": "android.view.View",
+            "bounds": "[42,310][1038,1147]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,2032][993,2158]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,2234][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:23:37.102Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:23:39.322Z",
+      "action": "scroll",
+      "direction": "up",
+      "seek_label": "Active",
+      "tap_utc": "2026-11-27T08:23:39.322Z",
+      "after_utc": "2026-11-27T08:23:42.917Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll device detail upward to verify active online identity",
+      "attempt": 7,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:23:39.322Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 3,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+            "class": "android.view.View",
+            "bounds": "[42,310][1038,1147]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,2032][993,2158]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,2234][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:23:42.917Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:25:52.977Z",
+      "action": "scroll",
+      "direction": "down",
+      "seek_label": "Remote assistance",
+      "tap_utc": "2026-11-27T08:25:52.977Z",
+      "after_utc": "2026-11-27T08:25:56.297Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll verified device-detail surface to Remote assistance",
+      "attempt": 1,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:25:52.977Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 4,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device identity Online Name [REDACTED_NAME] Platform android Android 12 App version 1.0.0 Last seen synced 4 min ago · Nov 27, 2026 1:48 PM Battery 100% (charging) Enforcement mode Device admin only",
+            "class": "android.view.View",
+            "bounds": "[42,310][1038,1147]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,2032][993,2158]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,2234][1038,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:25:56.297Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Refresh policy state",
+          "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:25:58.577Z",
+      "action": "scroll",
+      "direction": "down",
+      "seek_label": "Remote assistance",
+      "tap_utc": "2026-11-27T08:25:58.577Z",
+      "after_utc": "2026-11-27T08:26:01.939Z",
+      "scrollable_bounds": "[0,289][1080,2424]",
+      "exit": 0,
+      "note": "Scroll verified device-detail surface to Remote assistance",
+      "attempt": 2,
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:25:58.577Z",
+          "device": "P0",
+          "node_count": 25,
+          "retained_label_count": 4,
+          "omitted_non_audit_label_count": 8,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh policy state",
+            "class": "android.widget.Button",
+            "bounds": "[520,315][993,441]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Device permissions Reported by the child device. Unknown means it has not reported. Usage access Required for screen-time reports Granted Location Granted Background location Granted Camera Granted Microphone Granted Notifications Granted",
+            "class": "android.view.View",
+            "bounds": "[42,517][1038,1507]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:26:01.939Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Refresh device",
+          "Manage",
+          "App restrictions",
+          "Screen time",
+          "Safety alerts",
+          "Remote assistance"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:26:19.361Z",
+      "action": "tap",
+      "intended_control": "Remote assistance",
+      "prefix_match": false,
+      "matched_enabled_visible_controls": 1,
+      "control_bounds": "[87,1813][993,1960]",
+      "tap_utc": "2026-11-27T08:26:21.525Z",
+      "after_utc": "2026-11-27T08:26:24.648Z",
+      "exit": 0,
+      "note": "Open Remote assistance for the verified active online C0",
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:26:21.525Z",
+          "device": "P0",
+          "node_count": 34,
+          "retained_label_count": 7,
+          "omitted_non_audit_label_count": 11,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh device",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Manage",
+            "class": "android.view.View",
+            "bounds": "[42,934][1038,2005]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "App restrictions",
+            "class": "android.widget.Button",
+            "bounds": "[87,1078][993,1225]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Screen time",
+            "class": "android.widget.Button",
+            "bounds": "[87,1225][993,1372]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Safety alerts",
+            "class": "android.widget.Button",
+            "bounds": "[87,1666][993,1813]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Remote assistance",
+            "class": "android.widget.Button",
+            "bounds": "[87,1813][993,1960]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:26:24.648Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Remote assistance",
+          "Refresh",
+          "Assistance with explicit consent A request is delivered to the child account. Nothing opens until the child accepts it and then taps Join on their own session screen; you join from [REDACTED_NAME] session screen on this phone. This phone's camera and microphone are never opened by the app. Nothing is recorded, and no screenshots or screen capture are taken. A pending request expires if it is not answered; once accepted, the session stays open until the guardian ends it. The status on each card is the server's session status, not a media indicator.",
+          "Request audio",
+          "Request video",
+          "Audio and video come from [REDACTED_NAME] child device only, after the child accepts and joins. This phone's camera and microphone are never opened, so audio assistance is listen-only.",
+          "Recent sessions 24",
+          "Video assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Media No media is open Requested Nov 26, 2026 4:48 PM · 21 h ago Tap to open the session screen",
+          "Audio assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Media No media is open Requested Nov 26, 2026 4:41 PM · 21 h ago Tap to open the session screen"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "C0",
+      "before_utc": "2026-11-27T08:27:24.103Z",
+      "action": "keyevent",
+      "key": "KEYCODE_HOME",
+      "tap_utc": "2026-11-27T08:27:24.103Z",
+      "after_utc": "2026-11-27T08:27:28.233Z",
+      "exit": 0,
+      "note": "Place C0 in background by normal Home; leave untouched",
+      "before_surface": {
+        "captured_at": "2026-11-27T08:27:24.103Z",
+        "device": "C0",
+        "labels": [],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:27:28.233Z",
+        "device": "C0",
+        "labels": [],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:27:40.381Z",
+      "action": "tap",
+      "intended_control": "Request video",
+      "prefix_match": false,
+      "matched_enabled_visible_controls": 1,
+      "control_bounds": "[553,1066][1038,1197]",
+      "tap_utc": "2026-11-27T08:27:42.565Z",
+      "after_utc": "2026-11-27T08:27:45.704Z",
+      "exit": 0,
+      "note": "Open supported video-request confirmation while C0 remains backgrounded",
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:27:42.565Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 10,
+          "omitted_non_audit_label_count": 2,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Remote assistance",
+            "class": "android.view.View",
+            "bounds": "[189,185][639,246]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh",
+            "class": "android.widget.Button",
+            "bounds": "[954,153][1080,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Assistance with explicit consent A request is delivered to the child account. Nothing opens until the child accepts it and then taps Join on their own session screen; you join from [REDACTED_NAME] session screen on this phone. This phone's camera and microphone are never opened by the app. Nothing is recorded, and no screenshots or screen capture are taken. A pending request expires if it is not answered; once accepted, the session stays open until the guardian ends it. The status on each card is the server's session status, not a media indicator.",
+            "class": "android.view.View",
+            "bounds": "[0,310][1080,1066]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Request audio",
+            "class": "android.widget.Button",
+            "bounds": "[42,1066][527,1197]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Request video",
+            "class": "android.widget.Button",
+            "bounds": "[553,1066][1038,1197]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Audio and video come from [REDACTED_NAME] child device only, after the child accepts and joins. This phone's camera and microphone are never opened, so audio assistance is listen-only.",
+            "class": "android.view.View",
+            "bounds": "[0,1239][1080,1415]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Recent sessions 24",
+            "class": "android.view.View",
+            "bounds": "[0,1415][1080,1520]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Video assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Media No media is open Requested Nov 26, 2026 4:48 PM · 21 h ago Tap to open the session screen",
+            "class": "android.view.View",
+            "bounds": "[0,1520][1080,2197]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Audio assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Media No media is open Requested Nov 26, 2026 4:41 PM · 21 h ago Tap to open the session screen",
+            "class": "android.view.View",
+            "bounds": "[0,2197][1080,2424]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:27:45.704Z",
+        "device": "P0",
+        "labels": [
+          "Request video assistance?",
+          "Sending this request notifies the child. The child must accept it, then tap Join on their own phone to start the session. You join from [REDACTED_NAME] session screen afterwards. This phone's camera and microphone are never opened; the child's camera and microphone open only after the child accepts and joins. The request expires in 10 minutes.",
+          "Cancel",
+          "Send request"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T08:27:50.773Z",
+      "action": "tap",
+      "intended_control": "Send request",
+      "prefix_match": false,
+      "matched_enabled_visible_controls": 1,
+      "control_bounds": "[168,1595][912,1727]",
+      "tap_utc": "2026-11-27T08:27:52.967Z",
+      "after_utc": "2026-11-27T08:27:57.224Z",
+      "exit": 0,
+      "note": "Create one real supported Request video through the app",
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:27:52.966Z",
+          "device": "P0",
+          "node_count": 17,
+          "retained_label_count": 4,
+          "omitted_non_audit_label_count": 1,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Request video assistance?",
+            "class": "android.view.View",
+            "bounds": "[168,776][912,944]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Sending this request notifies the child. The child must accept it, then tap Join on their own phone to start the session. You join from [REDACTED_NAME] session screen afterwards. This phone's camera and microphone are never opened; the child's camera and microphone open only after the child accepts and joins. The request expires in 10 minutes.",
+            "class": "android.view.View",
+            "bounds": "[168,986][912,1406]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Cancel",
+            "class": "android.widget.Button",
+            "bounds": "[735,1469][912,1595]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Send request",
+            "class": "android.widget.Button",
+            "bounds": "[168,1595][912,1727]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:27:57.224Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Assistance session",
+          "Refresh status",
+          "Cancel",
+          "Video assistance Waiting for consent Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 1:57 PM · Just now Expires Waiting for consent (9m left) Child consent Not recorded",
+          "Waiting for consent The child must accept this request. Camera and microphone are off. This request expires shortly; you can cancel it below.",
+          "Cancel request",
+          "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately."
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "C0",
+      "before_utc": "2026-11-27T08:35:05.481Z",
+      "action": "open_existing_app",
+      "tap_utc": "2026-11-27T08:35:05.481Z",
+      "after_utc": "2026-11-27T08:35:10.976Z",
+      "exit": 0,
+      "note": "Manual Child opening only after completed no-open observation; transition labeled",
+      "before_surface": {
+        "captured_at": "2026-11-27T08:35:05.481Z",
+        "device": "C0",
+        "haven_foreground": false,
+        "surface": "non-HAVEN foreground",
+        "exit": 0
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:35:10.907Z",
+        "device": "C0",
+        "labels": [
+          "Back",
+          "Refresh status",
+          "Video assistance Ended From [REDACTED_NAME] Requested Nov 26, 2026 4:48 PM · 2 min ago Consent Recorded Accepted Nov 26, 2026 4:49 PM",
+          "Session ended This session is over.",
+          "Nothing is recorded. Camera and microphone are used only while you are sharing and stop when you tap Stop sharing, when the session ends, or when this phone loses camera or microphone permission. The app never takes screenshots or reads messages."
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      },
+      "after_activity": {
+        "captured_at": "2026-11-27T08:35:10.976Z",
+        "device": "C0",
+        "haven_foreground": true,
+        "surface": "HAVEN",
+        "exit": 0
+      }
+    },
+    {
+      "device": "C0",
+      "before_utc": "2026-11-27T08:35:36.563Z",
+      "action": "tap",
+      "intended_control": "Back",
+      "prefix_match": false,
+      "matched_enabled_visible_controls": 1,
+      "control_bounds": "[12,119][156,263]",
+      "tap_utc": "2026-11-27T08:35:39.702Z",
+      "after_utc": "2026-11-27T08:35:43.783Z",
+      "exit": 0,
+      "note": "Leave historical terminal assistance screen after manual reopen",
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T08:35:39.702Z",
+          "device": "C0",
+          "node_count": 20,
+          "retained_label_count": 5,
+          "omitted_non_audit_label_count": 2,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[12,119][156,263]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh status",
+            "class": "android.widget.Button",
+            "bounds": "[936,119][1080,263]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Video assistance Ended From [REDACTED_NAME] Requested Nov 26, 2026 4:48 PM · 2 min ago Consent Recorded Accepted Nov 26, 2026 4:49 PM",
+            "class": "android.view.View",
+            "bounds": "[0,299][1080,1016]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Session ended This session is over.",
+            "class": "android.view.View",
+            "bounds": "[0,1016][1080,1277]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Nothing is recorded. Camera and microphone are used only while you are sharing and stop when you tap Stop sharing, when the session ends, or when this phone loses camera or microphone permission. The app never takes screenshots or reads messages.",
+            "class": "android.view.View",
+            "bounds": "[0,1475][1080,1778]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T08:35:43.783Z",
+        "device": "C0",
+        "labels": [
+          "Back",
+          "Requests",
+          "Refresh requests",
+          "Assistance requests Accepting a request does not turn on the camera or microphone. You can review and start the session on the next screen, and end it at any time. [REDACTED_NAME] Video assistance · expires in 2 min Waiting",
+          "Decline",
+          "Accept"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    }
+  ],
+  "updated_at": "2026-11-27T08:50:44.508Z",
+  "sample_parent_remote_ready": {
+    "label": "parent_remote_ready",
+    "ui": {
+      "meta": {
+        "captured_at": "2026-11-27T08:27:20.419Z",
+        "device": "P0",
+        "node_count": 22,
+        "retained_label_count": 10,
+        "omitted_non_audit_label_count": 2,
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      },
+      "labels": [
+        {
+          "label": "Back",
+          "class": "android.widget.Button",
+          "bounds": "[11,153][137,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Remote assistance",
+          "class": "android.view.View",
+          "bounds": "[189,185][639,246]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Refresh",
+          "class": "android.widget.Button",
+          "bounds": "[954,153][1080,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Assistance with explicit consent A request is delivered to the child account. Nothing opens until the child accepts it and then taps Join on their own session screen; you join from [REDACTED_NAME] session screen on this phone. This phone's camera and microphone are never opened by the app. Nothing is recorded, and no screenshots or screen capture are taken. A pending request expires if it is not answered; once accepted, the session stays open until the guardian ends it. The status on each card is the server's session status, not a media indicator.",
+          "class": "android.view.View",
+          "bounds": "[0,310][1080,1066]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Request audio",
+          "class": "android.widget.Button",
+          "bounds": "[42,1066][527,1197]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Request video",
+          "class": "android.widget.Button",
+          "bounds": "[553,1066][1038,1197]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Audio and video come from [REDACTED_NAME] child device only, after the child accepts and joins. This phone's camera and microphone are never opened, so audio assistance is listen-only.",
+          "class": "android.view.View",
+          "bounds": "[0,1239][1080,1415]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Recent sessions 24",
+          "class": "android.view.View",
+          "bounds": "[0,1415][1080,1520]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Video assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Media No media is open Requested Nov 26, 2026 4:48 PM · 21 h ago Tap to open the session screen",
+          "class": "android.view.View",
+          "bounds": "[0,1520][1080,2197]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Audio assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Media No media is open Requested Nov 26, 2026 4:41 PM · 21 h ago Tap to open the session screen",
+          "class": "android.view.View",
+          "bounds": "[0,2197][1080,2424]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        }
+      ]
+    },
+    "activity": {
+      "captured_at": "2026-11-27T08:27:20.471Z",
+      "device": "P0",
+      "haven_foreground": true,
+      "surface": "HAVEN",
+      "exit": 0
+    },
+    "native": {
+      "sampled_at": "2026-11-27T08:27:20.471Z",
+      "device": "P0",
+      "services": [],
+      "camera_open_for_haven": false,
+      "camera_id": null,
+      "microphone_capture_active": false,
+      "microphone_capture_source": "none",
+      "playback_active_for_haven": false,
+      "audio_service_native_client_present": false,
+      "recent_recording_events": [],
+      "diagnostic_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+    },
+    "notifications": {
+      "captured_at": "2026-11-27T08:27:20.815Z",
+      "device": "P0",
+      "haven_notification_records": [],
+      "haven_channels": [],
+      "exit": 0,
+      "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+    },
+    "captured_at": "2026-11-27T08:27:20.815Z"
+  },
+  "sample_child_background_pre_request": {
+    "label": "child_background_pre_request",
+    "ui": {
+      "meta": {
+        "captured_at": "2026-11-27T08:27:31.392Z",
+        "device": "C0",
+        "node_count": 37,
+        "retained_label_count": 0,
+        "omitted_non_audit_label_count": 21,
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      },
+      "labels": []
+    },
+    "activity": {
+      "captured_at": "2026-11-27T08:27:31.442Z",
+      "device": "C0",
+      "haven_foreground": false,
+      "surface": "non-HAVEN foreground",
+      "exit": 0
+    },
+    "native": {
+      "sampled_at": "2026-11-27T08:27:31.442Z",
+      "device": "C0",
+      "services": [
+        {
+          "component": "GuardianService",
+          "foreground": true,
+          "foreground_id": 4101,
+          "channel": "guardian_status"
+        },
+        {
+          "component": "LocationTrackingService",
+          "foreground": true,
+          "foreground_id": 4202,
+          "channel": "location_sharing"
+        }
+      ],
+      "camera_open_for_haven": false,
+      "camera_id": null,
+      "microphone_capture_active": false,
+      "microphone_capture_source": "none",
+      "playback_active_for_haven": false,
+      "audio_service_native_client_present": false,
+      "recent_recording_events": [
+        {
+          "kind": "update",
+          "device_local_time": "11-26 16:24:41:816",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "stop",
+          "device_local_time": "11-26 16:25:57:020",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "update",
+          "device_local_time": "11-26 16:37:39:917",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "stop",
+          "device_local_time": "11-26 16:39:15:715",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "update",
+          "device_local_time": "11-26 16:42:08:536",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "stop",
+          "device_local_time": "11-26 16:43:43:411",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "update",
+          "device_local_time": "11-26 16:49:27:158",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "stop",
+          "device_local_time": "11-26 16:50:25:907",
+          "source": "VOICE_COMMUNICATION"
+        }
+      ],
+      "diagnostic_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+    },
+    "notifications": {
+      "captured_at": "2026-11-27T08:27:32.016Z",
+      "device": "C0",
+      "haven_notification_records": [
+        {
+          "id": 2147483647,
+          "channel": "location_sharing"
+        },
+        {
+          "id": 4202,
+          "channel": "location_sharing"
+        },
+        {
+          "id": 4101,
+          "channel": "guardian_status"
+        }
+      ],
+      "haven_channels": [
+        "guardian_status",
+        "location_sharing"
+      ],
+      "exit": 0,
+      "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+    },
+    "captured_at": "2026-11-27T08:27:32.016Z"
+  },
+  "background_observation": {
+    "start_utc": "2026-11-27T08:28:12.645Z",
+    "end_utc": "2026-11-27T08:29:51.212Z",
+    "duration_seconds": 98.567,
+    "child_untouched_no_open": true,
+    "child_manual_open_performed": false,
+    "samples": [
+      {
+        "offset_seconds": 0.245,
+        "sampled_at": "2026-11-27T08:28:12.889Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:12.723Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:12.889Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        },
+        "native": {
+          "sampled_at": "2026-11-27T08:28:12.889Z",
+          "device": "C0",
+          "services": [
+            {
+              "component": "GuardianService",
+              "foreground": true,
+              "foreground_id": 4101,
+              "channel": "guardian_status"
+            },
+            {
+              "component": "LocationTrackingService",
+              "foreground": true,
+              "foreground_id": 4202,
+              "channel": "location_sharing"
+            }
+          ],
+          "camera_open_for_haven": false,
+          "camera_id": null,
+          "microphone_capture_active": false,
+          "microphone_capture_source": "none",
+          "playback_active_for_haven": false,
+          "audio_service_native_client_present": false,
+          "recent_recording_events": [
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:24:41:816",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:25:57:020",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:37:39:917",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:39:15:715",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:42:08:536",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:43:43:411",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:49:27:158",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:50:25:907",
+              "source": "VOICE_COMMUNICATION"
+            }
+          ],
+          "diagnostic_exits": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+        },
+        "ui": {
+          "captured_at": "2026-11-27T08:28:16.340Z",
+          "device": "C0",
+          "labels": [],
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        }
+      },
+      {
+        "offset_seconds": 8.933,
+        "sampled_at": "2026-11-27T08:28:21.578Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:21.421Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:21.578Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 14.197,
+        "sampled_at": "2026-11-27T08:28:26.841Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:26.666Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:26.841Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 19.364,
+        "sampled_at": "2026-11-27T08:28:32.009Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:31.923Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:32.009Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        },
+        "native": {
+          "sampled_at": "2026-11-27T08:28:32.009Z",
+          "device": "C0",
+          "services": [
+            {
+              "component": "GuardianService",
+              "foreground": true,
+              "foreground_id": 4101,
+              "channel": "guardian_status"
+            },
+            {
+              "component": "LocationTrackingService",
+              "foreground": true,
+              "foreground_id": 4202,
+              "channel": "location_sharing"
+            }
+          ],
+          "camera_open_for_haven": false,
+          "camera_id": null,
+          "microphone_capture_active": false,
+          "microphone_capture_source": "none",
+          "playback_active_for_haven": false,
+          "audio_service_native_client_present": false,
+          "recent_recording_events": [
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:24:41:816",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:25:57:020",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:37:39:917",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:39:15:715",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:42:08:536",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:43:43:411",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:49:27:158",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:50:25:907",
+              "source": "VOICE_COMMUNICATION"
+            }
+          ],
+          "diagnostic_exits": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+        },
+        "ui": {
+          "captured_at": "2026-11-27T08:28:35.437Z",
+          "device": "C0",
+          "labels": [],
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        }
+      },
+      {
+        "offset_seconds": 27.959,
+        "sampled_at": "2026-11-27T08:28:40.604Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:40.515Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:40.604Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 33.122,
+        "sampled_at": "2026-11-27T08:28:45.766Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:45.676Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:45.766Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 38.291,
+        "sampled_at": "2026-11-27T08:28:50.936Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:50.848Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:50.935Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        },
+        "native": {
+          "sampled_at": "2026-11-27T08:28:50.936Z",
+          "device": "C0",
+          "services": [
+            {
+              "component": "GuardianService",
+              "foreground": true,
+              "foreground_id": 4101,
+              "channel": "guardian_status"
+            },
+            {
+              "component": "LocationTrackingService",
+              "foreground": true,
+              "foreground_id": 4202,
+              "channel": "location_sharing"
+            }
+          ],
+          "camera_open_for_haven": false,
+          "camera_id": null,
+          "microphone_capture_active": false,
+          "microphone_capture_source": "none",
+          "playback_active_for_haven": false,
+          "audio_service_native_client_present": false,
+          "recent_recording_events": [
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:24:41:816",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:25:57:020",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:37:39:917",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:39:15:715",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:42:08:536",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:43:43:411",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:49:27:158",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:50:25:907",
+              "source": "VOICE_COMMUNICATION"
+            }
+          ],
+          "diagnostic_exits": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+        },
+        "ui": {
+          "captured_at": "2026-11-27T08:28:54.298Z",
+          "device": "C0",
+          "labels": [],
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        }
+      },
+      {
+        "offset_seconds": 46.817,
+        "sampled_at": "2026-11-27T08:28:59.461Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:28:59.374Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:28:59.461Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 51.974,
+        "sampled_at": "2026-11-27T08:29:04.619Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:04.540Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:04.618Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 57.139,
+        "sampled_at": "2026-11-27T08:29:09.784Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:09.695Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:09.783Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        },
+        "native": {
+          "sampled_at": "2026-11-27T08:29:09.784Z",
+          "device": "C0",
+          "services": [
+            {
+              "component": "GuardianService",
+              "foreground": true,
+              "foreground_id": 4101,
+              "channel": "guardian_status"
+            },
+            {
+              "component": "LocationTrackingService",
+              "foreground": true,
+              "foreground_id": 4202,
+              "channel": "location_sharing"
+            }
+          ],
+          "camera_open_for_haven": false,
+          "camera_id": null,
+          "microphone_capture_active": false,
+          "microphone_capture_source": "none",
+          "playback_active_for_haven": false,
+          "audio_service_native_client_present": false,
+          "recent_recording_events": [
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:24:41:816",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:25:57:020",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:37:39:917",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:39:15:715",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:42:08:536",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:43:43:411",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:49:27:158",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:50:25:907",
+              "source": "VOICE_COMMUNICATION"
+            }
+          ],
+          "diagnostic_exits": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+        },
+        "ui": {
+          "captured_at": "2026-11-27T08:29:13.142Z",
+          "device": "C0",
+          "labels": [],
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        }
+      },
+      {
+        "offset_seconds": 65.667,
+        "sampled_at": "2026-11-27T08:29:18.312Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:18.223Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:18.311Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 70.835,
+        "sampled_at": "2026-11-27T08:29:23.479Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:23.392Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:23.479Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 76.098,
+        "sampled_at": "2026-11-27T08:29:28.742Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:28.568Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:28.742Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        },
+        "native": {
+          "sampled_at": "2026-11-27T08:29:28.742Z",
+          "device": "C0",
+          "services": [
+            {
+              "component": "GuardianService",
+              "foreground": true,
+              "foreground_id": 4101,
+              "channel": "guardian_status"
+            },
+            {
+              "component": "LocationTrackingService",
+              "foreground": true,
+              "foreground_id": 4202,
+              "channel": "location_sharing"
+            }
+          ],
+          "camera_open_for_haven": false,
+          "camera_id": null,
+          "microphone_capture_active": false,
+          "microphone_capture_source": "none",
+          "playback_active_for_haven": false,
+          "audio_service_native_client_present": false,
+          "recent_recording_events": [
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:24:41:816",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:25:57:020",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:37:39:917",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:39:15:715",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:42:08:536",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:43:43:411",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:49:27:158",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:50:25:907",
+              "source": "VOICE_COMMUNICATION"
+            }
+          ],
+          "diagnostic_exits": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+        },
+        "ui": {
+          "captured_at": "2026-11-27T08:29:32.174Z",
+          "device": "C0",
+          "labels": [],
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        }
+      },
+      {
+        "offset_seconds": 84.769,
+        "sampled_at": "2026-11-27T08:29:37.413Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:37.275Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:37.413Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 89.936,
+        "sampled_at": "2026-11-27T08:29:42.581Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:42.493Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:42.580Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        }
+      },
+      {
+        "offset_seconds": 95.111,
+        "sampled_at": "2026-11-27T08:29:47.756Z",
+        "activity": {
+          "captured_at": "2026-11-27T08:29:47.661Z",
+          "device": "C0",
+          "haven_foreground": false,
+          "surface": "non-HAVEN foreground",
+          "exit": 0
+        },
+        "notifications": {
+          "captured_at": "2026-11-27T08:29:47.755Z",
+          "device": "C0",
+          "haven_notification_records": [
+            {
+              "id": 2147483647,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4202,
+              "channel": "location_sharing"
+            },
+            {
+              "id": 4101,
+              "channel": "guardian_status"
+            }
+          ],
+          "haven_channels": [
+            "guardian_status",
+            "location_sharing"
+          ],
+          "exit": 0,
+          "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+        },
+        "native": {
+          "sampled_at": "2026-11-27T08:29:47.756Z",
+          "device": "C0",
+          "services": [
+            {
+              "component": "GuardianService",
+              "foreground": true,
+              "foreground_id": 4101,
+              "channel": "guardian_status"
+            },
+            {
+              "component": "LocationTrackingService",
+              "foreground": true,
+              "foreground_id": 4202,
+              "channel": "location_sharing"
+            }
+          ],
+          "camera_open_for_haven": false,
+          "camera_id": null,
+          "microphone_capture_active": false,
+          "microphone_capture_source": "none",
+          "playback_active_for_haven": false,
+          "audio_service_native_client_present": false,
+          "recent_recording_events": [
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:24:41:816",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:25:57:020",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:37:39:917",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:39:15:715",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:42:08:536",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:43:43:411",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "update",
+              "device_local_time": "11-26 16:49:27:158",
+              "source": "VOICE_COMMUNICATION"
+            },
+            {
+              "kind": "stop",
+              "device_local_time": "11-26 16:50:25:907",
+              "source": "VOICE_COMMUNICATION"
+            }
+          ],
+          "diagnostic_exits": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+        },
+        "ui": {
+          "captured_at": "2026-11-27T08:29:51.185Z",
+          "device": "C0",
+          "labels": [],
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        }
+      }
+    ],
+    "minimum_required_seconds": 60,
+    "any_haven_foreground": false,
+    "any_new_haven_channel": false
+  },
+  "sample_parent_waiting_after_no_open_window": {
+    "label": "parent_waiting_after_no_open_window",
+    "ui": {
+      "meta": {
+        "captured_at": "2026-11-27T08:35:04.620Z",
+        "device": "P0",
+        "node_count": 20,
+        "retained_label_count": 8,
+        "omitted_non_audit_label_count": 1,
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      },
+      "labels": [
+        {
+          "label": "Back",
+          "class": "android.widget.Button",
+          "bounds": "[11,153][137,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Assistance session",
+          "class": "android.view.View",
+          "bounds": "[189,185][645,246]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Refresh status",
+          "class": "android.widget.Button",
+          "bounds": "[756,153][882,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Cancel",
+          "class": "android.widget.Button",
+          "bounds": "[882,153][1059,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Video assistance Waiting for consent Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 1:57 PM · Just now Expires Waiting for consent (9m left) Child consent Not recorded",
+          "class": "android.view.View",
+          "bounds": "[0,310][1080,1021]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Waiting for consent The child must accept this request. Camera and microphone are off. This request expires shortly; you can cancel it below.",
+          "class": "android.view.View",
+          "bounds": "[0,1021][1080,1339]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Cancel request",
+          "class": "android.widget.Button",
+          "bounds": "[42,1339][1038,1470]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately.",
+          "class": "android.view.View",
+          "bounds": "[0,1512][1080,1688]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        }
+      ]
+    },
+    "activity": {
+      "captured_at": "2026-11-27T08:35:04.670Z",
+      "device": "P0",
+      "haven_foreground": true,
+      "surface": "HAVEN",
+      "exit": 0
+    },
+    "native": {
+      "sampled_at": "2026-11-27T08:35:04.670Z",
+      "device": "P0",
+      "services": [],
+      "camera_open_for_haven": false,
+      "camera_id": null,
+      "microphone_capture_active": false,
+      "microphone_capture_source": "none",
+      "playback_active_for_haven": false,
+      "audio_service_native_client_present": false,
+      "recent_recording_events": [],
+      "diagnostic_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+    },
+    "notifications": {
+      "captured_at": "2026-11-27T08:35:04.982Z",
+      "device": "P0",
+      "haven_notification_records": [],
+      "haven_channels": [],
+      "exit": 0,
+      "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+    },
+    "captured_at": "2026-11-27T08:35:04.982Z"
+  },
+  "result": {
+    "status": "PARTIAL",
+    "status_reason": "Parent request creation and waiting UI worked, but no incoming-request UI or new HAVEN notification became visible while C0 remained untouched/backgrounded; the pending request appeared only after manual app opening and navigation to Requests.",
+    "request_created_utc": "2026-11-27T08:27:52.967Z",
+    "no_open_observation_start_utc": "2026-11-27T08:28:12.645Z",
+    "no_open_observation_end_utc": "2026-11-27T08:29:51.212Z",
+    "no_open_observation_seconds": 98.567,
+    "child_foreground_during_no_open": false,
+    "new_haven_notification_channel_during_no_open": false,
+    "manual_child_open_utc": "2026-11-27T08:35:05.481Z",
+    "pending_visible_after_manual_navigation_utc": "2026-11-27T08:35:39.702Z",
+    "child_approval": "no; RA-01 did not Accept",
+    "android_approval": "none",
+    "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+    "polling_evidence": "Runtime no-open window plus source-derived 20 s shell / 15 s Requests polling; no push path and no backend receipt timestamp",
+    "continued_into": "RA-02_R1"
+  }
+}

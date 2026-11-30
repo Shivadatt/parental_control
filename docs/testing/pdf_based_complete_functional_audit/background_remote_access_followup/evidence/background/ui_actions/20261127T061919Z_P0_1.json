@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "alias": "P0",
+  "captured_host_utc": "2026-11-27T06:19:17Z",
+  "label": "Today",
+  "requested_occurrence": null,
+  "match_count": 1,
+  "matches": [
+    {
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "enabled": "true",
+      "bounds": {
+        "left": 87,
+        "top": 677,
+        "right": 337,
+        "bottom": 803
+      }
+    }
+  ],
+  "screen": {
+    "dump_exit": 0,
+    "records": [
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Back"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Screen time"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Refresh screen time"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Today"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "7 days"
+      }
+    ],
+    "dashboard_status": [],
+    "telemetry_values": [],
+    "status_values": [],
+    "state_labels": [],
+    "screen_hint": "Parent Screen Time; only approved controls and aggregate upload/usage values retained"
+  },
+  "performed": false,
+  "eligible_count": 1,
+  "next_step": "Inspect this projection; call again with perform only after verifying the intended visible control."
+}

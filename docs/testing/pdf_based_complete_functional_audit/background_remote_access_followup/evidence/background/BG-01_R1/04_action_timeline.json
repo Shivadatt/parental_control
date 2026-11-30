@@ -1,0 +1,11 @@
+[
+  {
+    "at_host_utc": "2026-11-27T05:28:31Z",
+    "at_child_utc": "2026-11-27T05:28:31Z",
+    "alias": "C0",
+    "action": "KEYCODE_HOME",
+    "verification": "P0 Dashboard verified visible; C0 baseline verified read-only; no remote audio service present",
+    "adb_exit": 0,
+    "end_host_utc": "2026-11-27T05:28:32Z"
+  }
+]

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-26T17:05:18+05:30",
-  "file_count": 610,
-  "total_bytes": 1465039,
+  "generated_at": "2026-11-27T09:45:31+05:30",
+  "file_count": 618,
+  "total_bytes": 1485004,
   "files": [
     {
       "path": "__pycache__/capability_probe.cpython-313.pyc",
@@ -1301,7 +1301,7 @@
     {
       "path": "BG02_final_evidence_validation.json",
       "bytes": 1249,
-      "sha256": "b84c1d65c0de4669e422edc7126ed98a65968caaa7fb54ac5749d71cc2bb2416"
+      "sha256": "6d2818494cfcdb651a785a178d888a6001475c4e4b8e623c1b83438121bc72ef"
     },
     {
       "path": "BG02_final_features.ui.txt",
@@ -2942,6 +2942,46 @@
       "path": "evidence_json_repair_summary.json",
       "bytes": 29540,
       "sha256": "d2c7736e9c0dcd346b12e9c95820ff11dd05f4fc47b11b1a28945abf8dd534a8"
+    },
+    {
+      "path": "FINAL_AUDIT_child.json",
+      "bytes": 1054,
+      "sha256": "c1b6be0d9981b829e3867596fb7e0662e561e9572add4042655c4e8ec9d3588b"
+    },
+    {
+      "path": "FINAL_AUDIT_child.txt",
+      "bytes": 9412,
+      "sha256": "f99c14c026313f3151ff37eeeebc5c912268d74f4b2480774dd0a04b8921ec1b"
+    },
+    {
+      "path": "FINAL_AUDIT_child_connectivity.json",
+      "bytes": 752,
+      "sha256": "48dee01c7194bd1a1c46e6b70b24e0895f35e44d5ee95cf3fe06860c37b66625"
+    },
+    {
+      "path": "FINAL_AUDIT_child_connectivity.txt",
+      "bytes": 6434,
+      "sha256": "189dd7c40d9177dc3221356e710a9232bcb65dfbf1f472ba1f45917afa3d7f98"
+    },
+    {
+      "path": "FINAL_AUDIT_child_network_settings.json",
+      "bytes": 719,
+      "sha256": "253cc7685690332ac3cdbd7e09df5de0f2e162a14e11e3993e162418f4239de0"
+    },
+    {
+      "path": "FINAL_AUDIT_child_network_settings.txt",
+      "bytes": 388,
+      "sha256": "a4118a90cee5a783d5e2bbcf61543e846329569facaef4fbf308330c45eb0885"
+    },
+    {
+      "path": "FINAL_AUDIT_child_ping.json",
+      "bytes": 595,
+      "sha256": "80e253d94fea0f09af1192abf4d5a63cdfa5d7d24ef1ed410f58ced6bbbc7e85"
+    },
+    {
+      "path": "FINAL_AUDIT_child_ping.txt",
+      "bytes": 611,
+      "sha256": "b9fd143c723a3ba3f513845cd650f1c70dd608ea360cf0a6527f30ab0a5966b6"
     },
     {
       "path": "gate_wait.txt",

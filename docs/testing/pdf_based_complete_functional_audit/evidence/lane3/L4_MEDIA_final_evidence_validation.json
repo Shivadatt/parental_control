@@ -1,6 +1,6 @@
 {
   "root": "D:\\parentcontrol_app\\docs\\testing\\pdf_based_complete_functional_audit\\evidence\\lane3",
-  "generated_at": "2026-11-26T17:05:17+05:30",
+  "generated_at": "2026-11-27T09:45:30+05:30",
   "json_files_checked": 33,
   "invalid_json": [],
   "missing_outputs": [],
@@ -12,6 +12,6 @@
   "privacy_findings": [],
   "remote_identity_redaction_issues": [],
   "manifest_file_count": 286,
-  "manifest_total_bytes": 2009870,
+  "manifest_total_bytes": 2009881,
   "status": "PASS"
 }

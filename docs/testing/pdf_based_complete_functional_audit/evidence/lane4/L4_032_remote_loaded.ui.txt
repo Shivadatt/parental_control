@@ -33,7 +33,7 @@ Ended
 Device
 [REDACTED_DEVICE]
 Child
-ankit1
+[REDACTED_ACCOUNT]1
 Media
 No media is open
 Requested
@@ -44,7 +44,7 @@ Ended
 Device
 [REDACTED_DEVICE]
 Child
-ankit1
+[REDACTED_ACCOUNT]1
 Media
 No media is open
 Requested

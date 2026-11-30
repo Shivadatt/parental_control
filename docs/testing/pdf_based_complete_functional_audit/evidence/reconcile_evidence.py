@@ -125,17 +125,30 @@ def refresh_output_hashes(ui_paths: set[Path], lane: Path) -> int:
     return refreshed
 
 
+ACCOUNT_NAME_PATTERNS = [
+    re.compile(r"\b(?:Audio|Video) assistance\s+(?:Requested|Accepted|Active|Declined|Expired|Ended|Failed|Waiting for consent)\s+From\s+([^\n]+?)\s+Requested\s+", re.IGNORECASE),
+    re.compile(r"(?m)^From\s*\n\s*([^\n]+)"),
+    re.compile(r"(?:Audio|Video) assistance\\n(?:Requested|Accepted|Active|Declined|Expired|Ended|Failed|Waiting for consent)\\nDevice\\n[^\\n]+\\nChild\\n([^\\n]+)", re.IGNORECASE),
+    re.compile(r"(?:\n|^desc=)([^|\n]+)\n(?:Audio|Video) assistance · expires", re.IGNORECASE),
+]
+
+
+def contextual_account_name(text: str) -> bool:
+    for pattern in ACCOUNT_NAME_PATTERNS:
+        for match in pattern.finditer(text):
+            value = match.group(1).strip()
+            if value and not value.startswith("[REDACTED_"):
+                return True
+    return False
+
+
 def collect_account_names(lane: Path) -> set[str]:
     names: set[str] = set()
-    patterns = [
-        re.compile(r"\b(?:Audio|Video) assistance\s+(?:Requested|Accepted|Active|Declined|Expired|Ended|Failed|Waiting for consent)\s+From\s+([^\n]+?)\s+Requested\s+", re.IGNORECASE),
-        re.compile(r"(?m)^From\s*\n\s*([^\n]+)"),
-    ]
-    for path in sorted(item for item in lane.glob("*") if item.is_file() and item.suffix in {".txt", ".json", ".log"}):
+    for path in sorted(item for item in lane.rglob("*") if item.is_file() and item.suffix.casefold() in {".txt", ".json", ".log", ".md"}):
         text = read_text(path)
-        for pattern in patterns:
+        for pattern in ACCOUNT_NAME_PATTERNS:
             names.update(match.group(1).strip() for match in pattern.finditer(text) if match.group(1).strip())
-    return names
+    return {name for name in names if not name.startswith("[REDACTED_")}
 
 
 def redact_account_names_text(text: str, names: set[str]) -> str:
@@ -154,7 +167,7 @@ def sanitize_ui_lane(lane: Path) -> dict:
         try:
             prefix, records, trailing = parse_ui_text(original, path.name)
         except ValueError:
-            updated = HELPER.sanitize(original)
+            updated = redact_account_names_text(HELPER.sanitize(original), account_names)
             if updated != original:
                 path.write_text(updated, encoding="utf-8", newline="\n")
                 changed.append(path)
@@ -202,10 +215,11 @@ def normalize_notification_scrollers(lane: Path) -> dict:
 
 def redact_package_identities(lane: Path) -> dict:
     changed: list[Path] = []
+    account_names = collect_account_names(lane)
     pattern = re.compile(r"(?<![\w.])com\.(?!parentcontrol\.parent_control\b|android\.systemui\b|android\.id\b|android\.widget\.|android\.view\.)[A-Za-z0-9_.]+")
     for path in sorted(item for item in lane.rglob("*") if item.is_file() and item.suffix.casefold() in {".txt", ".json", ".log", ".md"}):
         original = read_text(path)
-        updated = redact_account_names_text(pattern.sub("[REDACTED_PACKAGE]", original), collect_account_names(lane))
+        updated = redact_account_names_text(pattern.sub("[REDACTED_PACKAGE]", original), account_names)
         if updated != original:
             path.write_text(updated, encoding="utf-8", newline="\n")
             changed.append(path)
@@ -229,6 +243,8 @@ def privacy_findings(text: str) -> list[str]:
     for name, pattern in patterns.items():
         if pattern.search(text):
             findings.append(name)
+    if contextual_account_name(text):
+        findings.append("private_display_name")
     return findings
 
 

@@ -1,0 +1,10 @@
+[
+  {
+    "at_host_utc": "2026-11-27T05:49:17Z",
+    "at_child_utc": "2026-11-27T05:49:17Z",
+    "alias": "C0",
+    "action": "VERIFIED_SINGLE_HAVEN_TASK_SWIPE",
+    "verification": "Recents foreground and exactly one task-card-like HAVEN candidate matched immediately before swipe",
+    "adb_exit": 0
+  }
+]

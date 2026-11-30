@@ -1,0 +1,15 @@
+{
+  "run_id": "BG-01_R1",
+  "observation_start_utc": "2026-11-27T05:29:11Z",
+  "observation_end_utc": "2026-11-27T05:42:11Z",
+  "requested_seconds": 780,
+  "checkpoint_count": 13,
+  "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+  "child_reopened_by_executor": false,
+  "parent_touch_events": 0,
+  "notes": [
+    "No authorized backend receipt stream was available.",
+    "Native service continuity and Parent UI rendering are observed separately.",
+    "A local tick, watchdog restart, command poll, or UI refresh is not counted as heartbeat receipt proof."
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "alias": "P0",
+  "captured_host_utc": "2026-11-27T07:35:13Z",
+  "label": "Back",
+  "requested_occurrence": null,
+  "match_count": 1,
+  "matches": [
+    {
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "enabled": "true",
+      "bounds": {
+        "left": 11,
+        "top": 153,
+        "right": 137,
+        "bottom": 279
+      }
+    }
+  ],
+  "screen": {
+    "dump_exit": 0,
+    "records": [
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Back"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Location"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Refresh"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Safe zones"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Latest fix"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Recent"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Recorded"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Received"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Accuracy"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Source"
+      }
+    ],
+    "dashboard_status": [],
+    "telemetry_values": [
+      "Nov 27, 2026 1:02 PM (Just now)",
+      "Nov 27, 2026 1:02 PM",
+      "±8.4 m",
+      "gps",
+      "24h",
+      "Nov 27, 2026 1:02 PM · Just now",
+      "±8 m",
+      "Nov 27, 2026 1:01 PM · 1 min ago",
+      "±100 m",
+      "Nov 27, 2026 1:00 PM · 1 min ago",
+      "±9 m",
+      "Nov 27, 2026 1:00 PM · 2 min ago"
+    ],
+    "status_values": [],
+    "state_labels": [
+      "Recent"
+    ],
+    "screen_hint": "Parent Location; coordinates and unrelated history omitted"
+  },
+  "performed": true,
+  "eligible_count": 1,
+  "adb_exit": 0,
+  "action_host_utc": "2026-11-27T07:35:16Z",
+  "selected_occurrence": 0,
+  "after": {
+    "schema": 1,
+    "alias": "P0",
+    "host_utc": "2026-11-27T07:35:18Z",
+    "device_utc": "2026-11-27T07:35:18Z",
+    "clock": {
+      "device_minus_host_seconds": 0.0,
+      "confidence": "high"
+    },
+    "foreground_role": "HAVEN",
+    "power": {
+      "wakefulness": "Awake",
+      "display_state": null
+    },
+    "network": {
+      "network_state_observed": true,
+      "validated_default_network": true
+    },
+    "services": {
+      "GuardianService": {
+        "present": false
+      },
+      "LocationTrackingService": {
+        "present": false
+      },
+      "AudioAssistanceService": {
+        "present": false
+      }
+    },
+    "notifications": {
+      "present": false,
+      "matching_dump_lines": 0,
+      "contents_retained": false,
+      "observation": "package-scoped presence only; title/body/channel contents not retained"
+    },
+    "ui": {
+      "dump_exit": 0,
+      "records": [
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Back"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Refresh device"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Granted"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Location"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Manage"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "App restrictions"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Screen time"
+        }
+      ],
+      "dashboard_status": [],
+      "telemetry_values": [],
+      "status_values": [],
+      "state_labels": [
+        "Granted"
+      ],
+      "screen_hint": "Parent Device Detail; only approved controls and status retained"
+    },
+    "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+    "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "alias": "P0",
+  "appops": {
+    "CAMERA": "foreground\r\nRECORD_AUDIO: ignore\r\nREAD_PHONE_STATE: ignore\r\nADD_VOICEMAIL: ignore\r\nUSE_SIP: ignore\r\nPROCESS_OUTGOING_CALLS: ignore\r\nBODY_SENSORS: ignore\r\nREAD_CELL_BROADCASTS: ignore\r\nREAD_EXTERNAL_STORAGE: ignore\r\nWRITE_EXTERNAL_STORAGE: ignore\r\nGET_ACCOUNTS: ignore\r\nREAD_PHONE_NUMBERS: ignore\r\nANSWER_PHONE_CALLS: ignore\r\nACCEPT_HANDOVER: ignore\r\nBLUETOOTH_SCAN: ignore\r\nACTIVITY_RECOGNITION: ignore\r\nREAD_MEDIA_AUDIO: ignore\r\nREAD_MEDIA_VIDEO: ignore\r\nREAD_MEDIA_IMAGES: ignore\r\nACCESS_MEDIA_LOCATION: ignore\r\nBLUETOOTH_CONNECT: ignore\r\nUWB_RANGING: ignore\r\nBLUETOOTH_ADVERTISE: ignore\r\nNEARBY_WIFI_DEVICES: ignore\r\nREAD_MEDIA_VISUAL_USER_SELECTED: ignore\r\nREAD_HEART_RATE: ignore\r\nREAD_SKIN_TEMPERATURE: ignore\r\nRANGING: ignore\r\nREAD_OXYGEN_SATURATION: ignore\r\nREAD_BLOOD_PRESSURE: ignore\r\nREAD_HEART_RATE_VARIABILITY: ignore\r\nREAD_RESPIRATORY_RATE: ignore\r\nREAD_VO2_MAX: ignore\r\nWRITE_SETTINGS: default",
+    "FINE_LOCATION": "ignore\r\nREAD_CONTACTS: ignore\r\nWRITE_CONTACTS: ignore\r\nREAD_CALL_LOG: ignore\r\nWRITE_CALL_LOG: ignore\r\nREAD_CALENDAR: ignore\r\nWRITE_CALENDAR: ignore\r\nPOST_NOTIFICATION: ignore\r\nCALL_PHONE: ignore\r\nREAD_SMS: ignore\r\nRECEIVE_SMS: ignore\r\nRECEIVE_MMS: ignore\r\nRECEIVE_WAP_PUSH: ignore\r\nSEND_SMS: ignore\r\nCAMERA: foreground\r\nRECORD_AUDIO: ignore\r\nREAD_PHONE_STATE: ignore\r\nADD_VOICEMAIL: ignore\r\nUSE_SIP: ignore\r\nPROCESS_OUTGOING_CALLS: ignore\r\nBODY_SENSORS: ignore\r\nREAD_CELL_BROADCASTS: ignore\r\nREAD_EXTERNAL_STORAGE: ignore\r\nWRITE_EXTERNAL_STORAGE: ignore\r\nGET_ACCOUNTS: ignore\r\nREAD_PHONE_NUMBERS: ignore\r\nANSWER_PHONE_CALLS: ignore\r\nACCEPT_HANDOVER: ignore\r\nBLUETOOTH_SCAN: ignore\r\nACTIVITY_RECOGNITION: ignore\r\nREAD_MEDIA_AUDIO: ignore\r\nREAD_MEDIA_VIDEO: ignore\r\nREAD_MEDIA_IMAGES: ignore\r\nACCESS_MEDIA_LOCATION: ignore\r\nBLUETOOTH_CONNECT: ignore\r\nUWB_RANGING: ignore\r\nBLUETOOTH_ADVERTISE: ignore\r\nNEARBY_WIFI_DEVICES: ignore\r\nREAD_MEDIA_VISUAL_USER_SELECTED: ignore\r\nREAD_HEART_RATE: ignore\r\nREAD_SKIN_TEMPERATURE: ignore\r\nRANGING: ignore\r\nREAD_OXYGEN_SATURATION: ignore\r\nREAD_BLOOD_PRESSURE: ignore\r\nREAD_HEART_RATE_VARIABILITY: ignore\r\nREAD_RESPIRATORY_RATE: ignore\r\nREAD_VO2_MAX: ignore\r\nWRITE_SETTINGS: default",
+    "POST_NOTIFICATION": "ignore\r\nCALL_PHONE: ignore\r\nREAD_SMS: ignore\r\nRECEIVE_SMS: ignore\r\nRECEIVE_MMS: ignore\r\nRECEIVE_WAP_PUSH: ignore\r\nSEND_SMS: ignore\r\nCAMERA: foreground\r\nRECORD_AUDIO: ignore\r\nREAD_PHONE_STATE: ignore\r\nADD_VOICEMAIL: ignore\r\nUSE_SIP: ignore\r\nPROCESS_OUTGOING_CALLS: ignore\r\nBODY_SENSORS: ignore\r\nREAD_CELL_BROADCASTS: ignore\r\nREAD_EXTERNAL_STORAGE: ignore\r\nWRITE_EXTERNAL_STORAGE: ignore\r\nGET_ACCOUNTS: ignore\r\nREAD_PHONE_NUMBERS: ignore\r\nANSWER_PHONE_CALLS: ignore\r\nACCEPT_HANDOVER: ignore\r\nBLUETOOTH_SCAN: ignore\r\nACTIVITY_RECOGNITION: ignore\r\nREAD_MEDIA_AUDIO: ignore\r\nREAD_MEDIA_VIDEO: ignore\r\nREAD_MEDIA_IMAGES: ignore\r\nACCESS_MEDIA_LOCATION: ignore\r\nBLUETOOTH_CONNECT: ignore\r\nUWB_RANGING: ignore\r\nBLUETOOTH_ADVERTISE: ignore\r\nNEARBY_WIFI_DEVICES: ignore\r\nREAD_MEDIA_VISUAL_USER_SELECTED: ignore\r\nREAD_HEART_RATE: ignore\r\nREAD_SKIN_TEMPERATURE: ignore\r\nRANGING: ignore\r\nREAD_OXYGEN_SATURATION: ignore\r\nREAD_BLOOD_PRESSURE: ignore\r\nREAD_HEART_RATE_VARIABILITY: ignore\r\nREAD_RESPIRATORY_RATE: ignore\r\nREAD_VO2_MAX: ignore\r\nWRITE_SETTINGS: default",
+    "RECORD_AUDIO": "ignore\r\nREAD_PHONE_STATE: ignore\r\nADD_VOICEMAIL: ignore\r\nUSE_SIP: ignore\r\nPROCESS_OUTGOING_CALLS: ignore\r\nBODY_SENSORS: ignore\r\nREAD_CELL_BROADCASTS: ignore\r\nREAD_EXTERNAL_STORAGE: ignore\r\nWRITE_EXTERNAL_STORAGE: ignore\r\nGET_ACCOUNTS: ignore\r\nREAD_PHONE_NUMBERS: ignore\r\nANSWER_PHONE_CALLS: ignore\r\nACCEPT_HANDOVER: ignore\r\nBLUETOOTH_SCAN: ignore\r\nACTIVITY_RECOGNITION: ignore\r\nREAD_MEDIA_AUDIO: ignore\r\nREAD_MEDIA_VIDEO: ignore\r\nREAD_MEDIA_IMAGES: ignore\r\nACCESS_MEDIA_LOCATION: ignore\r\nBLUETOOTH_CONNECT: ignore\r\nUWB_RANGING: ignore\r\nBLUETOOTH_ADVERTISE: ignore\r\nNEARBY_WIFI_DEVICES: ignore\r\nREAD_MEDIA_VISUAL_USER_SELECTED: ignore\r\nREAD_HEART_RATE: ignore\r\nREAD_SKIN_TEMPERATURE: ignore\r\nRANGING: ignore\r\nREAD_OXYGEN_SATURATION: ignore\r\nREAD_BLOOD_PRESSURE: ignore\r\nREAD_HEART_RATE_VARIABILITY: ignore\r\nREAD_RESPIRATORY_RATE: ignore\r\nREAD_VO2_MAX: ignore\r\nWRITE_SETTINGS: default"
+  },
+  "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+  "clock": {
+    "confidence": "high",
+    "device_minus_host_seconds": -0.04,
+    "device_utc": "2026-11-27T05:07:34Z",
+    "host_utc": "2026-11-27T05:07:34.040Z"
+  },
+  "end_utc": "2026-11-27T05:07:34.532Z",
+  "foreground_lines": [
+    "topResumedActivity=ActivityRecord{[REDACTED_ID] u0 com.parentcontrol.parent_control/.MainActivity t51}",
+    "mFocusedApp=ActivityRecord{[REDACTED_ID] u0 com.parentcontrol.parent_control/.MainActivity t51}"
+  ],
+  "foreground_role": "HAVEN",
+  "mode": "read-only sanitized projection",
+  "network": {
+    "network_state_observed": true,
+    "validated_default_network": true
+  },
+  "notifications": [],
+  "package": "com.parentcontrol.parent_control",
+  "power": {
+    "wakefulness": "Awake"
+  },
+  "runtime_permission_grants": {
+    "ACCESS_BACKGROUND_LOCATION": "false",
+    "ACCESS_COARSE_LOCATION": "false",
+    "ACCESS_FINE_LOCATION": "false",
+    "CAMERA": "true",
+    "POST_NOTIFICATIONS": "false",
+    "RECORD_AUDIO": "false"
+  },
+  "schema": 1,
+  "services": {
+    "AudioAssistanceService": {
+      "present": false
+    },
+    "GuardianService": {
+      "present": false
+    },
+    "LocationTrackingService": {
+      "present": false
+    }
+  },
+  "start_utc": "2026-11-27T05:07:34.040Z",
+  "ui": {
+    "exit": 0,
+    "message": "UI hierchary dumped to: /data/local/tmp/haven_agent2_ui.xml",
+    "omitted_private_nodes": 0,
+    "records": [
+      {
+        "checked": "false",
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "desc": "Refresh dashboard",
+        "enabled": "true",
+        "id": "",
+        "text": "Refresh dashboard"
+      },
+      {
+        "checked": "false",
+        "class": "android.view.View",
+        "clickable": "false",
+        "desc": "[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 336 h ago · Nov 13, 2026 10:18 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nNo policy applied yet\n[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 329 h ago · Nov 13, 2026 5:23 PM\nBattery\n100% (charging)\nEnforcement\nNot enforced\nPolicy\nPolicy v4 · Waiting for device\n[REDACTED_ACCOUNT]\nrealme RMX2161\nOnline\nLast seen\nsynced 1 min ago · Nov 27, 2026 10:35 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nPolicy v3 · Enforced on device",
+        "enabled": "true",
+        "id": "",
+        "text": "[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 336 h ago · Nov 13, 2026 10:18 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nNo policy applied yet\n[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 329 h ago · Nov 13, 2026 5:23 PM\nBattery\n100% (charging)\nEnforcement\nNot enforced\nPolicy\nPolicy v4 · Waiting for device\n[REDACTED_ACCOUNT]\nrealme RMX2161\nOnline\nLast seen\nsynced 1 min ago · Nov 27, 2026 10:35 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nPolicy v3 · Enforced on device"
+      },
+      {
+        "checked": "false",
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "desc": "Open device",
+        "enabled": "true",
+        "id": "",
+        "text": "Open device"
+      },
+      {
+        "checked": "false",
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "desc": "Open device",
+        "enabled": "true",
+        "id": "",
+        "text": "Open device"
+      },
+      {
+        "checked": "false",
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "desc": "Dashboard\nTab 1 of 4",
+        "enabled": "true",
+        "id": "",
+        "text": "Dashboard\nTab 1 of 4"
+      },
+      {
+        "checked": "false",
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "desc": "Devices\nTab 2 of 4",
+        "enabled": "true",
+        "id": "",
+        "text": "Devices\nTab 2 of 4"
+      },
+      {
+        "checked": "false",
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "desc": "Alerts\nTab 3 of 4",
+        "enabled": "true",
+        "id": "",
+        "text": "Alerts\nTab 3 of 4"
+      },
+      {
+        "checked": "false",
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "desc": "Settings\nTab 4 of 4",
+        "enabled": "true",
+        "id": "",
+        "text": "Settings\nTab 4 of 4"
+      }
+    ],
+    "screen_hint": "Parent Dashboard; account names redacted and unrelated UI omitted."
+  },
+  "version": {
+    "target_sdk": "36",
+    "version_code": "1",
+    "version_name": "1.0.0"
+  },
+  "sanitization_correction": {
+    "at_utc": "2026-11-27T05:20:23Z",
+    "reason": "Removed unrelated launcher/app/notification labels and a non-evidentiary notification projection; raw private content was not retained.",
+    "raw_content_retained": false
+  }
+}

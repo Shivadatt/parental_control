@@ -1,0 +1,39 @@
+{
+  "alias": "C0",
+  "captured_host_utc": "2026-11-27T05:49:17Z",
+  "foreground_role": "SYSTEM_LAUNCHER_OR_RECENTS",
+  "screen": {
+    "width": 1080,
+    "height": 2400
+  },
+  "dump_exit": 0,
+  "candidates": [
+    {
+      "class": "android.widget.FrameLayout",
+      "matched_alias": "HAVEN",
+      "clickable": "true",
+      "bounds": {
+        "left": 225,
+        "top": 313,
+        "right": 855,
+        "bottom": 1863
+      },
+      "area": 976500,
+      "task_card_like": true
+    },
+    {
+      "class": "android.widget.TextView",
+      "matched_alias": "HAVEN",
+      "clickable": "false",
+      "bounds": {
+        "left": 366,
+        "top": 313,
+        "right": 639,
+        "bottom": 463
+      },
+      "area": 40950,
+      "task_card_like": false
+    }
+  ],
+  "unrelated_ui_retained": false
+}

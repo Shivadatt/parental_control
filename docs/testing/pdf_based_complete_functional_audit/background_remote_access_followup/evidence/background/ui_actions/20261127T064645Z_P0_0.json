@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "alias": "P0",
+  "captured_host_utc": "2026-11-27T06:46:43Z",
+  "label": "Screen time",
+  "requested_occurrence": null,
+  "match_count": 0,
+  "matches": [],
+  "screen": {
+    "dump_exit": 0,
+    "records": [
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Back"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Refresh device"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Granted"
+      },
+      {
+        "class": "android.view.View",
+        "clickable": "false",
+        "enabled": "true",
+        "text": "",
+        "desc": "Location"
+      }
+    ],
+    "dashboard_status": [],
+    "telemetry_values": [
+      "Nov 25, 2026 10:23 AM"
+    ],
+    "status_values": [
+      "Enforced on device"
+    ],
+    "state_labels": [
+      "Granted"
+    ],
+    "screen_hint": "Parent Device Detail; only approved controls and status retained"
+  },
+  "performed": false,
+  "eligible_count": 0,
+  "next_step": "Inspect this projection; call again with perform only after verifying the intended visible control."
+}

@@ -1,0 +1,26 @@
+{
+  "run_id": "BG-03_R1",
+  "timezone": "Asia/Kolkata",
+  "utc_offset": "+05:30",
+  "actions": [
+    {
+      "at_host_utc": "2026-11-27T06:49:05Z",
+      "alias": "P0",
+      "action": "VERIFIED_SCREEN_TIME_MANUAL_REFRESH",
+      "verification": "Exactly one enabled Refresh screen time control was visible before the tap",
+      "adb_exit": 0,
+      "command_or_policy_created": false
+    },
+    {
+      "at_host_utc": "2026-11-27T06:52:50Z",
+      "alias": "P0",
+      "action": "VERIFIED_LOCATION_MANUAL_REFRESH",
+      "verification": "Exactly one enabled Refresh control was visible on the Location page before the tap",
+      "adb_exit": 0,
+      "command_or_policy_created": false
+    }
+  ],
+  "child_opened_during_observation": false,
+  "child_unlocked_during_observation": false,
+  "request_device_sync_tapped": false
+}

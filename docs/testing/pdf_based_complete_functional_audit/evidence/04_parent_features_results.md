@@ -54,7 +54,7 @@ The FAIL is `L4-INV-01`: the Parent has no installed-app snapshot because the Ch
 | L4-WEB-01 | WEB-01–WEB-04 | NOT IMPLEMENTED | No URL filter/history/blocked-site/safe-search/AI/website-time workflow | Restrictions/Settings/Alerts surfaces; mapping C37/C43/C48/C49 |
 | L4-ALERT-01 | ALT-08 (list/filter portion) | PASS | All/Info/Warning/Critical filters and counts rendered; existing alerts already acknowledged | `L4_014_alerts.ui.txt`, `L4_015_alerts_*.ui.txt` |
 | L4-ALERT-02 | ALT-08 (ack portion) | BLOCKED | Existing alerts acknowledged; acknowledgement mutation explicitly prohibited | `L4_014_alerts.ui.txt` |
-| L4-ZONE-01 | LOC-07 | PASS | Existing active 150 m zone and editor 50–5000 m validation inspected; `QA_Test_Zone_Live` preserved | `L4_019_retention.ui.txt` plus lane-2 `BG02_safe_zones_*` |
+| L4-ZONE-01 | LOC-07 | PASS | Existing active 150 m zone and editor 50–5000 m validation inspected; `QA_Test_Zone_Live` preserved | lane-2 `BG02_safe_zones_loaded.ui.txt`, `BG02_zone_editor.ui.txt`, `BG02_safe_zones_after_cancel.ui.txt` |
 | L4-ZONE-02 | LOC-07 (editor portion) | PARTIAL | Editor/validation/cancel verified; create/edit/toggle persistence prohibited | lane-2 `BG02_zone_editor*.ui.txt`, `BG02_safe_zones_after_cancel.ui.txt` |
 | L4-ZONE-03 | LOC-08–LOC-11, ALT-04, ALT-05 | BLOCKED | No safe physical boundary crossing or approved zone mutation | lane-2 location/zone report; no transition artifact |
 | L4-SET-01 | PRV-01–PRV-05, PRV-07, PRV-08 | PASS | Settings, privacy, retention, audit/security and disclosures inspected read-only; retention 30/90 days | `L4_016_settings.ui.txt`, `L4_018_settings_bottom.ui.txt`, `L4_019_retention.ui.txt`, `L4_030_child_settings_scrolled.ui.txt` |

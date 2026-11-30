@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "alias": "P0",
+  "captured_host_utc": "2026-11-27T07:33:00Z",
+  "dump_exit": 0,
+  "coordinates_retained": false,
+  "raw_content_retained": false,
+  "recorded_at": "Nov 27, 2026 1:02 PM (Just now)",
+  "received_at": "Nov 27, 2026 1:02 PM",
+  "accuracy": "±8.4 m",
+  "source": "gps",
+  "freshness_label": "Recent"
+}

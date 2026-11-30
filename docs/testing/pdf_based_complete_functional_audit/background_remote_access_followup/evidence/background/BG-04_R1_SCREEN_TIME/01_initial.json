@@ -1,0 +1,210 @@
+{
+  "run_id": "BG-04_R1_SCREEN_TIME",
+  "surface": "Screen Time",
+  "captured_host_utc": "2026-11-27T07:36:49Z",
+  "P0": {
+    "schema": 1,
+    "alias": "P0",
+    "host_utc": "2026-11-27T07:36:43Z",
+    "device_utc": "2026-11-27T07:36:43Z",
+    "clock": {
+      "device_minus_host_seconds": 0.0,
+      "confidence": "high"
+    },
+    "foreground_role": "HAVEN",
+    "power": {
+      "wakefulness": "Awake",
+      "display_state": null
+    },
+    "network": {
+      "network_state_observed": true,
+      "validated_default_network": true
+    },
+    "services": {
+      "GuardianService": {
+        "present": false
+      },
+      "LocationTrackingService": {
+        "present": false
+      },
+      "AudioAssistanceService": {
+        "present": false
+      }
+    },
+    "notifications": {
+      "present": false,
+      "matching_dump_lines": 0,
+      "contents_retained": false,
+      "observation": "package-scoped presence only; title/body/channel contents not retained"
+    },
+    "ui": {
+      "dump_exit": 0,
+      "records": [
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Back"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Screen time"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Refresh screen time"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Usage Access"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Granted"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Last usage upload"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Recent"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Today"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Last 7 days"
+        },
+        {
+          "class": "android.view.View",
+          "clickable": "false",
+          "enabled": "true",
+          "text": "",
+          "desc": "Settings"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "7 days"
+        }
+      ],
+      "dashboard_status": [],
+      "telemetry_values": [
+        "Nov 27, 2026 12:18 PM · 47 min ago",
+        "8h 32m",
+        "75h 20m",
+        "38h 45m",
+        "28h 53m",
+        "3h 6m",
+        "2h 4m",
+        "45m",
+        "29m",
+        "25m",
+        "24m",
+        "9m",
+        "3m",
+        "2m"
+      ],
+      "status_values": [],
+      "state_labels": [
+        "Granted",
+        "Recent"
+      ],
+      "screen_hint": "Parent Screen Time; only approved controls and aggregate upload/usage values retained"
+    },
+    "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+    "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE",
+    "version": {
+      "android_release": "17",
+      "android_sdk": "37",
+      "version_name": "1.0.0",
+      "version_code": "1",
+      "target_sdk": "36"
+    }
+  },
+  "C0": {
+    "schema": 1,
+    "alias": "C0",
+    "host_utc": "2026-11-27T07:36:45Z",
+    "device_utc": "2026-11-27T07:36:45Z",
+    "clock": {
+      "device_minus_host_seconds": 0.0,
+      "confidence": "high"
+    },
+    "foreground_role": "SYSTEM_LAUNCHER_OR_RECENTS",
+    "power": {
+      "wakefulness": "Awake",
+      "display_state": null
+    },
+    "network": {
+      "network_state_observed": true,
+      "validated_default_network": true
+    },
+    "services": {
+      "GuardianService": {
+        "present": true,
+        "startRequested": "true",
+        "isForeground": "true",
+        "foregroundId": "4101",
+        "app": "[REDACTED]"
+      },
+      "LocationTrackingService": {
+        "present": true,
+        "startRequested": "true",
+        "isForeground": "true",
+        "foregroundId": "4202",
+        "app": "[REDACTED]"
+      },
+      "AudioAssistanceService": {
+        "present": false
+      }
+    },
+    "notifications": {
+      "present": true,
+      "matching_dump_lines": 6,
+      "contents_retained": false,
+      "observation": "package-scoped presence only; title/body/channel contents not retained"
+    },
+    "ui": {
+      "dump_exit": 0,
+      "records": [],
+      "dashboard_status": [],
+      "telemetry_values": [],
+      "status_values": [],
+      "state_labels": [],
+      "screen_hint": "Android launcher or Recents; unrelated UI omitted"
+    },
+    "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+    "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE"
+  }
+}

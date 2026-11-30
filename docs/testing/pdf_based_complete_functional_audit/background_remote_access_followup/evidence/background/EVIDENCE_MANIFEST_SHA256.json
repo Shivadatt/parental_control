@@ -1,0 +1,4199 @@
+{
+  "schema": 1,
+  "scope": "background evidence only; excludes this manifest to avoid self-reference",
+  "generated_host_utc": "2026-11-27T08:03:24Z",
+  "algorithm": "SHA-256",
+  "privacy_scan": "privacy_scan.json",
+  "file_count": 159,
+  "entries": [
+    {
+      "path": "baseline_C0.state.json",
+      "sha256": "b69f8dbb7ca5dd0c7f9b1f2699194718fcef17301afbd7eb0189504462399714",
+      "bytes": 2491,
+      "captured_host_utc": "2026-11-27T05:07:39.527Z",
+      "capture_time_source": "clock.host_utc",
+      "source_surface": "Android launcher; unrelated app labels, notification counts, weather and other private UI omitted.",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04",
+        "BG-04-NI",
+        "BG-05"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-02",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "LM-07",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "baseline_C0_current.ui.json",
+      "sha256": "1b550fbc8b8ea9bfa2718386f2c60c0fd0ad89416b73e752b6affa4d5e70457d",
+      "bytes": 893,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04",
+        "BG-04-NI",
+        "BG-05"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-02",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "LM-07",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "baseline_P0.state.json",
+      "sha256": "61f1f05cb932697ddf6b4cde2af09a477f7122e3df646281a293bd0c55665a79",
+      "bytes": 9401,
+      "captured_host_utc": "2026-11-27T05:07:34.040Z",
+      "capture_time_source": "clock.host_utc",
+      "source_surface": "Parent Dashboard; account names redacted and unrelated UI omitted.",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04",
+        "BG-04-NI",
+        "BG-05"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-02",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "LM-07",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "baseline_P0_dashboard.ui.json",
+      "sha256": "7ef3d76b93d307dbbb9846d6a0c79df908ed14ccd18feb6add36f1c697af6469",
+      "bytes": 3568,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04",
+        "BG-04-NI",
+        "BG-05"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-02",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "LM-07",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-01_R1/01_before.json",
+      "sha256": "117e820250eecfc5aeacc9e79c811d42d88af214599c3591e641cb69964392c0",
+      "bytes": 4619,
+      "captured_host_utc": "2026-11-27T05:28:25Z",
+      "capture_time_source": "P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-07",
+        "LM-03",
+        "PM-08",
+        "PM-09",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-01_R1/03_after_home.json",
+      "sha256": "57e4e902eb9c3fa1f6baaac7275f93c42b6ac3a71341bd3d0be3cd5041df48b4",
+      "bytes": 4619,
+      "captured_host_utc": "2026-11-27T05:28:34Z",
+      "capture_time_source": "P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-07",
+        "LM-03",
+        "PM-08",
+        "PM-09",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-01_R1/04_action_timeline.json",
+      "sha256": "062c9b17adacad508ded1a03a4b51b5702740c9b94cb482268e4e1d88be4ee47",
+      "bytes": 339,
+      "captured_host_utc": "2026-11-27T05:28:31Z",
+      "capture_time_source": "[0]at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-07",
+        "LM-03",
+        "PM-08",
+        "PM-09",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-01_R1/05_checkpoints.jsonl",
+      "sha256": "980495b1d37584d6bfd4986ad8600bc485f9e98a66bb7870eeb7fc2421ef63f0",
+      "bytes": 40608,
+      "captured_host_utc": "2026-11-27T05:29:11Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-07",
+        "LM-03",
+        "PM-08",
+        "PM-09",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-01_R1/06_completion.json",
+      "sha256": "9cbf995b7f44e9a3a0a1b0a869c98289ae6e0dd99b307e81b22b0d34afac10e0",
+      "bytes": 590,
+      "captured_host_utc": "2026-11-27T05:29:11Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-07",
+        "LM-03",
+        "PM-08",
+        "PM-09",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-01_R1/07_analysis.json",
+      "sha256": "bf647651d81046774623b023605915cb56c7c24f73fc7679ae0150ed4a426e26",
+      "bytes": 2402,
+      "captured_host_utc": "2026-11-27T05:29:11Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-07",
+        "LM-03",
+        "PM-08",
+        "PM-09",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/00_before.json",
+      "sha256": "1d4ef0cbaf30cedb7717ea0847de11ac1bcdf04d16a809a389213bca3b9bd1a7",
+      "bytes": 5190,
+      "captured_host_utc": "2026-11-27T05:43:55Z",
+      "capture_time_source": "P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/00_precondition_open.json",
+      "sha256": "ba9ac69eb539fac50abeb8e680dd182bad0cc22b19523460210c96a6d1988ed6",
+      "bytes": 13141,
+      "captured_host_utc": "2026-11-27T05:47:35Z",
+      "capture_time_source": "before.P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/00b_before_recheck.json",
+      "sha256": "32e7bd9302c2b350c0fca162162b2d5bc4ba4ac52b5e520dcf49f032124ebee1",
+      "bytes": 5190,
+      "captured_host_utc": "2026-11-27T05:45:25Z",
+      "capture_time_source": "P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/00d_before_after_precondition.json",
+      "sha256": "b1d01d1350735a10e859c07c1d9f5a79d518a0e36a7fad839fc0497ecc5e4a4b",
+      "bytes": 5190,
+      "captured_host_utc": "2026-11-27T05:48:48Z",
+      "capture_time_source": "P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/01_recents_probe.json",
+      "sha256": "a063eabe403bfacf1b6f35c4a7688d3454e5bac8cfea8bf00cc5dca12d07644c",
+      "bytes": 356,
+      "captured_host_utc": "2026-11-27T05:44:07Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/01b_recents_recheck.json",
+      "sha256": "289e9c39ee7642fcb644542e5ac4d8412c1b829b0dc2ba5f76f6e0b1952f563c",
+      "bytes": 284,
+      "captured_host_utc": "2026-11-27T05:45:35Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/01c_recents_task_projection.json",
+      "sha256": "3573ab4a744418d1b6246bc81ef83c1ad8769c7a257b7a77931b848d75e4ed5c",
+      "bytes": 261,
+      "captured_host_utc": "2026-11-27T05:46:14Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/01d_recents_probe_after_precondition.json",
+      "sha256": "29425065c87bbf7b3aab8d3c03150ee2deab40b38135ba8f13fcd031bea40323",
+      "bytes": 944,
+      "captured_host_utc": "2026-11-27T05:48:59Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/02_recents_before_swipe.json",
+      "sha256": "06466c694189421799fda0b5a9f1cf554b2fa7f5d2ee9a66082b040ff2986633",
+      "bytes": 847,
+      "captured_host_utc": "2026-11-27T05:49:17Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/02b_recents_before_left_swipe.json",
+      "sha256": "98880fb82cd733798110cd8f111e9c0bbe1b78122f2668281d279861724dff09",
+      "bytes": 847,
+      "captured_host_utc": "2026-11-27T05:53:14Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/03_after_removal.json",
+      "sha256": "59abbbf7ec264714e22b3442b567a6e183673454413d3c00e165af44a97cd874",
+      "bytes": 6504,
+      "captured_host_utc": "2026-11-27T05:49:21Z",
+      "capture_time_source": "devices.P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/03_stop.json",
+      "sha256": "385325d46698592dcda861867f77f7024bb0b14db64df71de3eac76b6406bcda",
+      "bytes": 921,
+      "captured_host_utc": "2026-11-27T05:53:20Z",
+      "capture_time_source": "at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/03b_after_left_swipe.json",
+      "sha256": "49132f93af1d6485c7573831b0542121e5f4cdef75750083e7cbf9a2b733abc2",
+      "bytes": 6234,
+      "captured_host_utc": "2026-11-27T05:53:19Z",
+      "capture_time_source": "devices.P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/03b_removal_not_verified.json",
+      "sha256": "23b32bdbe9d0f1bd549ad3ee69160e0c523c7b3f548eb1d7dd69b892f1ed53c4",
+      "bytes": 248,
+      "captured_host_utc": "2026-11-27T05:49:30Z",
+      "capture_time_source": "at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/03c_removal_not_verified.json",
+      "sha256": "ea555bb91e5cba260973e63505898368c44285ad26e269c888ab7b800f7ce158",
+      "bytes": 198,
+      "captured_host_utc": "2026-11-27T05:53:28Z",
+      "capture_time_source": "at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/04_action_timeline.json",
+      "sha256": "e463a5fc5ff9c5928f22e5e0da2e710a5f5292df5550f7d97e3ec3f1fe45f8ac",
+      "bytes": 318,
+      "captured_host_utc": "2026-11-27T05:49:17Z",
+      "capture_time_source": "[0]at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-02_R1/04b_action_timeline.json",
+      "sha256": "3852773e9c16b2eac9dc8848350921d8db8037ea82ed77bbcd5befe6d039841d",
+      "bytes": 342,
+      "captured_host_utc": "2026-11-27T05:53:14Z",
+      "capture_time_source": "[0]at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-02"
+      ],
+      "requirement_ids": [
+        "BK-05",
+        "BK-07",
+        "LM-01",
+        "LM-06"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/00_child_home_before_screen_off.json",
+      "sha256": "5b9020dda7c02994a24ff4c70c851c06e3df95b03ced1f6c8f86be5ddebd7c64",
+      "bytes": 11991,
+      "captured_host_utc": "2026-11-27T06:25:36Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/00_location_baseline.json",
+      "sha256": "e25a8ceeb7642e8817dec52f3a9f07a674878badca8995003a8ea4f324cb2ce8",
+      "bytes": 9479,
+      "captured_host_utc": "2026-11-27T06:23:30Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Location",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/00_screen_time_baseline.json",
+      "sha256": "bbe734a774fb2071e92183c4b481fad04cddaa349cd89fc89de880cc253935cf",
+      "bytes": 5852,
+      "captured_host_utc": "2026-11-27T06:21:22Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Screen Time",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/01_before_screen_off.json",
+      "sha256": "c3eb6d9ddeac6018692b72e06677ff2739185c74d47e058f2f80fdb2a27b55d7",
+      "bytes": 5510,
+      "captured_host_utc": "2026-11-27T06:25:58Z",
+      "capture_time_source": "P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/03_after_screen_off.json",
+      "sha256": "bc926ec4993c29b0d87495363ae43f73517e5229efab4f008764592d714f0a5a",
+      "bytes": 5502,
+      "captured_host_utc": "2026-11-27T06:26:08Z",
+      "capture_time_source": "P0.host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/04_action_timeline.json",
+      "sha256": "c776afbfc7364a45b200fb852d47dd8530d4d187893dc5259c85cac7ed637bc1",
+      "bytes": 284,
+      "captured_host_utc": "2026-11-27T06:26:05Z",
+      "capture_time_source": "[0]at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/04b_parent_refresh_timeline.json",
+      "sha256": "1d0ba8ed905b8c9d411ee8bd53162c95da55d1a3e56fc7b9afc739a9b3402839",
+      "bytes": 829,
+      "captured_host_utc": "2026-11-27T06:49:05Z",
+      "capture_time_source": "actions.[0]at_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/05_checkpoints.jsonl",
+      "sha256": "f2e5ad5e543f6ff48182922e6f02d52642e8cd9f37fe35e171ea1b167d6f87b3",
+      "bytes": 43903,
+      "captured_host_utc": "2026-11-27T06:26:20Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/06_completion.json",
+      "sha256": "dee9bd294ec098e0d716aef7dcd71b0398c55ac8bdf4960503ea3be056b3cc90",
+      "bytes": 579,
+      "captured_host_utc": "2026-11-27T06:26:20Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/06b_final_service_state.json",
+      "sha256": "95184ea460d34d4545186d4a664e8d0026225665f512baa42e61ea64e148fed7",
+      "bytes": 1603,
+      "captured_host_utc": "2026-11-27T06:42:04Z",
+      "capture_time_source": "host_utc",
+      "source_surface": "Child screen not awake; UI not dumped",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/07_analysis.json",
+      "sha256": "d5dda20f24b732ff1fb0f1c89669dd9a7905445b9ef042e8b97c01d1f8b7c303",
+      "bytes": 2349,
+      "captured_host_utc": "2026-11-27T06:26:20Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/07_screen_time_before_refresh.json",
+      "sha256": "d7a8283fe6021075f904e22531b5408118caa9a6c43462720f9bfef5897580ca",
+      "bytes": 573,
+      "captured_host_utc": "2026-11-27T06:48:52Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/08_screen_time_after_refresh.json",
+      "sha256": "1c7b601dae1413b7657ec9d2e00c3e4ba416eb08c4e763d36a908381265831c2",
+      "bytes": 520,
+      "captured_host_utc": "2026-11-27T06:49:38Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/09_location_before_refresh.json",
+      "sha256": "ff0cb944d3b55621b9db4e92f2907027f9b5b2523fae34d75ade7384bd21a624",
+      "bytes": 407,
+      "captured_host_utc": "2026-11-27T06:52:33Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/10_location_after_refresh.json",
+      "sha256": "1452727c185aba3e53173da8fe319bff5e93c1db6afc90dca6c75584dc13b139",
+      "bytes": 389,
+      "captured_host_utc": "2026-11-27T06:53:03Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-03_R1/11_bg03_measurements.json",
+      "sha256": "ede213e2096cf5913480f9d3797f3fa5c2b26b56cbb97fa726694bc1d672c540",
+      "bytes": 3317,
+      "captured_host_utc": "2026-11-27T06:26:20Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-03"
+      ],
+      "requirement_ids": [
+        "BK-08",
+        "BK-09",
+        "LM-05",
+        "PM-01",
+        "PM-04",
+        "PM-09",
+        "PR-02"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DASHBOARD/01_initial.json",
+      "sha256": "005605de24d49c402a73698833e6df1afb9bea0abf9bce07e92c9653d6e12a74",
+      "bytes": 5448,
+      "captured_host_utc": "2026-11-27T06:57:15Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Dashboard",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DASHBOARD/02_checkpoints.jsonl",
+      "sha256": "97f52005ed8fb4b137b7b3d87fd9fa791eda7bd26cd8f22f47cbb1337b92aa8d",
+      "bytes": 12383,
+      "captured_host_utc": "2026-11-27T06:57:15Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DASHBOARD/03_no_touch_complete.json",
+      "sha256": "4bb8787e9faa1a33ff0fdecd962ecc53d49bdf982295bf7d035a401d98f6508b",
+      "bytes": 6055,
+      "captured_host_utc": "2026-11-27T06:57:09Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "Dashboard",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DASHBOARD/04_analysis.json",
+      "sha256": "fc9b437367e358fe0eb58e279e0b51fd5b4db81b0c5687cd682901c5bf5e95e9",
+      "bytes": 1380,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "Dashboard",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DASHBOARD/04_before_refresh.json",
+      "sha256": "074b614a6bf7004e5822ef40427b89f6881d2d621f5094d4c239c97b44ceef56",
+      "bytes": 3318,
+      "captured_host_utc": "2026-11-27T07:00:43Z",
+      "capture_time_source": "host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DASHBOARD/05_after_refresh.json",
+      "sha256": "55abe27786f207b4264bdbdeb38cd746b4654a7e3abe21db19f2f06c6023a872",
+      "bytes": 3318,
+      "captured_host_utc": "2026-11-27T07:01:58Z",
+      "capture_time_source": "host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICE_DETAIL/01_initial.json",
+      "sha256": "9e3118b5b77f2ad2ad90d4aefb83eeb7ab230ab044b1b4ed3e289ae028330897",
+      "bytes": 4190,
+      "captured_host_utc": "2026-11-27T07:17:23Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Device Detail",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICE_DETAIL/02_checkpoints.jsonl",
+      "sha256": "14c94bf578dabc05038488efe09af3749764a8d5a7c946d097d912a22e76da6c",
+      "bytes": 8391,
+      "captured_host_utc": "2026-11-27T07:17:23Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICE_DETAIL/03_no_touch_complete.json",
+      "sha256": "b78560ec2bbb359614b13d185106d65af22021d6d5afd155339bbf6dbe096c96",
+      "bytes": 4709,
+      "captured_host_utc": "2026-11-27T07:17:17Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "Device Detail",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICE_DETAIL/04_analysis.json",
+      "sha256": "aafe963e9876ae5f9c22eecf844ea96af76726f509495799435f2e53ece47f65",
+      "bytes": 1099,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "Device Detail",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICE_DETAIL/04_before_refresh.json",
+      "sha256": "a9c0f5defa37d1ac2f1a1231ca1c63215cbaacd23c6a7f57b1c4c1e826b722e2",
+      "bytes": 2550,
+      "captured_host_utc": "2026-11-27T07:20:56Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICE_DETAIL/05_after_refresh.json",
+      "sha256": "566529a2135a2df3098fef3f488969e2ae7dd8b921abbb9f472f2048d41293df",
+      "bytes": 2376,
+      "captured_host_utc": "2026-11-27T07:21:05Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICE_DETAIL/06_refresh_action.json",
+      "sha256": "b8cea397308ae500e1b2da95a8a7596c06d29cc325c4f66506980bb9ea4827d3",
+      "bytes": 4079,
+      "captured_host_utc": "2026-11-27T07:21:01Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICES/01_initial.json",
+      "sha256": "c462bcc772838683a62ca6aa94849e887da3969b4e38aaedf0b385917bcca8ff",
+      "bytes": 5445,
+      "captured_host_utc": "2026-11-27T07:02:29Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Devices",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICES/02_checkpoints.jsonl",
+      "sha256": "23d1f30ccb376e82bb6d4beabcff91a00cea00f7cd0adbb4eba53e0470fd9682",
+      "bytes": 12388,
+      "captured_host_utc": "2026-11-27T07:02:29Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICES/03_no_touch_complete.json",
+      "sha256": "256384ab365b12bd96e68e6e6a3e212ce905cb0eb1fbbdbf827fd88204deaa73",
+      "bytes": 6052,
+      "captured_host_utc": "2026-11-27T07:02:23Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "Devices",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICES/04_analysis.json",
+      "sha256": "c24393801893f8758d88496e0ec1724838a16926fd36e7d7e764637ebd6a5dfb",
+      "bytes": 1376,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "Devices",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICES/04_before_refresh.json",
+      "sha256": "f0bd492e0dec20ba055199cde0897623cfe535622f0ff46e5d7488589477a91c",
+      "bytes": 3817,
+      "captured_host_utc": "2026-11-27T07:16:25Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICES/05_after_refresh.json",
+      "sha256": "af0e22a052b20c12ad04cc8a72642e912a0f3b1280dad0b9d6e6ee4da9190e1f",
+      "bytes": 3643,
+      "captured_host_utc": "2026-11-27T07:16:43Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_DEVICES/06_refresh_action.json",
+      "sha256": "d49bf7bf425439c50720b8002d136f6939e62f79282d84451dfaeaf80c83dbb0",
+      "bytes": 6526,
+      "captured_host_utc": "2026-11-27T07:16:39Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_LOCATION/00_initial_location_projection.json",
+      "sha256": "5c56a352537a1d41b59d7b8bbd1623cfdf92d156c64b15b31aaacf7032a27ff2",
+      "bytes": 290,
+      "captured_host_utc": "2026-11-27T07:22:58Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_LOCATION/00b_early_location_projection.json",
+      "sha256": "b2ba5f324ccf925ecd61647d65d681a4e2b9c24aaeeef6fa39f8cd2fe4a023fe",
+      "bytes": 290,
+      "captured_host_utc": "2026-11-27T07:24:16Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_LOCATION/01_initial.json",
+      "sha256": "1904b5862c4351f474b020d5b22b52ea3d9a6b3c5feb9efe98bef7e57012c47d",
+      "bytes": 4180,
+      "captured_host_utc": "2026-11-27T07:22:59Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Location",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_LOCATION/02_checkpoints.jsonl",
+      "sha256": "b4a8d46aa534afc2561f957b8b968830fe2bd06d1cad41ff49ba4829b9f288cb",
+      "bytes": 8395,
+      "captured_host_utc": "2026-11-27T07:22:59Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_LOCATION/03_no_touch_complete.json",
+      "sha256": "b5419ba6b9fa4c3b2ad8c811ef59c9b2de93a34541e8b2423e3ca32f52d64617",
+      "bytes": 4699,
+      "captured_host_utc": "2026-11-27T07:22:53Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "Location",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_LOCATION/04_invalidated_navigation.json",
+      "sha256": "f116872cdf3927dc0644a57c861cbeb70f9e46b23faac66836a6be75ef5852da",
+      "bytes": 806,
+      "captured_host_utc": "2026-11-27T07:22:48Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/00_initial_screen_time_projection.json",
+      "sha256": "5d66418c733074ad47a14e2552b48db460a4d515c8d4362486947307a1249d83",
+      "bytes": 519,
+      "captured_host_utc": "2026-11-27T07:37:50Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/01_initial.json",
+      "sha256": "157956a8139f2880dd47ae578077ace16395925af92430442d85de2f2619bfcc",
+      "bytes": 5531,
+      "captured_host_utc": "2026-11-27T07:36:49Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Screen Time",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/02_checkpoints.jsonl",
+      "sha256": "1ca86f60e36740c4773fa060ff7edc3b8952499d7dd90dd3d763bc14385dd458",
+      "bytes": 12269,
+      "captured_host_utc": "2026-11-27T07:36:49Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/03_no_touch_complete.json",
+      "sha256": "b5cbe7c145ebab0393ba2d1be629be34e282af2e5b9143c820854693111ff2e0",
+      "bytes": 6158,
+      "captured_host_utc": "2026-11-27T07:36:43Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "Screen Time",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/04_analysis.json",
+      "sha256": "baf87524a142acffac63d6d2fbfed512900d023dd4cd1f6d3678f3b89421dde8",
+      "bytes": 1081,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "Screen Time",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/04_before_refresh.json",
+      "sha256": "6484cbcfc5cec695d37fa18110c4cc195630ac87046e0ecbee35f843547736fc",
+      "bytes": 5531,
+      "captured_host_utc": "2026-11-27T07:57:25Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Screen Time",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/04b_screen_time_before_refresh.json",
+      "sha256": "efad02c1a7fb2a6e67e0996588df0461cdebf3ace445a956a9375934c0878dfe",
+      "bytes": 519,
+      "captured_host_utc": "2026-11-27T07:57:34Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/05_after_refresh.json",
+      "sha256": "24d1a8b002fe092843871011f60911812aee88e24de336a60ff3c5ffb8206491",
+      "bytes": 5357,
+      "captured_host_utc": "2026-11-27T07:57:56Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Screen Time",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/06_refresh_action.json",
+      "sha256": "dcd84cb2cb46a9fb581af07035096a7c85e66e4e592d3bdc0f030fd10daa2a29",
+      "bytes": 6666,
+      "captured_host_utc": "2026-11-27T07:57:52Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/07_screen_time_after_refresh.json",
+      "sha256": "73780129f0a1e634fff75f0c905af9b13a031584c266ed0b97e3ab2d43e01fa4",
+      "bytes": 517,
+      "captured_host_utc": "2026-11-27T07:58:04Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R1_SCREEN_TIME/08_screen_time_measurements.json",
+      "sha256": "270cd70b92ff70a8e98e406a115a841c7588d698747513a6f030bbfc402feea5",
+      "bytes": 1816,
+      "captured_host_utc": "2026-11-27T07:36:43Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "Screen Time",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/00_initial_location_projection.json",
+      "sha256": "6a0dad3a2c8ff4243580f008b7ee6da5501b4315fe681dd298d4c64b2df186db",
+      "bytes": 353,
+      "captured_host_utc": "2026-11-27T07:29:03Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/01_initial.json",
+      "sha256": "7de8a4e924628e636325e0d9d6bc8e3dfb1589180fed3f027508f5d6d224c9bf",
+      "bytes": 5510,
+      "captured_host_utc": "2026-11-27T07:29:02Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Location",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/02_checkpoints.jsonl",
+      "sha256": "42b212a20b137aa1f7250da775bef3bd08e206f9979b1968b6de27b98556c11d",
+      "bytes": 12670,
+      "captured_host_utc": "2026-11-27T07:29:02Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/03_no_touch_complete.json",
+      "sha256": "3635424c9c112866ba76bedb88abb1d0222520fd29673d6ac0075eb084a781be",
+      "bytes": 6119,
+      "captured_host_utc": "2026-11-27T07:28:56Z",
+      "capture_time_source": "observation_start_utc",
+      "source_surface": "Location",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/04_analysis.json",
+      "sha256": "2c008adcccf80815214f3ac40a35e307a23481cadc13685e2d457c2d734521ad",
+      "bytes": 1289,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "Location",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/04_before_refresh.json",
+      "sha256": "0db089b6dcc2b420cf293c1e3b514baef3f7db8bc970f274a87a426ad1cb39b9",
+      "bytes": 3880,
+      "captured_host_utc": "2026-11-27T07:32:30Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/04b_location_before_refresh.json",
+      "sha256": "949cc84c770eeef186eea2b59d7f3cac5eee02bdc68f6311766ffc227f2dc2ff",
+      "bytes": 353,
+      "captured_host_utc": "2026-11-27T07:32:35Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/05_after_refresh.json",
+      "sha256": "ff8e10ce3af57469670a490243d21dafb7525cb603419b420080df62b36b619a",
+      "bytes": 3702,
+      "captured_host_utc": "2026-11-27T07:32:57Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/06_refresh_action.json",
+      "sha256": "2988949b02fdd320a47aae22d606809b546ff5bd7da93ac64f47d571ca58a89a",
+      "bytes": 6637,
+      "captured_host_utc": "2026-11-27T07:32:50Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "BG-04_R2_LOCATION/07_location_after_refresh.json",
+      "sha256": "f3a6110404d3793785bc556d43a9609e4295e3d33d190fb4ae05eb1eebc77c96",
+      "bytes": 351,
+      "captured_host_utc": "2026-11-27T07:33:00Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-10",
+        "BK-11",
+        "PR-01",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "privacy_scan.json",
+      "sha256": "711c839ef72d4f683e401a40ef75ab1d6fdb2806f39a11306633d1b23784f2a4",
+      "bytes": 217,
+      "captured_host_utc": null,
+      "capture_time_source": null,
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04",
+        "BG-04-NI",
+        "BG-05"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-02",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "LM-07",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T055428Z_P0_2.json",
+      "sha256": "359d016aceb5620e561e0c22c043c0f03ffb5faa7240862706503bae4ffb4f1a",
+      "bytes": 2642,
+      "captured_host_utc": "2026-11-27T05:54:26Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T055955Z_P0_2.json",
+      "sha256": "0e1c4a4d17e4f5117d28035fd57ce893408564657ee3f3a7b6d0aff65036f485",
+      "bytes": 4290,
+      "captured_host_utc": "2026-11-27T05:59:47Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T060019Z_P0_1.json",
+      "sha256": "188bb1ea31d065382791de2ef9b5815108265c66eb83750702669d8e2444eac5",
+      "bytes": 4147,
+      "captured_host_utc": "2026-11-27T06:00:11Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T060029Z_P0_2.json",
+      "sha256": "1fcd4c625cadae52416e5e110d23fcacc2bac7e0c3922028a6867c19e40f86a4",
+      "bytes": 4265,
+      "captured_host_utc": "2026-11-27T06:00:22Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T060200Z_P0_1.json",
+      "sha256": "f4aaf409c8f07d3c7f7617335c0baff847eda36936b19a062a77cf66ae90ac2f",
+      "bytes": 4124,
+      "captured_host_utc": "2026-11-27T06:01:53Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T060207Z_P0_scroll.json",
+      "sha256": "60c05998072460b7d4a3b7cb5db7eb0cfb58976dd8b6c200f42fe32fb6e8c711",
+      "bytes": 5075,
+      "captured_host_utc": "2026-11-27T06:02:02Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T060226Z_P0_0.json",
+      "sha256": "aa55bc669b5a8daa5ec454fcdf7a89ec9624692b6a057965da5c2b7ebd2562f1",
+      "bytes": 2155,
+      "captured_host_utc": "2026-11-27T06:02:24Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T060311Z_P0_1.json",
+      "sha256": "591e785e8d21d9ee56de4f2c049061551d0a38d45cbaaa473c6fccf8813f5697",
+      "bytes": 5372,
+      "captured_host_utc": "2026-11-27T06:03:05Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T060500Z_P0_scroll.json",
+      "sha256": "1644911339c31c6bf00db64c66c9b70e442bf97df9561aaf95f8fbffbbd5e2be",
+      "bytes": 5235,
+      "captured_host_utc": "2026-11-27T06:04:55Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061257Z_P0_3.json",
+      "sha256": "234b36548619466b1c44bd6a5a7c5ce887a48a1c2b452943e17a0aa5de5f7d8e",
+      "bytes": 4680,
+      "captured_host_utc": "2026-11-27T06:12:50Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061311Z_P0_0.json",
+      "sha256": "3c26504652820481078d82326a0528ba616bdeea835b48607099f016cf987af4",
+      "bytes": 949,
+      "captured_host_utc": "2026-11-27T06:13:08Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061349Z_P0_scroll.json",
+      "sha256": "d65fa814e2205ace591bd1329bc0c5c6f783a0f4b01278911c68d96bfd9e7f5a",
+      "bytes": 2366,
+      "captured_host_utc": "2026-11-27T06:13:44Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061358Z_P0_0.json",
+      "sha256": "b07df8f7545697518004262766b6522d2957388eb5cc2146a02f644e7ec35e4d",
+      "bytes": 802,
+      "captured_host_utc": "2026-11-27T06:13:56Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061419Z_P0_scroll.json",
+      "sha256": "646faa0d6b3ae0efabaf8b6f6feffae3fe03cafe3524af628f11932ce41d86f4",
+      "bytes": 3296,
+      "captured_host_utc": "2026-11-27T06:14:14Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061433Z_P0_1.json",
+      "sha256": "5f95e96b8c457ffb65d298ad4bde5bd17481927cb826abe60a5e4ca45fca2579",
+      "bytes": 4223,
+      "captured_host_utc": "2026-11-27T06:14:26Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061648Z_P0_scroll.json",
+      "sha256": "4e1cd1b05ed21f059d51c9592b91b6945c61f4ed89f181a0fa7edb1e5286aaa8",
+      "bytes": 3336,
+      "captured_host_utc": "2026-11-27T06:16:42Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061712Z_P0_scroll.json",
+      "sha256": "076e3c97d7bc2e0357af8eaa42de454526414ef690cac5638d60c1c3059c3aa5",
+      "bytes": 3356,
+      "captured_host_utc": "2026-11-27T06:17:06Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061829Z_P0_scroll.json",
+      "sha256": "09ee794dbaafc2c7d971e52498e6ea13e17ff355d14d4fcaf1640b3497ebee0b",
+      "bytes": 3627,
+      "captured_host_utc": "2026-11-27T06:18:23Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061908Z_P0_scroll.json",
+      "sha256": "73e16cdf3865bdc8384469340d7925c16dd9f02227be0b4a6523bd2f6670ebe9",
+      "bytes": 3666,
+      "captured_host_utc": "2026-11-27T06:19:03Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T061919Z_P0_1.json",
+      "sha256": "745c3dd17a263605443f174d7c789e6c0d5fd29da03f48fdfc3fadc8ee81094b",
+      "bytes": 1706,
+      "captured_host_utc": "2026-11-27T06:19:17Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T062251Z_P0_1.json",
+      "sha256": "19510661f128ea831849d5d26e7343d00dd9e78e5d94df2b8ef9d677ec67199e",
+      "bytes": 7117,
+      "captured_host_utc": "2026-11-27T06:22:44Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T062319Z_P0_1.json",
+      "sha256": "c32f16819835378f22f9fa17f65aea2b2a4395ac538a7936f1464e081506e43e",
+      "bytes": 9537,
+      "captured_host_utc": "2026-11-27T06:23:12Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T062353Z_P0_1.json",
+      "sha256": "68d79a20813a774dd9aa04576bea535c8b9fd3d7607072d937d308317cc94fd2",
+      "bytes": 9271,
+      "captured_host_utc": "2026-11-27T06:23:46Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T062410Z_P0_1.json",
+      "sha256": "5ba3355ecfb84f7d18c4e5bed85be2fb917d9104c3df0758f8dacbc3d0922df9",
+      "bytes": 5399,
+      "captured_host_utc": "2026-11-27T06:24:03Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "HAVEN UI; only approved navigation controls retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T062427Z_P0_1.json",
+      "sha256": "8222d0c7b8bbc5d684e38003fc027e923ef6fe230915e06405c55e949ac6729f",
+      "bytes": 2777,
+      "captured_host_utc": "2026-11-27T06:24:25Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T062439Z_P0_1.json",
+      "sha256": "df0ee800dfd54c90e6f2e287e38ed7d331acf0d3f10be03a4a057f0d96698aba",
+      "bytes": 6347,
+      "captured_host_utc": "2026-11-27T06:24:33Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064340Z_P0_1.json",
+      "sha256": "9026bff252d8fd13d37761c16412bbc1480e37cc4703f4bdc71b7aa9b47ddbf6",
+      "bytes": 2951,
+      "captured_host_utc": "2026-11-27T06:43:38Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064441Z_P0_1.json",
+      "sha256": "599f43270d85f2c2bbbcefbf9933d2a5de7287a2997fc9c8893d10d1ca640410",
+      "bytes": 6520,
+      "captured_host_utc": "2026-11-27T06:44:35Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064500Z_P0_3.json",
+      "sha256": "2ef59e9e5415761faa15378a477e34825fc14a1b77e1cd2a78d3d8c937039139",
+      "bytes": 3413,
+      "captured_host_utc": "2026-11-27T06:44:58Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064515Z_P0_3.json",
+      "sha256": "24b954e63833c59fffe0fdc03d11428ee5f85fd2ccaa32003856ddf26d4c64ea",
+      "bytes": 5711,
+      "captured_host_utc": "2026-11-27T06:45:08Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064556Z_P0_0.json",
+      "sha256": "1289a6dd1c3f6e965891c67f46e847957416be82e256ab5a74416971a8184b83",
+      "bytes": 1546,
+      "captured_host_utc": "2026-11-27T06:45:54Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064609Z_P0_scroll.json",
+      "sha256": "b6b2474fc72cc2edef283d7db996101d7c1b253ec988237aadbecaf4e766a0b8",
+      "bytes": 3630,
+      "captured_host_utc": "2026-11-27T06:46:04Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064645Z_P0_0.json",
+      "sha256": "70593cfd7002a3fe907d458a7a4abab7b92ad2834bc9675652070c772bfdffd6",
+      "bytes": 1382,
+      "captured_host_utc": "2026-11-27T06:46:43Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064659Z_P0_scroll.json",
+      "sha256": "9df0a5e2c51b97eeed24ed29285fdba649c9065a613b2d1476c8a29617a4e4f2",
+      "bytes": 4128,
+      "captured_host_utc": "2026-11-27T06:46:53Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064745Z_P0_1.json",
+      "sha256": "fa5d7a98d8e5bb35525476432dcd1daba8f4a65ef6c8e0072ec67ea201d7a0cd",
+      "bytes": 5873,
+      "captured_host_utc": "2026-11-27T06:47:38Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064759Z_P0_1.json",
+      "sha256": "63dfa402316455b449574fdc8b0471067c479f4d0fe203f574d5084222cc1ff8",
+      "bytes": 3022,
+      "captured_host_utc": "2026-11-27T06:47:57Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T064909Z_P0_1.json",
+      "sha256": "5ef35bb079f30649213bf26dadc58dec513fdbfffdb2f57e5286fd6fb784d960",
+      "bytes": 6618,
+      "captured_host_utc": "2026-11-27T06:49:03Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065024Z_P0_1.json",
+      "sha256": "aa1cbda36ca09ee06a3f8fb69483968d00dd905e77d2b6a85f27c37cdeb7d8ac",
+      "bytes": 2957,
+      "captured_host_utc": "2026-11-27T06:50:22Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065039Z_P0_1.json",
+      "sha256": "7f3b6bb5fc583b199fc63a3b4f14920e0b79a87d0c80dc0d2ecf698a48e54276",
+      "bytes": 5742,
+      "captured_host_utc": "2026-11-27T06:50:32Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065056Z_P0_1.json",
+      "sha256": "91aaa2c02278b3efd287907d5f4d01692f7b81afaf9e4686303def8c355dd5e9",
+      "bytes": 5858,
+      "captured_host_utc": "2026-11-27T06:50:49Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065111Z_P0_1.json",
+      "sha256": "f6423645edfe876add23fc8e9e5f98a51460b73af5be8c7e170262904984f6af",
+      "bytes": 3015,
+      "captured_host_utc": "2026-11-27T06:51:09Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065255Z_P0_1.json",
+      "sha256": "648c5337ea4289ba8100c1896660e09d150153f84171b34aa93eff6f2d38b5be",
+      "bytes": 6673,
+      "captured_host_utc": "2026-11-27T06:52:48Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065543Z_P0_0.json",
+      "sha256": "8d0206b90bdb86ac9a91d060df7175d56cd564f9e39e81c98d125de355aac0d7",
+      "bytes": 2814,
+      "captured_host_utc": "2026-11-27T06:55:40Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065613Z_P0_1.json",
+      "sha256": "86598ebbee630bd72cd3ba8cc4d132cce6193c60dd29d18b0363f219366cdcb5",
+      "bytes": 5823,
+      "captured_host_utc": "2026-11-27T06:56:07Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065637Z_P0_1.json",
+      "sha256": "cf0ee24a977171adf4bb8a710c2b460d79edd084bea495e098c7eee8f2c1f22e",
+      "bytes": 5786,
+      "captured_host_utc": "2026-11-27T06:56:30Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T065704Z_P0_1.json",
+      "sha256": "d2e19ee678ecef2cd7ea8cd18d9452e4c20d8f7b7b2deee63052eb522b022918",
+      "bytes": 6520,
+      "captured_host_utc": "2026-11-27T06:56:58Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T070050Z_P0_1.json",
+      "sha256": "7d2041cacebcff7ae8fd29d890961a818d5ac807aef1744af9f301e41b9cc94f",
+      "bytes": 2961,
+      "captured_host_utc": "2026-11-27T07:00:47Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T070118Z_P0_1.json",
+      "sha256": "a6ce7f6e4147e370aeab47c6009f46410cd9002543a509a313d4d727e9b33da3",
+      "bytes": 6528,
+      "captured_host_utc": "2026-11-27T07:01:11Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T070216Z_P0_1.json",
+      "sha256": "56e53d134f6c71e9123754b4fd174dac7d4d1701e3aef82395964f646949316a",
+      "bytes": 6520,
+      "captured_host_utc": "2026-11-27T07:02:09Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Dashboard; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T071632Z_P0_1.json",
+      "sha256": "9cce78643e5dfaedbabaef9b90dff995fd1e2f38bc2e33a44d65d0e73034a4f2",
+      "bytes": 2960,
+      "captured_host_utc": "2026-11-27T07:16:30Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T071645Z_P0_1.json",
+      "sha256": "8c6f9f9abf83e79c5ccdebf6be5a6a7f15b0d475be690ccea0624ce7fd46ca3c",
+      "bytes": 6528,
+      "captured_host_utc": "2026-11-27T07:16:39Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T071659Z_P0_3.json",
+      "sha256": "72fb4b4f8f3016e7b859775161abb5dde0816883d4d22798ef392bb8747990b1",
+      "bytes": 3410,
+      "captured_host_utc": "2026-11-27T07:16:57Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T071717Z_P0_3.json",
+      "sha256": "efd67ae78fabdd12ca7787745f7538074e81b224990bd8a7affe473a1c06aa03",
+      "bytes": 5711,
+      "captured_host_utc": "2026-11-27T07:17:10Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Devices list; only navigation and last-seen status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072108Z_P0_1.json",
+      "sha256": "d9df3c5274ee9c663b1ea685d9e8a274b8d30dd358ff449644418c7bab46b101",
+      "bytes": 4081,
+      "captured_host_utc": "2026-11-27T07:21:01Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072151Z_P0_0.json",
+      "sha256": "e48abe6afe52b0267c9ab542282945721ddc7721db3f1066a63a7e52ba574b27",
+      "bytes": 1543,
+      "captured_host_utc": "2026-11-27T07:21:49Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072237Z_P0_line.json",
+      "sha256": "557d4799774e30b09cbcca6627c62d4d0a048e53e734763d5b570b50e27f0dce",
+      "bytes": 1858,
+      "captured_host_utc": "2026-11-27T07:22:37Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072253Z_P0_line.json",
+      "sha256": "8b4d2dd7c00f8476b14cee4f718501592a5af03a87ae04f326dc7623bad9b46a",
+      "bytes": 4157,
+      "captured_host_utc": "2026-11-27T07:22:48Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072554Z_P0_scroll.json",
+      "sha256": "bd499520ffdfdbbb898a250f3876541aa7a52acd4eb1cc4a0b5e631ff7b93f6b",
+      "bytes": 3630,
+      "captured_host_utc": "2026-11-27T07:25:49Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072610Z_P0_scroll.json",
+      "sha256": "e26f45b181e5cba882e1f5a352b726b6001e22159629744891de09381c017c9b",
+      "bytes": 3943,
+      "captured_host_utc": "2026-11-27T07:26:04Z",
+      "capture_time_source": "action_host_utc",
+      "source_surface": "sanitized native/UI projection",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072631Z_P0_1.json",
+      "sha256": "6f35b4fe894b866d9ab2b11f11e76a1f8d57aa4d6775a2863a5a3f040252914c",
+      "bytes": 2053,
+      "captured_host_utc": "2026-11-27T07:26:29Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T072653Z_P0_1.json",
+      "sha256": "4c26bf37ac97bac48c41712cc621618dc5f501b406fab571f88dc77ebd9cbaf9",
+      "bytes": 5684,
+      "captured_host_utc": "2026-11-27T07:26:46Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T073257Z_P0_1.json",
+      "sha256": "2988949b02fdd320a47aae22d606809b546ff5bd7da93ac64f47d571ca58a89a",
+      "bytes": 6637,
+      "captured_host_utc": "2026-11-27T07:32:50Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T073422Z_P0_1.json",
+      "sha256": "c2992b2f1d7a24c8f2f8b9e4544de74697d85d045f74b0bcecb07b7df6e773cc",
+      "bytes": 3002,
+      "captured_host_utc": "2026-11-27T07:34:20Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T073520Z_P0_1.json",
+      "sha256": "d34aae55617f47e8992ad71f6cd0523dbfb95f9bd133ada2fb8648c2778f60e7",
+      "bytes": 5478,
+      "captured_host_utc": "2026-11-27T07:35:13Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Location; coordinates and unrelated history omitted",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T073524Z_P0_1.json",
+      "sha256": "d56281740e12c5bdf360c3df478db718a641f3c7bf167fd29e936467196fb781",
+      "bytes": 2056,
+      "captured_host_utc": "2026-11-27T07:35:22Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T073612Z_P0_1.json",
+      "sha256": "461b9fb9397debd488ff88ff6da400b8fb4f2261767609aa4906ad83afc3721f",
+      "bytes": 5702,
+      "captured_host_utc": "2026-11-27T07:36:04Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Device Detail; only approved controls and status retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T075738Z_P0_1.json",
+      "sha256": "3b3f74d48eee00cf312debc690ce0554d813b98c99835052b65431a73d427474",
+      "bytes": 3022,
+      "captured_host_utc": "2026-11-27T07:57:36Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    },
+    {
+      "path": "ui_actions/20261127T075758Z_P0_1.json",
+      "sha256": "dcd84cb2cb46a9fb581af07035096a7c85e66e4e592d3bdc0f030fd10daa2a29",
+      "bytes": 6666,
+      "captured_host_utc": "2026-11-27T07:57:52Z",
+      "capture_time_source": "captured_host_utc",
+      "source_surface": "Parent Screen Time; only approved controls and aggregate upload/usage values retained",
+      "related_case_ids": [
+        "BG-01",
+        "BG-02",
+        "BG-03",
+        "BG-04"
+      ],
+      "requirement_ids": [
+        "BK-01",
+        "BK-05",
+        "BK-07",
+        "BK-08",
+        "BK-09",
+        "BK-10",
+        "BK-11",
+        "LM-01",
+        "LM-03",
+        "LM-05",
+        "LM-06",
+        "PM-01",
+        "PM-04",
+        "PM-08",
+        "PM-09",
+        "PR-01",
+        "PR-02",
+        "PS-03"
+      ],
+      "sanitization": "allowlisted projection; background privacy scan PASS"
+    }
+  ]
+}

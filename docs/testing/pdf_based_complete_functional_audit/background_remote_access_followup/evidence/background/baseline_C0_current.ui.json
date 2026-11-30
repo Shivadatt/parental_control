@@ -1,0 +1,21 @@
+{
+  "alias": "C0",
+  "coordinates_retained": false,
+  "end_utc": "2026-11-27T05:07:46.451Z",
+  "exit": 0,
+  "message": "UI hierchary dumped to: /data/local/tmp/haven_agent2_ui.xml",
+  "node_count": 37,
+  "omitted_private_nodes": 0,
+  "package": "com.parentcontrol.parent_control",
+  "records": [],
+  "schema": 1,
+  "screen_hint": "Android launcher; unrelated app labels, notification counts, weather and other private UI omitted.",
+  "start_utc": "2026-11-27T05:07:43.661Z",
+  "notifications": [],
+  "notification_observation": "UNKNOWN; prior null-channel projection was not reliable and no notification contents were retained.",
+  "sanitization_correction": {
+    "at_utc": "2026-11-27T05:20:23Z",
+    "reason": "Removed unrelated launcher/app/notification labels and a non-evidentiary notification projection; raw private content was not retained.",
+    "raw_content_retained": false
+  }
+}

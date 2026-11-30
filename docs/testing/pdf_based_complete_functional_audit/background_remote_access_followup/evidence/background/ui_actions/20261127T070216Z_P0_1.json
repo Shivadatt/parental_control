@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "alias": "P0",
+  "captured_host_utc": "2026-11-27T07:02:09Z",
+  "label": "Devices",
+  "requested_occurrence": null,
+  "match_count": 1,
+  "matches": [
+    {
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "enabled": "true",
+      "bounds": {
+        "left": 270,
+        "top": 2151,
+        "right": 540,
+        "bottom": 2361
+      }
+    }
+  ],
+  "screen": {
+    "dump_exit": 0,
+    "records": [
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Refresh dashboard"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Open device"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Alerts"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Dashboard\nTab 1 of 4"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Dashboard"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Devices\nTab 2 of 4"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Devices"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Alerts\nTab 3 of 4"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Settings\nTab 4 of 4"
+      },
+      {
+        "class": "android.widget.Button",
+        "clickable": "true",
+        "enabled": "true",
+        "text": "",
+        "desc": "Settings"
+      }
+    ],
+    "dashboard_status": [
+      "Revoked",
+      "last seen 338 h ago · Nov 13, 2026 10:18 AM",
+      "last seen 331 h ago · Nov 13, 2026 5:23 PM",
+      "Online",
+      "synced 3 min ago · Nov 27, 2026 12:27 PM"
+    ],
+    "telemetry_values": [],
+    "status_values": [
+      "Revoked",
+      "100% (charging)",
+      "Device admin only",
+      "Not enforced",
+      "Online"
+    ],
+    "state_labels": [
+      "Revoked",
+      "Online"
+    ],
+    "screen_hint": "Parent Dashboard; only navigation and last-seen status retained"
+  },
+  "performed": true,
+  "eligible_count": 1,
+  "adb_exit": 0,
+  "action_host_utc": "2026-11-27T07:02:11Z",
+  "selected_occurrence": 0,
+  "after": {
+    "schema": 1,
+    "alias": "P0",
+    "host_utc": "2026-11-27T07:02:13Z",
+    "device_utc": "2026-11-27T07:02:14Z",
+    "clock": {
+      "device_minus_host_seconds": 1.0,
+      "confidence": "high"
+    },
+    "foreground_role": "HAVEN",
+    "power": {
+      "wakefulness": "Awake",
+      "display_state": null
+    },
+    "network": {
+      "network_state_observed": true,
+      "validated_default_network": true
+    },
+    "services": {
+      "GuardianService": {
+        "present": false
+      },
+      "LocationTrackingService": {
+        "present": false
+      },
+      "AudioAssistanceService": {
+        "present": false
+      }
+    },
+    "notifications": {
+      "present": false,
+      "matching_dump_lines": 0,
+      "contents_retained": false,
+      "observation": "package-scoped presence only; title/body/channel contents not retained"
+    },
+    "ui": {
+      "dump_exit": 0,
+      "records": [
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Devices"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Refresh devices"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Open device"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Dashboard\nTab 1 of 4"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Dashboard"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Devices\nTab 2 of 4"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Alerts\nTab 3 of 4"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Alerts"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Settings\nTab 4 of 4"
+        },
+        {
+          "class": "android.widget.Button",
+          "clickable": "true",
+          "enabled": "true",
+          "text": "",
+          "desc": "Settings"
+        }
+      ],
+      "dashboard_status": [
+        "Revoked",
+        "last seen 338 h ago · Nov 13, 2026 10:18 AM",
+        "last seen 331 h ago · Nov 13, 2026 5:23 PM",
+        "Online",
+        "synced 4 min ago · Nov 27, 2026 12:27 PM"
+      ],
+      "telemetry_values": [],
+      "status_values": [
+        "100% (charging)",
+        "Revoked",
+        "Device admin only",
+        "Not enforced",
+        "Online"
+      ],
+      "state_labels": [
+        "Revoked",
+        "Online"
+      ],
+      "screen_hint": "Parent Devices list; only navigation and last-seen status retained"
+    },
+    "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+    "remote_media_observation": "NO_AUDIO_ASSISTANCE_SERVICE"
+  }
+}

@@ -1,0 +1,571 @@
+{
+  "case": "RA-04_R1",
+  "run_id": "RA-04_R1",
+  "started_at": "2026-11-27T09:19:11.973Z",
+  "actions": [
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T09:20:01.141Z",
+      "action": "tap",
+      "intended_control": "End",
+      "prefix_match": false,
+      "matched_enabled_visible_controls": 1,
+      "control_bounds": "[891,153][1059,279]",
+      "tap_utc": "2026-11-27T09:20:03.422Z",
+      "after_utc": "2026-11-27T09:20:06.643Z",
+      "exit": 0,
+      "note": "Open Parent End confirmation during one-second cleanup sampling",
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T09:20:03.422Z",
+          "device": "P0",
+          "node_count": 22,
+          "retained_label_count": 10,
+          "omitted_non_audit_label_count": 1,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "Back",
+            "class": "android.widget.Button",
+            "bounds": "[11,153][137,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Assistance session",
+            "class": "android.view.View",
+            "bounds": "[189,185][645,246]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Refresh status",
+            "class": "android.widget.Button",
+            "bounds": "[765,153][891,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "End",
+            "class": "android.widget.Button",
+            "bounds": "[891,153][1059,279]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Audio assistance Active Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Session duration Until you end the session Elapsed 3m Child consent Recorded Accepted Nov 27, 2026 2:46 PM",
+            "class": "android.view.View",
+            "bounds": "[0,310][1080,1189]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+            "class": "android.view.View",
+            "bounds": "[0,1189][1080,1462]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "One-way audio live Listening to the child device (loudspeaker enabled).",
+            "class": "android.view.View",
+            "bounds": "[0,1462][1080,1901]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Media connected Audio live Ending stops audio listening.",
+            "class": "android.view.View",
+            "bounds": "[0,1901][1080,2079]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "End session",
+            "class": "android.widget.Button",
+            "bounds": "[42,2079][1038,2211]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately.",
+            "class": "android.view.View",
+            "bounds": "[0,2253][1080,2424]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T09:20:06.643Z",
+        "device": "P0",
+        "labels": [
+          "End assistance session?",
+          "This stops audio playback and ends the session for both participants.",
+          "Cancel",
+          "End session"
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    },
+    {
+      "device": "P0",
+      "before_utc": "2026-11-27T09:20:27.779Z",
+      "action": "tap",
+      "intended_control": "End session",
+      "prefix_match": false,
+      "matched_enabled_visible_controls": 1,
+      "control_bounds": "[168,1396][912,1527]",
+      "tap_utc": "2026-11-27T09:20:30.024Z",
+      "after_utc": "2026-11-27T09:20:33.591Z",
+      "exit": 0,
+      "note": "Confirm Parent End for RA-03 audio session and start cleanup timing origin",
+      "before_surface": {
+        "meta": {
+          "captured_at": "2026-11-27T09:20:30.024Z",
+          "device": "P0",
+          "node_count": 17,
+          "retained_label_count": 4,
+          "omitted_non_audit_label_count": 1,
+          "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+        },
+        "labels": [
+          {
+            "label": "End assistance session?",
+            "class": "android.view.View",
+            "bounds": "[168,976][912,1060]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "This stops audio playback and ends the session for both participants.",
+            "class": "android.view.View",
+            "bounds": "[168,1102][912,1207]",
+            "enabled": true,
+            "clickable": false,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "Cancel",
+            "class": "android.widget.Button",
+            "bounds": "[735,1270][912,1396]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          },
+          {
+            "label": "End session",
+            "class": "android.widget.Button",
+            "bounds": "[168,1396][912,1527]",
+            "enabled": true,
+            "clickable": true,
+            "scrollable": false,
+            "resource_id": ""
+          }
+        ]
+      },
+      "after_surface": {
+        "captured_at": "2026-11-27T09:20:33.591Z",
+        "device": "P0",
+        "labels": [
+          "Back",
+          "Assistance session",
+          "Refresh status",
+          "Audio assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Child consent Recorded Accepted Nov 27, 2026 2:46 PM Ended Nov 27, 2026 2:50 PM",
+          "Session ended This session is over.",
+          "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately."
+        ],
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      }
+    }
+  ],
+  "sample_pre_end_parent": {
+    "label": "pre_end_parent",
+    "ui": {
+      "meta": {
+        "captured_at": "2026-11-27T09:19:11.546Z",
+        "device": "P0",
+        "node_count": 22,
+        "retained_label_count": 10,
+        "omitted_non_audit_label_count": 1,
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      },
+      "labels": [
+        {
+          "label": "Back",
+          "class": "android.widget.Button",
+          "bounds": "[11,153][137,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Assistance session",
+          "class": "android.view.View",
+          "bounds": "[189,185][645,246]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Refresh status",
+          "class": "android.widget.Button",
+          "bounds": "[765,153][891,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "End",
+          "class": "android.widget.Button",
+          "bounds": "[891,153][1059,279]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Audio assistance Active Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 9 min ago Session duration Until you end the session Elapsed 2m Child consent Recorded Accepted Nov 27, 2026 2:46 PM",
+          "class": "android.view.View",
+          "bounds": "[0,310][1080,1189]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+          "class": "android.view.View",
+          "bounds": "[0,1189][1080,1462]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "One-way audio live Listening to the child device (loudspeaker enabled).",
+          "class": "android.view.View",
+          "bounds": "[0,1462][1080,1901]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Media connected Audio live Ending stops audio listening.",
+          "class": "android.view.View",
+          "bounds": "[0,1901][1080,2079]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "End session",
+          "class": "android.widget.Button",
+          "bounds": "[42,2079][1038,2211]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately.",
+          "class": "android.view.View",
+          "bounds": "[0,2253][1080,2424]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        }
+      ]
+    },
+    "activity": {
+      "captured_at": "2026-11-27T09:19:11.603Z",
+      "device": "P0",
+      "haven_foreground": true,
+      "surface": "HAVEN",
+      "exit": 0
+    },
+    "native": {
+      "sampled_at": "2026-11-27T09:19:11.603Z",
+      "device": "P0",
+      "services": [],
+      "camera_open_for_haven": false,
+      "camera_id": null,
+      "microphone_capture_active": false,
+      "microphone_capture_source": "none",
+      "playback_active_for_haven": true,
+      "audio_service_native_client_present": false,
+      "recent_recording_events": [],
+      "diagnostic_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+    },
+    "notifications": {
+      "captured_at": "2026-11-27T09:19:11.973Z",
+      "device": "P0",
+      "haven_notification_records": [],
+      "haven_channels": [],
+      "exit": 0,
+      "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+    },
+    "captured_at": "2026-11-27T09:19:11.973Z"
+  },
+  "updated_at": "2026-11-27T09:21:23.015Z",
+  "sample_pre_end_child": {
+    "label": "pre_end_child",
+    "ui": {
+      "meta": {
+        "captured_at": "2026-11-27T09:19:18.834Z",
+        "device": "C0",
+        "node_count": 18,
+        "retained_label_count": 5,
+        "omitted_non_audit_label_count": 2,
+        "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+      },
+      "labels": [
+        {
+          "label": "Back",
+          "class": "android.widget.Button",
+          "bounds": "[12,119][156,263]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Refresh status",
+          "class": "android.widget.Button",
+          "bounds": "[936,119][1080,263]",
+          "enabled": true,
+          "clickable": true,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Audio assistance Active From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 9 min ago Session duration Until your guardian ends the session Elapsed 2m Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+          "class": "android.view.View",
+          "bounds": "[0,299][1080,1268]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+          "class": "android.view.View",
+          "bounds": "[0,1268][1080,1631]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        },
+        {
+          "label": "Microphone is live Media connected Microphone live Stop sharing turns off camera and microphone on this phone.",
+          "class": "android.view.View",
+          "bounds": "[0,1631][1080,2245]",
+          "enabled": true,
+          "clickable": false,
+          "scrollable": false,
+          "resource_id": ""
+        }
+      ]
+    },
+    "activity": {
+      "captured_at": "2026-11-27T09:19:18.919Z",
+      "device": "C0",
+      "haven_foreground": true,
+      "surface": "HAVEN",
+      "exit": 0
+    },
+    "native": {
+      "sampled_at": "2026-11-27T09:19:18.919Z",
+      "device": "C0",
+      "services": [
+        {
+          "component": "GuardianService",
+          "foreground": true,
+          "foreground_id": 4101,
+          "channel": "guardian_status"
+        },
+        {
+          "component": "LocationTrackingService",
+          "foreground": true,
+          "foreground_id": 4202,
+          "channel": "location_sharing"
+        },
+        {
+          "component": "AudioAssistanceService",
+          "foreground": true,
+          "foreground_id": 4303,
+          "channel": "audio_assistance_channel"
+        }
+      ],
+      "camera_open_for_haven": false,
+      "camera_id": null,
+      "microphone_capture_active": true,
+      "microphone_capture_source": "package-recording-activity",
+      "playback_active_for_haven": false,
+      "audio_service_native_client_present": false,
+      "recent_recording_events": [
+        {
+          "kind": "stop",
+          "device_local_time": "11-26 16:39:15:715",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "update",
+          "device_local_time": "11-26 16:42:08:536",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "stop",
+          "device_local_time": "11-26 16:43:43:411",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "update",
+          "device_local_time": "11-26 16:49:27:158",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "stop",
+          "device_local_time": "11-26 16:50:25:907",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "update",
+          "device_local_time": "11-27 14:08:33:029",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "stop",
+          "device_local_time": "11-27 14:22:59:611",
+          "source": "VOICE_COMMUNICATION"
+        },
+        {
+          "kind": "update",
+          "device_local_time": "11-27 14:47:22:479",
+          "source": "VOICE_COMMUNICATION"
+        }
+      ],
+      "diagnostic_exits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+    },
+    "notifications": {
+      "captured_at": "2026-11-27T09:19:19.923Z",
+      "device": "C0",
+      "haven_notification_records": [
+        {
+          "id": 2147483647,
+          "channel": "location_sharing"
+        },
+        {
+          "id": 4303,
+          "channel": "audio_assistance_channel"
+        },
+        {
+          "id": 4202,
+          "channel": "location_sharing"
+        },
+        {
+          "id": 4101,
+          "channel": "guardian_status"
+        }
+      ],
+      "haven_channels": [
+        "audio_assistance_channel",
+        "guardian_status",
+        "location_sharing"
+      ],
+      "exit": 0,
+      "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+    },
+    "captured_at": "2026-11-27T09:19:19.923Z"
+  },
+  "result": {
+    "status": "PASS",
+    "session_source": "RA-03_R1 consented one-way audio session",
+    "parent_end_confirmation_utc": "2026-11-27T09:20:30.024Z",
+    "parent_terminal_ui_observed_utc": "2026-11-27T09:20:33.591Z",
+    "first_parent_native_clean_observed_utc": "2026-11-27T09:20:35.426Z",
+    "parent_native_clean_delay_seconds": 5.402,
+    "first_child_native_clean_observed_utc": "2026-11-27T09:20:35.733Z",
+    "child_native_clean_delay_seconds": 5.709,
+    "cleanup_transition_bracket_seconds": [
+      0.0,
+      5.709
+    ],
+    "microphone_stop_event_canonical_utc_estimated": "2026-11-27T09:20:32.757Z",
+    "microphone_stop_delay_seconds_estimated": 2.733,
+    "child_terminal_ui_observed_utc": "2026-11-27T09:20:56.245Z",
+    "sample_count": 19,
+    "sampling_target_interval_seconds": 1.0,
+    "clean_hold_samples": 3,
+    "samples_file": "RA-04_R1_SAMPLES.json",
+    "child_clean_state": {
+      "camera_open_for_haven": false,
+      "microphone_capture_active": false,
+      "audio_assistance_service_present": false,
+      "playback_active_for_haven": false,
+      "services": [
+        "GuardianService",
+        "LocationTrackingService"
+      ],
+      "notification_channels": [
+        "guardian_status",
+        "location_sharing"
+      ]
+    },
+    "parent_clean_state": {
+      "camera_open_for_haven": false,
+      "microphone_capture_active": false,
+      "playback_active_for_haven": false,
+      "services": []
+    },
+    "historical_bug_001": "NOT REPRODUCED in this run; current first Child native-clean observation was 5.709 s, not the historical 51-52 s.",
+    "limitations": [
+      "No authorized backend interface; server terminal receipt not directly verified.",
+      "First clean observation is an upper bound within the sampling interval; preceding dirty sample was before confirmation.",
+      "Full UI dumps occurred every five samples and on the clean streak, creating longer gaps while native/activity remained approximately one-second sampled."
+    ]
+  }
+}

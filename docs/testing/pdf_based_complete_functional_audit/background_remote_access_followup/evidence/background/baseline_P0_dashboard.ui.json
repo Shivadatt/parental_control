@@ -1,0 +1,92 @@
+{
+  "alias": "P0",
+  "coordinates_retained": false,
+  "end_utc": "2026-11-27T05:07:39.239Z",
+  "exit": 0,
+  "message": "UI hierchary dumped to: /data/local/tmp/haven_agent2_ui.xml",
+  "node_count": 21,
+  "omitted_private_nodes": 0,
+  "package": "com.parentcontrol.parent_control",
+  "records": [
+    {
+      "checked": "false",
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "desc": "Refresh dashboard",
+      "enabled": "true",
+      "id": "",
+      "text": "Refresh dashboard"
+    },
+    {
+      "checked": "false",
+      "class": "android.view.View",
+      "clickable": "false",
+      "desc": "[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 336 h ago · Nov 13, 2026 10:18 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nNo policy applied yet\n[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 329 h ago · Nov 13, 2026 5:23 PM\nBattery\n100% (charging)\nEnforcement\nNot enforced\nPolicy\nPolicy v4 · Waiting for device\n[REDACTED_ACCOUNT]\nrealme RMX2161\nOnline\nLast seen\nsynced 1 min ago · Nov 27, 2026 10:35 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nPolicy v3 · Enforced on device",
+      "enabled": "true",
+      "id": "",
+      "text": "[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 336 h ago · Nov 13, 2026 10:18 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nNo policy applied yet\n[REDACTED_ACCOUNT]\nrealme RMX2161\nRevoked\nLast seen\nlast seen 329 h ago · Nov 13, 2026 5:23 PM\nBattery\n100% (charging)\nEnforcement\nNot enforced\nPolicy\nPolicy v4 · Waiting for device\n[REDACTED_ACCOUNT]\nrealme RMX2161\nOnline\nLast seen\nsynced 1 min ago · Nov 27, 2026 10:35 AM\nBattery\n100% (charging)\nEnforcement\nDevice admin only\nPolicy\nPolicy v3 · Enforced on device"
+    },
+    {
+      "checked": "false",
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "desc": "Open device",
+      "enabled": "true",
+      "id": "",
+      "text": "Open device"
+    },
+    {
+      "checked": "false",
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "desc": "Open device",
+      "enabled": "true",
+      "id": "",
+      "text": "Open device"
+    },
+    {
+      "checked": "false",
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "desc": "Dashboard\nTab 1 of 4",
+      "enabled": "true",
+      "id": "",
+      "text": "Dashboard\nTab 1 of 4"
+    },
+    {
+      "checked": "false",
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "desc": "Devices\nTab 2 of 4",
+      "enabled": "true",
+      "id": "",
+      "text": "Devices\nTab 2 of 4"
+    },
+    {
+      "checked": "false",
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "desc": "Alerts\nTab 3 of 4",
+      "enabled": "true",
+      "id": "",
+      "text": "Alerts\nTab 3 of 4"
+    },
+    {
+      "checked": "false",
+      "class": "android.widget.Button",
+      "clickable": "true",
+      "desc": "Settings\nTab 4 of 4",
+      "enabled": "true",
+      "id": "",
+      "text": "Settings\nTab 4 of 4"
+    }
+  ],
+  "schema": 1,
+  "screen_hint": "Parent Dashboard; account names redacted and unrelated UI omitted.",
+  "start_utc": "2026-11-27T05:07:37.014Z",
+  "sanitization_correction": {
+    "at_utc": "2026-11-27T05:20:23Z",
+    "reason": "Removed unrelated launcher/app/notification labels and a non-evidentiary notification projection; raw private content was not retained.",
+    "raw_content_retained": false
+  }
+}

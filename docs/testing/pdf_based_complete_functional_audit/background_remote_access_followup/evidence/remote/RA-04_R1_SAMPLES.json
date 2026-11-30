@@ -1,0 +1,1989 @@
+{
+  "case": "RA-04_R1",
+  "run_id": "RA-04_R1",
+  "started_at": "2026-11-27T09:19:54.276Z",
+  "ended_at": "2026-11-27T09:20:56.539Z",
+  "stop_reason": "both_devices_native_clean_for_three_consecutive_samples",
+  "parent_end_confirmation_utc": "2026-11-27T09:20:30.024Z",
+  "sampling_target_interval_seconds": 1.0,
+  "ui_sampling": "full allowlisted UI surface every five samples and on clean streak; native/activity every sample",
+  "first_child_native_clean_observed_utc": "2026-11-27T09:20:35.733Z",
+  "first_child_native_clean_delay_seconds": 5.709,
+  "previous_child_native_dirty_observed_utc": "2026-11-27T09:20:28.935Z",
+  "cleanup_transition_bracket_seconds": [
+    0.0,
+    5.709
+  ],
+  "final_ui": {
+    "P0": {
+      "captured_at": "2026-11-27T09:20:52.817Z",
+      "device": "P0",
+      "labels": [
+        "Back",
+        "Assistance session",
+        "Refresh status",
+        "Audio assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Child consent Recorded Accepted Nov 27, 2026 2:46 PM Ended Nov 27, 2026 2:50 PM",
+        "Session ended This session is over.",
+        "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately."
+      ],
+      "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+    },
+    "C0": {
+      "captured_at": "2026-11-27T09:20:56.245Z",
+      "device": "C0",
+      "labels": [
+        "Back",
+        "Refresh status",
+        "Audio assistance Ended From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+        "Session ended This session is over.",
+        "Nothing is recorded. Camera and microphone are used only while you are sharing and stop when you tap Stop sharing, when the session ends, or when this phone loses camera or microphone permission. The app never takes screenshots or reads messages."
+      ],
+      "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+    }
+  },
+  "final_notifications": {
+    "P0": {
+      "captured_at": "2026-11-27T09:20:56.320Z",
+      "device": "P0",
+      "haven_notification_records": [],
+      "haven_channels": [],
+      "exit": 0,
+      "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+    },
+    "C0": {
+      "captured_at": "2026-11-27T09:20:56.539Z",
+      "device": "C0",
+      "haven_notification_records": [
+        {
+          "id": 2147483647,
+          "channel": "location_sharing"
+        },
+        {
+          "id": 4202,
+          "channel": "location_sharing"
+        },
+        {
+          "id": 4101,
+          "channel": "guardian_status"
+        }
+      ],
+      "haven_channels": [
+        "guardian_status",
+        "location_sharing"
+      ],
+      "exit": 0,
+      "retention": "HAVEN package/channel/id/foreground-service metadata only; no notification content"
+    }
+  },
+  "sample_count": 19,
+  "samples": [
+    {
+      "index": 0,
+      "scheduled_at": "2026-11-27T09:19:54.276Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:19:54.277Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:19:54.616Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:19:57.767Z",
+            "device": "P0",
+            "labels": [
+              "Back",
+              "Assistance session",
+              "Refresh status",
+              "End",
+              "Audio assistance Active Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Session duration Until you end the session Elapsed 3m Child consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+              "One-way audio live Listening to the child device (loudspeaker enabled).",
+              "Media connected Audio live Ending stops audio listening.",
+              "End session",
+              "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:19:54.616Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:19:55.538Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:01.133Z",
+            "device": "C0",
+            "labels": [
+              "Back",
+              "Refresh status",
+              "Audio assistance Active From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Session duration Until your guardian ends the session Elapsed 3m Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+              "Microphone is live Media connected Microphone live Stop sharing turns off camera and microphone on this phone."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:01.133Z"
+    },
+    {
+      "index": 1,
+      "scheduled_at": "2026-11-27T09:20:01.134Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:01.134Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:01.495Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:01.495Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:02.269Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:02.269Z"
+    },
+    {
+      "index": 2,
+      "scheduled_at": "2026-11-27T09:20:02.269Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:02.270Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:02.608Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:02.608Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:03.386Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:03.386Z"
+    },
+    {
+      "index": 3,
+      "scheduled_at": "2026-11-27T09:20:03.386Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:03.387Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:03.830Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:03.830Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:04.808Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:04.808Z"
+    },
+    {
+      "index": 4,
+      "scheduled_at": "2026-11-27T09:20:04.809Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:04.809Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:05.116Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:05.116Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:05.924Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:05.924Z"
+    },
+    {
+      "index": 5,
+      "scheduled_at": "2026-11-27T09:20:05.925Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:05.925Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:06.238Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:09.209Z",
+            "device": "P0",
+            "labels": [
+              "End assistance session?",
+              "This stops audio playback and ends the session for both participants.",
+              "Cancel",
+              "End session"
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:06.238Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:07.005Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:12.497Z",
+            "device": "C0",
+            "labels": [
+              "Back",
+              "Refresh status",
+              "Audio assistance Active From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Session duration Until your guardian ends the session Elapsed 3m Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+              "Microphone is live Media connected Microphone live Stop sharing turns off camera and microphone on this phone."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:12.497Z"
+    },
+    {
+      "index": 6,
+      "scheduled_at": "2026-11-27T09:20:12.498Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:12.498Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:12.802Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:12.802Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:13.816Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:13.816Z"
+    },
+    {
+      "index": 7,
+      "scheduled_at": "2026-11-27T09:20:13.817Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:13.817Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:14.122Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:14.122Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:15.030Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:15.030Z"
+    },
+    {
+      "index": 8,
+      "scheduled_at": "2026-11-27T09:20:15.031Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:15.032Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:15.346Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:15.346Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:16.123Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:16.123Z"
+    },
+    {
+      "index": 9,
+      "scheduled_at": "2026-11-27T09:20:16.124Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:16.124Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:16.422Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:16.422Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:17.462Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:17.462Z"
+    },
+    {
+      "index": 10,
+      "scheduled_at": "2026-11-27T09:20:17.463Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:17.463Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:17.762Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:20.915Z",
+            "device": "P0",
+            "labels": [
+              "End assistance session?",
+              "This stops audio playback and ends the session for both participants.",
+              "Cancel",
+              "End session"
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:17.762Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:18.732Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:24.076Z",
+            "device": "C0",
+            "labels": [
+              "Back",
+              "Refresh status",
+              "Audio assistance Active From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Session duration Until your guardian ends the session Elapsed 4m Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+              "Microphone is live Media connected Microphone live Stop sharing turns off camera and microphone on this phone."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:24.076Z"
+    },
+    {
+      "index": 11,
+      "scheduled_at": "2026-11-27T09:20:24.077Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:24.077Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:24.372Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:24.372Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:25.230Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:25.230Z"
+    },
+    {
+      "index": 12,
+      "scheduled_at": "2026-11-27T09:20:25.231Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:25.231Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:25.533Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:25.533Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:26.408Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:26.408Z"
+    },
+    {
+      "index": 13,
+      "scheduled_at": "2026-11-27T09:20:26.408Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:26.409Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:26.705Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:26.705Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:27.438Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:27.438Z"
+    },
+    {
+      "index": 14,
+      "scheduled_at": "2026-11-27T09:20:27.440Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:27.440Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:27.810Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:27.810Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:28.645Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:28.645Z"
+    },
+    {
+      "index": 15,
+      "scheduled_at": "2026-11-27T09:20:28.646Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:28.646Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": true,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:28.935Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:32.226Z",
+            "device": "P0",
+            "labels": [
+              "Back",
+              "Assistance session",
+              "Refresh status",
+              "End",
+              "Audio assistance Session active Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Session duration Until you end the session Elapsed 4m Child consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Relay not configured No TURN relay is configured. Audio/video may fail to connect on networks with strict firewalls or carrier NAT.",
+              "Listen to audio",
+              "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately.",
+              "Ending session…"
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:28.935Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              },
+              {
+                "component": "AudioAssistanceService",
+                "foreground": true,
+                "foreground_id": 4303,
+                "channel": "audio_assistance_channel"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": true,
+            "microphone_capture_source": "package-recording-activity",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:22:59:611",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:29.851Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:35.424Z",
+            "device": "C0",
+            "labels": [
+              "Back",
+              "Refresh status",
+              "Audio assistance Ended From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Session ended This session is over.",
+              "Nothing is recorded. Camera and microphone are used only while you are sharing and stop when you tap Stop sharing, when the session ends, or when this phone loses camera or microphone permission. The app never takes screenshots or reads messages."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:35.424Z"
+    },
+    {
+      "index": 16,
+      "scheduled_at": "2026-11-27T09:20:35.426Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:35.426Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:35.733Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:35.733Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:50:31:856",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:36.731Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:36.731Z"
+    },
+    {
+      "index": 17,
+      "scheduled_at": "2026-11-27T09:20:36.732Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:36.732Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:37.023Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:40.476Z",
+            "device": "P0",
+            "labels": [
+              "Back",
+              "Assistance session",
+              "Refresh status",
+              "Audio assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Child consent Recorded Accepted Nov 27, 2026 2:46 PM Ended Nov 27, 2026 2:50 PM",
+              "Session ended This session is over.",
+              "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:37.023Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:50:31:856",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:38.244Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:43.818Z",
+            "device": "C0",
+            "labels": [
+              "Back",
+              "Refresh status",
+              "Audio assistance Ended From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Session ended This session is over.",
+              "Nothing is recorded. Camera and microphone are used only while you are sharing and stop when you tap Stop sharing, when the session ends, or when this phone loses camera or microphone permission. The app never takes screenshots or reads messages."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:43.818Z"
+    },
+    {
+      "index": 18,
+      "scheduled_at": "2026-11-27T09:20:43.819Z",
+      "devices": {
+        "P0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:43.819Z",
+            "device": "P0",
+            "services": [],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:44.106Z",
+            "device": "P0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:47.273Z",
+            "device": "P0",
+            "labels": [
+              "Back",
+              "Assistance session",
+              "Refresh status",
+              "Audio assistance Ended Device realme RMX2161 Child [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Child consent Recorded Accepted Nov 27, 2026 2:46 PM Ended Nov 27, 2026 2:50 PM",
+              "Session ended This session is over.",
+              "This app does not record audio or video, take screenshots, or capture the screen. Ending or leaving stops the media tracks immediately."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        },
+        "C0": {
+          "native": {
+            "sampled_at": "2026-11-27T09:20:44.106Z",
+            "device": "C0",
+            "services": [
+              {
+                "component": "GuardianService",
+                "foreground": true,
+                "foreground_id": 4101,
+                "channel": "guardian_status"
+              },
+              {
+                "component": "LocationTrackingService",
+                "foreground": true,
+                "foreground_id": 4202,
+                "channel": "location_sharing"
+              }
+            ],
+            "camera_open_for_haven": false,
+            "camera_id": null,
+            "microphone_capture_active": false,
+            "microphone_capture_source": "none",
+            "playback_active_for_haven": false,
+            "audio_service_native_client_present": false,
+            "recent_recording_events": [
+              {
+                "kind": "update",
+                "device_local_time": "11-27 14:47:22:479",
+                "source": "VOICE_COMMUNICATION"
+              },
+              {
+                "kind": "stop",
+                "device_local_time": "11-27 14:50:31:856",
+                "source": "VOICE_COMMUNICATION"
+              }
+            ],
+            "diagnostic_exits": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "retention": "HAVEN component/service/channel/camera/audio state and sanitized event kinds only"
+          },
+          "activity": {
+            "captured_at": "2026-11-27T09:20:45.053Z",
+            "device": "C0",
+            "haven_foreground": true,
+            "surface": "HAVEN",
+            "exit": 0
+          },
+          "ui": {
+            "captured_at": "2026-11-27T09:20:50.610Z",
+            "device": "C0",
+            "labels": [
+              "Back",
+              "Refresh status",
+              "Audio assistance Ended From [REDACTED_NAME] Requested Nov 27, 2026 2:39 PM · 10 min ago Consent Recorded Accepted Nov 27, 2026 2:46 PM",
+              "Session ended This session is over.",
+              "Nothing is recorded. Camera and microphone are used only while you are sharing and stop when you tap Stop sharing, when the session ends, or when this phone loses camera or microphone permission. The app never takes screenshots or reads messages."
+            ],
+            "retention": "allowlisted app/system consent labels and bounds only; raw XML and other text discarded"
+          }
+        }
+      },
+      "captured_at": "2026-11-27T09:20:50.610Z"
+    }
+  ],
+  "note": "Native/activity sampled at approximately one-second target intervals. Delay is first clean observation after Parent End confirmation; the preceding dirty sample bounds the transition. No backend receipt was available.",
+  "cleanup_transition_bracket_note": "The last dirty Child sample was before Parent End confirmation, so the lower bound is the confirmation instant; first native-clean observation was 5.709 s later.",
+  "microphone_stop_event_device_local": "11-27 14:50:31.856",
+  "microphone_stop_event_canonical_utc_estimated": "2026-11-27T09:20:32.757Z",
+  "microphone_stop_delay_seconds_estimated": 2.733,
+  "microphone_stop_timing_method": "Asia/Kolkata device-local event converted to UTC and corrected by baseline C0 device-minus-host offset -0.901 s."
+}

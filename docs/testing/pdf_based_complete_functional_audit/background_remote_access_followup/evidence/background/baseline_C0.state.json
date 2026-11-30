@@ -1,0 +1,77 @@
+{
+  "alias": "C0",
+  "appops": {
+    "CAMERA": "allow",
+    "COARSE_LOCATION": "allow\r\nFINE_LOCATION: allow",
+    "FINE_LOCATION": "allow",
+    "GET_USAGE_STATS": "allow",
+    "RECORD_AUDIO": "foreground\r\nAUTO_REVOKE_PERMISSIONS_IF_UNUSED: ignore\r\nCOARSE_LOCATION: allow\r\nFINE_LOCATION: allow"
+  },
+  "backend_access": "UNAVAILABLE_NO_AUTHORIZED_INTERFACE",
+  "clock": {
+    "confidence": "high",
+    "device_minus_host_seconds": -0.527,
+    "device_utc": "2026-11-27T05:07:39Z",
+    "host_utc": "2026-11-27T05:07:39.527Z"
+  },
+  "end_utc": "2026-11-27T05:07:40.243Z",
+  "foreground_lines": [
+    "mResumedActivity: ActivityRecord{e19029b u0 [OTHER_PACKAGE]/.Launcher t293}",
+    "mFocusedApp=ActivityRecord{e19029b u0 [OTHER_PACKAGE]/.Launcher t293}"
+  ],
+  "foreground_role": "SYSTEM_LAUNCHER_OR_RECENTS",
+  "mode": "read-only sanitized projection",
+  "network": {
+    "network_state_observed": true,
+    "validated_default_network": true
+  },
+  "notifications": [],
+  "package": "com.parentcontrol.parent_control",
+  "power": {
+    "wakefulness": "Awake"
+  },
+  "runtime_permission_grants": {
+    "ACCESS_BACKGROUND_LOCATION": "true",
+    "ACCESS_COARSE_LOCATION": "true",
+    "ACCESS_FINE_LOCATION": "true",
+    "CAMERA": "true",
+    "RECORD_AUDIO": "true"
+  },
+  "schema": 1,
+  "services": {
+    "AudioAssistanceService": {
+      "present": false
+    },
+    "GuardianService": {
+      "foreground_id": "4101",
+      "is_foreground": "true",
+      "present": true,
+      "start_requested": "true"
+    },
+    "LocationTrackingService": {
+      "foreground_id": "4202",
+      "is_foreground": "true",
+      "present": true,
+      "start_requested": "true"
+    }
+  },
+  "start_utc": "2026-11-27T05:07:39.527Z",
+  "ui": {
+    "exit": 0,
+    "message": "UI hierchary dumped to: /data/local/tmp/haven_agent2_ui.xml",
+    "omitted_private_nodes": 0,
+    "records": [],
+    "screen_hint": "Android launcher; unrelated app labels, notification counts, weather and other private UI omitted."
+  },
+  "version": {
+    "target_sdk": "36",
+    "version_code": "1",
+    "version_name": "1.0.0"
+  },
+  "notification_observation": "UNKNOWN; prior null-channel projection was not reliable and no notification contents were retained.",
+  "sanitization_correction": {
+    "at_utc": "2026-11-27T05:20:23Z",
+    "reason": "Removed unrelated launcher/app/notification labels and a non-evidentiary notification projection; raw private content was not retained.",
+    "raw_content_retained": false
+  }
+}

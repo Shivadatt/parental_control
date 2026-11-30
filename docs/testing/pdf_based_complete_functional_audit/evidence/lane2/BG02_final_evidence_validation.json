@@ -1,10 +1,10 @@
 {
   "root": "D:\\parentcontrol_app\\docs\\testing\\pdf_based_complete_functional_audit\\evidence\\lane2",
-  "generated_at": "2026-11-26T17:05:18+05:30",
-  "json_files_checked": 289,
+  "generated_at": "2026-11-27T09:45:31+05:30",
+  "json_files_checked": 293,
   "invalid_json": [],
   "missing_outputs": [],
-  "hash_checks": 288,
+  "hash_checks": 292,
   "hash_mismatches": [],
   "timestamp_placeholder_files": [
     "BG07_child_after_unlock.json",
@@ -28,7 +28,7 @@
   "notification_shade_redaction_issues": [],
   "privacy_findings": [],
   "remote_identity_redaction_issues": [],
-  "manifest_file_count": 610,
-  "manifest_total_bytes": 1465039,
+  "manifest_file_count": 618,
+  "manifest_total_bytes": 1485004,
   "status": "PASS"
 }

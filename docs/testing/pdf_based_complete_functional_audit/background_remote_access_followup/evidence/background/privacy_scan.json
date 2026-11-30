@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "findings": [],
+  "scope": "All JSON and JSONL artifacts under evidence/background; includes secrets/coordinates/serial/notification-copy pattern checks and multiline telemetry checks."
+}

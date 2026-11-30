@@ -1,0 +1,26 @@
+{
+  "start": "2026-11-27T09:26:00+05:30",
+  "end": "2026-11-27T09:26:00+05:30",
+  "serial": "5HXWRGQ4IFU8WS4T",
+  "cwd": "D:\\parentcontrol_app",
+  "command": "adb -s 5HXWRGQ4IFU8WS4T shell dumpsys connectivity",
+  "exit": 0,
+  "duration_seconds": 0.058,
+  "raw_stdout_lines": 645,
+  "selected_stdout_lines": 12,
+  "include": [
+    "Active default network",
+    "VALIDATED",
+    "NetworkAgentInfo"
+  ],
+  "exclude": [
+    "SSID",
+    "BSSID",
+    "IPv4",
+    "IPv6",
+    "linkAddresses",
+    "dnsAddresses"
+  ],
+  "sha256_sanitized_output": "189dd7c40d9177dc3221356e710a9232bcb65dfbf1f472ba1f45917afa3d7f98",
+  "output": "D:\\parentcontrol_app\\docs\\testing\\pdf_based_complete_functional_audit\\evidence\\lane2\\FINAL_AUDIT_child_connectivity.txt"
+}
