@@ -23,6 +23,8 @@ class _FakeRtpSender extends Fake implements RTCRtpSender {}
 
 class _FakeMediaStreamTrack extends Fake implements MediaStreamTrack {
   int stopCalls = 0;
+  @override
+  bool enabled = true;
 
   @override
   Future<void> stop() async {
@@ -278,6 +280,9 @@ void main() {
     when(
       () => repository.end(sessionId: any(named: 'sessionId')),
     ).thenAnswer((_) async {});
+    when(
+      () => repository.childStopSharing(sessionId: any(named: 'sessionId')),
+    ).thenAnswer((_) async => _session(status: RemoteSessionStatus.ended));
   });
 
   tearDown(() {
@@ -391,27 +396,27 @@ void main() {
       expect(deviceAdmin.serviceStartCount, 1);
     });
 
-    test('a surviving peer object is replaced before a new one is created', () async {
+    test('withdrawConsent stops tracks, disposes peer, calls childStopSharing, and locks out revival', () async {
       controller = buildController();
       await loadAndJoin(controller);
 
       final first = peers.single;
       final firstTrack = captured.single.audioTrack;
 
-      // The child stops sharing: capture and peer are released, and the peer
-      // field must be clear before the rebuild.
       expect(await controller.withdrawConsent(), isTrue);
       await pumpEventQueue(times: 10);
       expect(firstTrack.stopCalls, 1);
       expect(first.disposeCalls, 1);
+      expect(controller.canJoin, isFalse);
+      verify(() => repository.childStopSharing(sessionId: 'session-1')).called(1);
 
+      // Revival after Stop is rejected without creating a second peer or capture.
       await controller.join();
       await pumpEventQueue(times: 10);
 
-      expect(peers, hasLength(2));
-      expect(captured, hasLength(2));
-      expect(peers.last.closeCalls, 0);
-      expect(controller.hasActivePeer.value, isTrue);
+      expect(peers, hasLength(1));
+      expect(captured, hasLength(1));
+      expect(controller.hasActivePeer.value, isFalse);
     });
   });
 
@@ -437,8 +442,7 @@ void main() {
       expect(controller.isMediaFlowing.value, isFalse);
       expect(controller.isCapturing.value, isFalse);
       expect(controller.isMediaLive, isFalse);
-      // Consent withdrawal is local: the server session stays open.
-      expect(controller.session.value?.status.isOpen, isTrue);
+      expect(controller.session.value?.status, RemoteSessionStatus.ended);
     });
 
     test('a second teardown is a safe no-op', () async {
@@ -455,8 +459,8 @@ void main() {
       expect(await second, isTrue);
       await pumpEventQueue(times: 10);
 
-      // A later stop after the controller already released everything.
-      expect(await controller.withdrawConsent(), isTrue);
+      // Once terminal on server, a subsequent withdrawConsent safely no-ops.
+      expect(await controller.withdrawConsent(), isFalse);
       await pumpEventQueue(times: 10);
 
       expect(track.stopCalls, 1);
@@ -595,11 +599,14 @@ void main() {
       expect(controller.session.value?.status.isTerminal, isFalse);
     });
 
-    test('a server terminal state wins over a local sharing stop', () async {
+    test('a server terminal state wins over a pending local sharing stop', () async {
+      when(
+        () => repository.childStopSharing(sessionId: 'session-1'),
+      ).thenThrow(const AppException('network_error', 'offline'));
       controller = buildController();
       await loadAndJoin(controller);
 
-      expect(await controller.withdrawConsent(), isTrue);
+      expect(await controller.withdrawConsent(), isFalse);
       expect(controller.sharingStopped.value, isTrue);
       expect(controller.statusLabel, 'Sharing stopped');
 
@@ -621,6 +628,67 @@ void main() {
 
       expect(controller.statusLabel, 'Ended');
       expect(controller.hasActivePeer.value, isFalse);
+    });
+
+    test('typed assistance_stopped event tears down capture when kind matches', () async {
+      controller = buildController();
+      await loadAndJoin(controller);
+
+      // Mismatched kind (video) must NOT tear down live audio capture.
+      deviceAdmin.emit({
+        'type': 'assistance_stopped',
+        'sessionId': 'session-1',
+        'kind': 'video',
+        'reason': 'child_stopped',
+        'generation': 2,
+        'requiresServerTermination': true,
+      });
+      await pumpEventQueue();
+      expect(controller.isCapturing.value, isTrue);
+
+      // Matching kind tears down capture cleanly.
+      deviceAdmin.emit({
+        'type': 'assistance_stopped',
+        'sessionId': 'session-1',
+        'kind': 'audio',
+        'reason': 'child_stopped',
+        'generation': 2,
+        'requiresServerTermination': true,
+      });
+      await pumpEventQueue(times: 5);
+      expect(controller.isCapturing.value, isFalse);
+      expect(controller.hasActivePeer.value, isFalse);
+    });
+
+    test('disabling local audio track stops capture heartbeats cleanly', () async {
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'child',
+        captureHeartbeatInterval: const Duration(milliseconds: 20),
+        peerConnectionFactory: (cfg) async {
+          final peer = _FakePeerConnection();
+          peers.add(peer);
+          return peer;
+        },
+        userMediaCapture: (constraints) async {
+          final track = _FakeMediaStreamTrack();
+          final stream = _FakeMediaStream(audioTracks: [track]);
+          captured.add(stream);
+          return stream;
+        },
+      );
+      await loadAndJoin(controller);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final before = deviceAdmin.heartbeatCount;
+      expect(before, greaterThanOrEqualTo(1));
+
+      captured.single.audioTrack.enabled = false;
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(controller.canSendCaptureHeartbeat, isFalse);
+      expect(deviceAdmin.heartbeatCount, before);
     });
   });
 }

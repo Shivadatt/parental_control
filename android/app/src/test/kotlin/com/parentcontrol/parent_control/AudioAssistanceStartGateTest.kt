@@ -35,7 +35,15 @@ class AudioAssistanceStartGateTest {
     }
 
     @Test
-    fun api33AndAboveRequireNotificationPermission() {
+    fun notificationsAreRequiredAcrossSupportedApiLevelsIncluding30To37() {
+        assertEquals(
+            AudioAssistanceService.REASON_NOTIFICATION_PERMISSION_REQUIRED,
+            AudioAssistanceService.startBlockReason(30, true, false)
+        )
+        assertEquals(
+            AudioAssistanceService.REASON_NOTIFICATION_PERMISSION_REQUIRED,
+            AudioAssistanceService.startBlockReason(32, true, false)
+        )
         assertEquals(
             AudioAssistanceService.REASON_NOTIFICATION_PERMISSION_REQUIRED,
             AudioAssistanceService.startBlockReason(33, true, false)
@@ -51,17 +59,10 @@ class AudioAssistanceStartGateTest {
     }
 
     @Test
-    fun legacyVersionsDoNotRequireNotificationPermission() {
-        assertNull(AudioAssistanceService.startBlockReason(29, true, false))
-        assertNull(AudioAssistanceService.startBlockReason(30, true, false))
-        assertNull(AudioAssistanceService.startBlockReason(32, true, false))
-    }
-
-    @Test
     fun fullyGrantedStartIsAllowedOnEverySupportedVersion() {
-        assertNull(AudioAssistanceService.startBlockReason(23, true, false))
         assertNull(AudioAssistanceService.startBlockReason(30, true, true))
         assertNull(AudioAssistanceService.startBlockReason(33, true, true))
         assertNull(AudioAssistanceService.startBlockReason(36, true, true))
+        assertNull(AudioAssistanceService.startBlockReason(37, true, true))
     }
 }

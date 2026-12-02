@@ -154,25 +154,25 @@ class ChildHomeTab extends GetView<ChildShellController> {
           : 'Audio assistance session is active';
     } else {
       title = video
-          ? 'Video assistance session accepted'
-          : 'Audio assistance session accepted';
+          ? 'Video assistance session starting'
+          : 'Audio assistance session starting';
     }
     final String body;
     if (started) {
       body = video
-          ? 'This session is open. Open the session screen to check whether '
-              'this phone is sharing its camera and microphone. Only your '
-              'guardian can end the session. Nothing is recorded.'
-          : 'This session is open. Open the session screen to check whether '
-              'this phone is sharing its microphone. Only your guardian can '
-              'end the session. Nothing is recorded.';
+          ? 'This session is active using your persistent video consent. Tap '
+              'Stop sharing to turn off camera and microphone and end the '
+              'session.'
+          : 'This session is active using your persistent audio consent. Tap '
+              'Stop sharing to turn off the microphone and end the session.';
     } else {
       body = video
-          ? 'You accepted this request, but this phone has not joined it yet. '
-              'Open the session to turn on the camera and microphone. Nothing '
-              'is recorded.'
-          : 'You accepted this request, but this phone has not joined it yet. '
-              'Open the session to turn on the microphone. Nothing is recorded.';
+          ? 'Persistent video consent is enabled for this request. Capture '
+              'starts automatically while this app is in the foreground, or '
+              'you can tap Stop sharing below.'
+          : 'Persistent audio consent is enabled for this request. Capture '
+              'starts automatically while this app is in the foreground, or '
+              'you can tap Stop sharing below.';
     }
     return SectionCard(
       title: title,
@@ -450,11 +450,6 @@ class ChildHomeTab extends GetView<ChildShellController> {
               label: 'Linking requests',
               value: '${controller.pendingPairings.length}',
             ),
-          if (controller.pendingSessions.isNotEmpty)
-            KeyValueRow(
-              label: 'Assistance requests',
-              value: '${controller.pendingSessions.length}',
-            ),
           if (controller.pendingError.value != null)
             InfoBanner(
               tone: BannerTone.warning,
@@ -493,7 +488,7 @@ class ChildHomeTab extends GetView<ChildShellController> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 8),
             leading: const Icon(Icons.forum_outlined, color: AppColors.primary),
             title: const Text('Requests'),
-            subtitle: const Text('Linking and assistance requests'),
+            subtitle: const Text('Family linking requests'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Get.toNamed(AppRoutes.childRequests),
           ),

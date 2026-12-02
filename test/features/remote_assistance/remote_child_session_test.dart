@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/device_admin_service.dart';
@@ -76,7 +77,7 @@ void main() {
 
   tearDown(() => controller.onClose());
 
-  test('child cannot start media before accepting the request', () async {
+  test('child cannot start media on un-migrated requested session (OD-AV-02.19-01)', () async {
     when(() => repository.fetchById('session-1'))
         .thenAnswer((_) async => _session());
 
@@ -88,7 +89,7 @@ void main() {
     expect(controller.actionError.value?.code, 'consent_required');
     expect(
       controller.actionError.value?.message,
-      contains('Accept this request'),
+      contains('Persistent consent'),
     );
     expect(controller.hasActivePeer.value, isFalse);
     verifyNever(() => repository.fetchIceConfig('session-1'));
@@ -101,124 +102,97 @@ void main() {
     );
   });
 
-  test('accepting only records consent and opens no media or negotiation',
+  test('legacy respond() fails closed and never mutates server state', () async {
+    when(() => repository.fetchById('session-1'))
+        .thenAnswer((_) async => _session());
+
+    await controller.load();
+    final result = await controller.respond(accept: true);
+
+    expect(result, isFalse);
+    expect(controller.actionError.value?.code, 'unsupported');
+    verifyNever(
+      () => repository.respond(
+        sessionId: any(named: 'sessionId'),
+        accept: any(named: 'accept'),
+      ),
+    );
+  });
+
+  test('accepted session past 2-minute fallback window times out locally',
+      () async {
+    when(() => repository.fetchById('session-1')).thenAnswer(
+      (_) async => RemoteSession(
+        id: 'session-1',
+        familyId: 'family-1',
+        deviceId: 'device-1',
+        parentUserId: 'parent-1',
+        childUserId: 'child-1',
+        kind: SessionKind.video,
+        status: RemoteSessionStatus.accepted,
+        requestedAt: DateTime.now().subtract(const Duration(minutes: 5)),
+        acceptedAt: DateTime.now().subtract(const Duration(minutes: 3)),
+      ),
+    );
+
+    await controller.load();
+
+    expect(controller.isAcceptedTimedOut, isTrue);
+    expect(controller.canJoin, isFalse);
+    expect(controller.statusLabel, 'Timed out');
+
+    await controller.join();
+
+    expect(controller.actionError.value?.code, 'session_timed_out');
+    verifyNever(() => repository.end(sessionId: any(named: 'sessionId')));
+    verifyNever(() => repository.fetchIceConfig('session-1'));
+  });
+
+  test('withdrawConsent stops local capture and requests childStopSharing without revival',
+      () async {
+    final active = _session(status: RemoteSessionStatus.active);
+    final ended = RemoteSession(
+      id: 'session-1',
+      familyId: 'family-1',
+      deviceId: 'device-1',
+      parentUserId: 'parent-1',
+      childUserId: 'child-1',
+      kind: SessionKind.video,
+      status: RemoteSessionStatus.ended,
+      requestedAt: active.requestedAt,
+      endedAt: DateTime.now(),
+      endedReason: 'child_stopped',
+    );
+    when(() => repository.fetchById('session-1'))
+        .thenAnswer((_) async => active);
+    when(() => repository.childStopSharing(sessionId: 'session-1'))
+        .thenAnswer((_) async => ended);
+
+    await controller.load();
+    final stopped = await controller.withdrawConsent();
+
+    expect(stopped, isTrue);
+    expect(controller.session.value?.status, RemoteSessionStatus.ended);
+    expect(controller.canJoin, isFalse);
+    verify(() => repository.childStopSharing(sessionId: 'session-1')).called(1);
+
+    await controller.join();
+    expect(controller.actionError.value?.code, 'session_terminal');
+  });
+
+  test('withdrawConsent fails closed when childStopSharing server call fails',
       () async {
     when(() => repository.fetchById('session-1'))
-        .thenAnswer((_) async => _session());
-    when(
-      () => repository.respond(sessionId: 'session-1', accept: true),
-    ).thenAnswer(
-      (_) async => _session(status: RemoteSessionStatus.accepted),
-    );
+        .thenAnswer((_) async => _session(status: RemoteSessionStatus.active));
+    when(() => repository.childStopSharing(sessionId: 'session-1'))
+        .thenThrow(const AppException('network_error', 'Offline'));
 
     await controller.load();
-    final result = await controller.respond(accept: true);
+    final stopped = await controller.withdrawConsent();
 
-    expect(result, isTrue);
-    expect(controller.session.value?.status, RemoteSessionStatus.accepted);
-    expect(controller.isResponding.value, isFalse);
-    expect(controller.canJoin, isTrue);
-    expect(controller.hasActivePeer.value, isFalse);
-    expect(controller.isConnected.value, isFalse);
-    expect(controller.isRemoteVideoActive.value, isFalse);
-    expect(controller.permissionDenied.value, isFalse);
-    verify(
-      () => repository.respond(sessionId: 'session-1', accept: true),
-    ).called(1);
-    verifyNever(
-      () => repository.sendSignal(
-        sessionId: any(named: 'sessionId'),
-        kind: any(named: 'kind'),
-        payload: any(named: 'payload'),
-      ),
-    );
-  });
-
-  test('declining keeps media off and stops the session', () async {
-    when(() => repository.fetchById('session-1'))
-        .thenAnswer((_) async => _session());
-    when(
-      () => repository.respond(sessionId: 'session-1', accept: false),
-    ).thenAnswer(
-      (_) async => _session(status: RemoteSessionStatus.declined),
-    );
-
-    await controller.load();
-    final result = await controller.respond(accept: false);
-
-    expect(result, isTrue);
-    expect(controller.session.value?.status, RemoteSessionStatus.declined);
+    expect(stopped, isFalse);
+    expect(controller.endError, contains('Offline'));
+    // Still refuses revival after local Stop even while server confirmation failed.
     expect(controller.canJoin, isFalse);
-    expect(controller.isResponding.value, isFalse);
-    verifyNever(() => repository.fetchIceConfig('session-1'));
-    verifyNever(
-      () => repository.sendSignal(
-        sessionId: any(named: 'sessionId'),
-        kind: any(named: 'kind'),
-        payload: any(named: 'payload'),
-      ),
-    );
-  });
-
-  test('the parent side cannot answer a request for the child', () async {
-    controller.onClose();
-    controller = RemoteSessionController(
-      remoteSessionRepository: repository,
-      session: SessionService(),
-      deviceAdmin: _FakeDeviceAdminService(),
-      sessionId: 'session-1',
-      role: 'parent',
-    );
-    when(() => repository.fetchById('session-1'))
-        .thenAnswer((_) async => _session());
-
-    await controller.load();
-    final result = await controller.respond(accept: true);
-
-    expect(result, isFalse);
-    expect(controller.actionError.value?.code, 'forbidden');
-    verifyNever(
-      () => repository.respond(
-        sessionId: any(named: 'sessionId'),
-        accept: any(named: 'accept'),
-      ),
-    );
-  });
-
-  test('an expired request cannot be accepted or start media', () async {
-    when(() => repository.fetchById('session-1')).thenAnswer(
-      (_) async => _session(expiresIn: const Duration(minutes: -1)),
-    );
-
-    await controller.load();
-    final result = await controller.respond(accept: true);
-
-    expect(result, isFalse);
-    expect(controller.actionError.value?.code, 'session_expired');
-    expect(controller.canJoin, isFalse);
-    verifyNever(
-      () => repository.respond(
-        sessionId: any(named: 'sessionId'),
-        accept: any(named: 'accept'),
-      ),
-    );
-    verifyNever(() => repository.fetchIceConfig('session-1'));
-  });
-
-  test('accepting an already accepted session is idempotent', () async {
-    when(() => repository.fetchById('session-1')).thenAnswer(
-      (_) async => _session(status: RemoteSessionStatus.accepted),
-    );
-
-    await controller.load();
-    final result = await controller.respond(accept: true);
-
-    expect(result, isTrue);
-    verifyNever(
-      () => repository.respond(
-        sessionId: any(named: 'sessionId'),
-        accept: any(named: 'accept'),
-      ),
-    );
   });
 }

@@ -20,5 +20,11 @@
     <string name="audio_assistance_notification_text">Microphone is being shared with your guardian.</string>
     <string name="audio_assistance_stop_action">Stop</string>
 
+    <string name="video_assistance_channel_name">Video assistance</string>
+    <string name="video_assistance_channel_description">Shows when video and audio assistance are active.</string>
+    <string name="video_assistance_notification_title">Video assistance active</string>
+    <string name="video_assistance_notification_text">Camera and microphone are being shared with your guardian.</string>
+    <string name="video_assistance_stop_action">Stop</string>
+
     <string name="device_admin_explanation">Parent Control uses device administration for parental controls. Suspending apps requires Device Owner provisioning performed during setup; this screen only enables the admin component.</string>
 </resources>

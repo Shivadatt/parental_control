@@ -25,6 +25,23 @@ object NativeEventBus {
         }
     }
 
+    /** Pure builder for canonical D07/D08 assistance events, unit-testable on the JVM. */
+    fun buildAssistanceEventPayload(
+        type: String,
+        sessionId: String?,
+        kind: String,
+        reason: String? = null,
+        generation: Long = 0L,
+        requiresServerTermination: Boolean = false
+    ): Map<String, Any?> = linkedMapOf(
+        "type" to type,
+        "sessionId" to sessionId,
+        "kind" to kind,
+        "reason" to reason,
+        "generation" to generation,
+        "requiresServerTermination" to requiresServerTermination
+    )
+
     fun emitLocation(fix: LiveFix) {
         emit(
             mapOf(
@@ -62,47 +79,105 @@ object NativeEventBus {
         )
     }
 
-    /** Authoritative confirmation that the microphone foreground service runs. */
-    fun emitAudioAssistanceStarted(sessionId: String?) {
+    fun emitAssistanceStarted(sessionId: String?, kind: String, generation: Long) {
         emit(
-            mapOf(
-                "type" to "audio_assistance_started",
-                "sessionId" to sessionId
+            buildAssistanceEventPayload(
+                type = "assistance_started",
+                sessionId = sessionId,
+                kind = kind,
+                generation = generation
             )
         )
+    }
+
+    fun emitAssistanceStartFailed(
+        reason: String,
+        kind: String,
+        sessionId: String? = null,
+        generation: Long = 0L
+    ) {
+        emit(
+            buildAssistanceEventPayload(
+                type = "assistance_start_failed",
+                sessionId = sessionId,
+                kind = kind,
+                reason = reason,
+                generation = generation
+            )
+        )
+    }
+
+    fun emitAssistanceStopped(
+        reason: String,
+        sessionId: String?,
+        kind: String,
+        generation: Long,
+        requiresServerTermination: Boolean = false
+    ) {
+        emit(
+            buildAssistanceEventPayload(
+                type = "assistance_stopped",
+                sessionId = sessionId,
+                kind = kind,
+                reason = reason,
+                generation = generation,
+                requiresServerTermination = requiresServerTermination
+            )
+        )
+    }
+
+    fun emitAssistanceDetached(
+        reason: String,
+        sessionId: String?,
+        kind: String,
+        generation: Long
+    ) {
+        emit(
+            buildAssistanceEventPayload(
+                type = "assistance_detached",
+                sessionId = sessionId,
+                kind = kind,
+                reason = reason,
+                generation = generation
+            )
+        )
+    }
+
+    /** Authoritative confirmation that the microphone foreground service runs. */
+    fun emitAudioAssistanceStarted(sessionId: String?, generation: Long = 0L) {
+        emitAssistanceStarted(sessionId, "audio", generation)
     }
 
     /** The service did not start; [reason] is machine-readable. */
-    fun emitAudioAssistanceStartFailed(reason: String) {
-        emit(
-            mapOf(
-                "type" to "audio_assistance_start_failed",
-                "reason" to reason
-            )
+    fun emitAudioAssistanceStartFailed(
+        reason: String,
+        sessionId: String? = null,
+        generation: Long = 0L
+    ) {
+        emitAssistanceStartFailed(reason, "audio", sessionId, generation)
+    }
+
+    fun emitAudioAssistanceStopped(
+        reason: String,
+        sessionId: String? = null,
+        generation: Long = 0L,
+        requiresServerTermination: Boolean = false
+    ) {
+        emitAssistanceStopped(
+            reason = reason,
+            sessionId = sessionId,
+            kind = "audio",
+            generation = generation,
+            requiresServerTermination = requiresServerTermination
         )
     }
 
-    fun emitAudioAssistanceStopped(reason: String) {
-        emit(
-            mapOf(
-                "type" to "audio_assistance_stopped",
-                "reason" to reason
-            )
-        )
-    }
-
-    /**
-     * The Flutter UI is gone (task swiped from Recents) but the consented
-     * session deliberately keeps running. Non-terminal: Dart must not treat
-     * this as the end of the session.
-     */
-    fun emitAudioAssistanceDetached(reason: String, sessionId: String?) {
-        emit(
-            mapOf(
-                "type" to "audio_assistance_detached",
-                "reason" to reason,
-                "sessionId" to sessionId
-            )
-        )
+    /** Non-terminal detach while UI was swiped from Recents. */
+    fun emitAudioAssistanceDetached(
+        reason: String,
+        sessionId: String?,
+        generation: Long = 0L
+    ) {
+        emitAssistanceDetached(reason, sessionId, "audio", generation)
     }
 }

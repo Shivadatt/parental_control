@@ -6,6 +6,7 @@ import 'package:parent_control/core/theme/app_theme.dart';
 import 'package:parent_control/core/utils/formatters.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
 import 'package:parent_control/data/models/pairing.dart';
+import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/features/child/controllers/child_enrollment_controller.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -137,36 +138,107 @@ class _ChildEnrollmentPageState extends State<ChildEnrollmentPage> {
   }
 
   Widget _readyCard() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionCard(
+          title: 'This phone is set up',
+          trailing: const StatusChip(
+            label: 'Registered',
+            tone: StatusTone.success,
+            icon: Icons.check_circle_outline,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              KeyValueRow(label: 'Family', value: controller.family.value!.name),
+              KeyValueRow(
+                label: 'Device',
+                value: controller.device.value!.displayName,
+              ),
+              KeyValueRow(
+                label: 'Status',
+                value: controller.device.value!.statusLabel,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Rules and requests are available from My phone. App blocking is '
+                'reported only after Android confirms it on this device.',
+                style: TextStyle(color: AppColors.muted, height: 1.45),
+              ),
+              const SizedBox(height: 14),
+              AppButton(
+                label: 'Open My phone',
+                icon: Icons.phone_android,
+                onPressed: () => Get.offAllNamed(AppRoutes.childShell),
+              ),
+            ],
+          ),
+        ),
+        if (!controller.consentSetupDismissed.value) ...[
+          const SizedBox(height: 12),
+          _consentSetupCard(),
+        ],
+      ],
+    );
+  }
+
+  Widget _consentSetupCard() {
+    final current = controller.consents.value;
+    final failure = controller.consentError.value;
     return SectionCard(
-      title: 'This phone is set up',
-      trailing: const StatusChip(
-        label: 'Registered',
-        tone: StatusTone.success,
-        icon: Icons.check_circle_outline,
-      ),
+      title: 'Assistance consent (optional)',
+      subtitle:
+          'Both are off by default. Your guardian cannot turn them on for you.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          KeyValueRow(label: 'Family', value: controller.family.value!.name),
-          KeyValueRow(
-            label: 'Device',
-            value: controller.device.value!.displayName,
-          ),
-          KeyValueRow(
-            label: 'Status',
-            value: controller.device.value!.statusLabel,
-          ),
-          const SizedBox(height: 10),
           const Text(
-            'Rules and requests are available from My phone. App blocking is '
-            'reported only after Android confirms it on this device.',
+            'Nothing is recorded, and an ongoing Android notification always '
+            'shows whenever camera or microphone sharing is active. You can '
+            'skip this now and change these switches later in settings.',
             style: TextStyle(color: AppColors.muted, height: 1.45),
           ),
-          const SizedBox(height: 14),
+          if (failure != null) ...[
+            const SizedBox(height: 10),
+            InfoBanner(
+              tone: BannerTone.warning,
+              title: 'Consent unavailable or blocked',
+              message: failure.message,
+            ),
+          ],
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Allow Audio assistance'),
+            subtitle: const Text('Microphone only, when this app is open.'),
+            value: current.audioConsented,
+            onChanged: controller.isSavingAudioConsent.value
+                ? null
+                : (value) => controller.setModalityConsent(
+                    kind: SessionKind.audio,
+                    enabled: value,
+                  ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Allow Video assistance'),
+            subtitle: const Text(
+              'Camera and microphone, when this app is open.',
+            ),
+            value: current.videoConsented,
+            onChanged: controller.isSavingVideoConsent.value
+                ? null
+                : (value) => controller.setModalityConsent(
+                    kind: SessionKind.video,
+                    enabled: value,
+                  ),
+          ),
+          const SizedBox(height: 8),
           AppButton(
-            label: 'Open My phone',
-            icon: Icons.phone_android,
-            onPressed: () => Get.offAllNamed(AppRoutes.childShell),
+            label: 'Skip consent setup',
+            outlined: true,
+            onPressed: controller.skipConsentSetup,
           ),
         ],
       ),

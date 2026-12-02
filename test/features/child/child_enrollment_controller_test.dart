@@ -6,6 +6,8 @@ import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/data/models/account.dart';
 import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/data/models/pairing.dart';
+import 'package:parent_control/data/models/remote_consent.dart';
+import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
 import 'package:parent_control/data/services/device_admin_service.dart';
@@ -17,6 +19,9 @@ import '../auth/fakes.dart';
 class _MockDeviceRepository extends Mock implements DeviceRepository {}
 
 class _MockDeviceAdminService extends Mock implements DeviceAdminService {}
+
+class _MockRemoteConsentRepository extends Mock
+    implements RemoteConsentRepository {}
 
 void main() {
   late MockFamilyRepository families;
@@ -30,6 +35,7 @@ void main() {
 
   setUpAll(() {
     registerRepositoryFallbacks();
+    registerFallbackValue(SessionKind.audio);
     registerFallbackValue(
       const DeviceIdentity(
         installationId: 'install-1',
@@ -354,4 +360,144 @@ void main() {
       ).called(1);
     });
   }
+
+  test(
+    'enrollment consent setup blocks Audio save when notifications are off',
+    () async {
+      final consentRepo = _MockRemoteConsentRepository();
+      final consentController = ChildEnrollmentController(
+        familyRepository: families,
+        pairingRepository: pairing,
+        deviceRepository: devices,
+        remoteConsentRepository: consentRepo,
+        session: session,
+        settings: settings,
+        connectivity: connectivity,
+        deviceAdmin: deviceAdmin,
+      );
+      addTearDown(consentController.onClose);
+
+      consentController.family.value = testFamily();
+      consentController.device.value = Device(
+        id: 'device-1',
+        familyId: 'family-1',
+        childUserId: 'child-1',
+        displayName: 'Mia phone',
+        status: DeviceStatus.active,
+      );
+      when(
+        () => deviceAdmin.requestPermissions(
+          camera: any(named: 'camera'),
+          microphone: any(named: 'microphone'),
+          location: any(named: 'location'),
+          backgroundLocation: any(named: 'backgroundLocation'),
+          notifications: any(named: 'notifications'),
+        ),
+      ).thenAnswer((_) async => <String, bool>{});
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: false,
+          notificationsGranted: false,
+        ),
+      );
+
+      final ok = await consentController.setModalityConsent(
+        kind: SessionKind.audio,
+        enabled: true,
+      );
+
+      expect(ok, isFalse);
+      expect(consentController.consents.value.audioConsented, isFalse);
+      expect(
+        consentController.consentError.value?.code,
+        'notification_permission_required',
+      );
+      verifyNever(
+        () => consentRepo.setModalityConsent(
+          deviceId: any(named: 'deviceId'),
+          kind: any(named: 'kind'),
+          enabled: any(named: 'enabled'),
+        ),
+      );
+    },
+  );
+
+  test(
+    'enrollment consent setup saves Audio independently after OS preflight',
+    () async {
+      final consentRepo = _MockRemoteConsentRepository();
+      final consentController = ChildEnrollmentController(
+        familyRepository: families,
+        pairingRepository: pairing,
+        deviceRepository: devices,
+        remoteConsentRepository: consentRepo,
+        session: session,
+        settings: settings,
+        connectivity: connectivity,
+        deviceAdmin: deviceAdmin,
+      );
+      addTearDown(consentController.onClose);
+
+      consentController.family.value = testFamily();
+      consentController.device.value = Device(
+        id: 'device-1',
+        familyId: 'family-1',
+        childUserId: 'child-1',
+        displayName: 'Mia phone',
+        status: DeviceStatus.active,
+      );
+      when(
+        () => deviceAdmin.requestPermissions(
+          camera: false,
+          microphone: true,
+          location: false,
+          backgroundLocation: false,
+          notifications: true,
+        ),
+      ).thenAnswer((_) async => {'microphone': true, 'notifications': true});
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: false,
+          notificationsGranted: true,
+        ),
+      );
+      when(
+        () => deviceAdmin.areNotificationsGranted(),
+      ).thenAnswer((_) async => true);
+      when(
+        () => consentRepo.setModalityConsent(
+          deviceId: 'device-1',
+          kind: SessionKind.audio,
+          enabled: true,
+        ),
+      ).thenAnswer(
+        (_) async => const DeviceRemoteConsents(
+          deviceId: 'device-1',
+          audio: ModalityConsent(
+            kind: SessionKind.audio,
+            status: ModalityConsentStatus.enabled,
+            enabled: true,
+            version: 1,
+          ),
+          video: ModalityConsent.unconfigured(SessionKind.video),
+          isServerConfirmed: true,
+        ),
+      );
+
+      final ok = await consentController.setModalityConsent(
+        kind: SessionKind.audio,
+        enabled: true,
+      );
+
+      expect(ok, isTrue);
+      expect(consentController.consents.value.audioConsented, isTrue);
+      expect(consentController.consents.value.videoConsented, isFalse);
+      await consentController.skipConsentSetup();
+      expect(consentController.consentSetupDismissed.value, isTrue);
+    },
+  );
 }

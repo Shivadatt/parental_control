@@ -12,6 +12,7 @@ import '../../data/models/remote_session.dart';
 import '../../data/repositories/repository_contracts.dart';
 import '../../data/services/device_admin_service.dart';
 import '../../data/services/session_service.dart';
+import 'remote_session_registry.dart';
 
 typedef SpeakerphoneHandler = Future<void> Function(bool enabled);
 typedef PeerConnectionFactory =
@@ -51,6 +52,17 @@ class MediaStatsSnapshot {
     this.bytesReceived = 0,
     this.rtpTimestamp,
     this.rtpTimestampDelta = 0,
+    this.videoPacketsSent = 0,
+    this.videoBytesSent = 0,
+    this.videoPacketsReceived = 0,
+    this.videoBytesReceived = 0,
+    this.videoFramesSent = 0,
+    this.videoFramesDecoded = 0,
+    this.videoTimestampDelta = 0,
+    this.audioHealthy = false,
+    this.videoHealthy = false,
+    this.audioStale = false,
+    this.videoStale = false,
   });
 
   final DateTime sampledAt;
@@ -62,6 +74,18 @@ class MediaStatsSnapshot {
   /// Last RTP timestamp reported by the active audio reports, if any.
   final int? rtpTimestamp;
   final int rtpTimestampDelta;
+
+  final int videoPacketsSent;
+  final int videoBytesSent;
+  final int videoPacketsReceived;
+  final int videoBytesReceived;
+  final int videoFramesSent;
+  final int videoFramesDecoded;
+  final int videoTimestampDelta;
+  final bool audioHealthy;
+  final bool videoHealthy;
+  final bool audioStale;
+  final bool videoStale;
 }
 
 /// One side of a consented assistance session.
@@ -89,6 +113,8 @@ class RemoteSessionController extends GetxController {
     SpeakerphoneHandler? speakerphoneHandler,
     PeerConnectionFactory? peerConnectionFactory,
     UserMediaCapture? userMediaCapture,
+    RemoteConsentRepository? remoteConsentRepository,
+    RTCVideoRenderer? remoteRenderer,
     Duration serviceStartTimeout = const Duration(seconds: 5),
     Duration permissionPollInterval = const Duration(seconds: 2),
     Duration iceDisconnectGrace = const Duration(seconds: 3),
@@ -108,9 +134,12 @@ class RemoteSessionController extends GetxController {
     Duration audioFlowGrace = const Duration(seconds: 12),
     Duration audioIdleTimeout = const Duration(seconds: 8),
     Duration captureHeartbeatInterval = const Duration(seconds: 10),
+    Duration leaseRenewInterval = const Duration(seconds: 30),
     Duration childReadyCooldown = const Duration(seconds: 3),
     Duration rejoinDebounce = const Duration(seconds: 2),
+    bool enableServerChildHeartbeat = false,
   }) : _remoteSessionRepository = remoteSessionRepository,
+       _remoteConsentRepository = remoteConsentRepository,
        _session = session,
        _deviceAdmin = deviceAdmin,
        _speakerphoneHandler = speakerphoneHandler,
@@ -126,8 +155,11 @@ class RemoteSessionController extends GetxController {
        _audioFlowGrace = audioFlowGrace,
        _audioIdleTimeout = audioIdleTimeout,
        _captureHeartbeatInterval = captureHeartbeatInterval,
+       _leaseRenewInterval = leaseRenewInterval,
        _childReadyCooldown = childReadyCooldown,
-       _rejoinDebounce = rejoinDebounce {
+       _rejoinDebounce = rejoinDebounce,
+       _enableServerChildHeartbeat = enableServerChildHeartbeat,
+       remoteRenderer = remoteRenderer ?? RTCVideoRenderer() {
     // Subscribe here as well as in [onInit]: tests and route transitions can
     // construct the controller without GetX calling onInit, and the service
     // start handshake must never miss its confirmation event.
@@ -135,6 +167,7 @@ class RemoteSessionController extends GetxController {
   }
 
   final RemoteSessionRepository _remoteSessionRepository;
+  final RemoteConsentRepository? _remoteConsentRepository;
   final SessionService _session;
   final DeviceAdminService _deviceAdmin;
   final SpeakerphoneHandler? _speakerphoneHandler;
@@ -153,7 +186,9 @@ class RemoteSessionController extends GetxController {
   final Duration _audioFlowGrace;
   final Duration _audioIdleTimeout;
   final Duration _captureHeartbeatInterval;
+  final Duration _leaseRenewInterval;
   final Duration _childReadyCooldown;
+  final bool _enableServerChildHeartbeat;
 
   /// Minimum spacing between two child rejoin ("this phone is ready") offers.
   /// Recovery retries that are already spaced by [iceRestartBackoff] are
@@ -162,7 +197,7 @@ class RemoteSessionController extends GetxController {
   final Duration _rejoinDebounce;
 
   final Rxn<RemoteSession> session = Rxn<RemoteSession>();
-  final RTCVideoRenderer remoteRenderer = RTCVideoRenderer();
+  final RTCVideoRenderer remoteRenderer;
   final RxBool isLoading = true.obs;
   final Rxn<AppException> error = Rxn<AppException>();
   final Rxn<AppException> actionError = Rxn<AppException>();
@@ -179,7 +214,16 @@ class RemoteSessionController extends GetxController {
   /// child, inbound on the parent). ICE/DTLS "connected" is not proof that
   /// media flows, so every "live" label in the UI requires this.
   final RxBool isMediaFlowing = false.obs;
+  final RxBool isAudioFlowing = false.obs;
+  final RxBool isVideoFlowing = false.obs;
   final RxBool isRemoteVideoActive = false.obs;
+  final RxBool hasFirstVideoFrame = false.obs;
+  final Rx<MediaDomainHealth> childCaptureHealth =
+      const MediaDomainHealth().obs;
+  final Rx<MediaDomainHealth> parentViewerHealth =
+      const MediaDomainHealth().obs;
+  final RxInt serverChildHeartbeatSeq = 0.obs;
+  final RxBool isServerChildHeartbeatUnconfirmed = false.obs;
   final RxBool permissionDenied = false.obs;
 
   /// Mirrors the private capture flag for the UI. The microphone can be open
@@ -199,8 +243,14 @@ class RemoteSessionController extends GetxController {
   /// Last numeric media counters. Never contains media content.
   final Rx<MediaStatsSnapshot?> mediaStats = Rx<MediaStatsSnapshot?>(null);
 
-  /// Truthful terminal error for a failed [endSession] server confirmation.
+  /// Truthful terminal error for a failed [endSession] or [withdrawConsent]
+  /// server confirmation.
   final RxnString endErrorText = RxnString();
+
+  /// True when a Parent active-lease renewal attempt failed or the required
+  /// Package 6 server lifecycle state is unconfirmed.
+  final RxBool isLeaseUnconfirmed = false.obs;
+  final RxnString leaseWarning = RxnString();
 
   StreamSubscription<RemoteSession>? _sessionSubscription;
   StreamSubscription<List<WebRtcSignal>>? _signalSubscription;
@@ -231,6 +281,11 @@ class RemoteSessionController extends GetxController {
   int _iceRestartAttempts = 0;
   bool _permissionCheckInFlight = false;
   bool _fatalCaptureFailure = false;
+  bool _terminalLocked = false;
+  bool _childStoppedSession = false;
+  int _nativeGeneration = 0;
+  Timer? _leaseRenewTimer;
+  bool _leaseRenewInFlight = false;
 
   /// True between sending an offer and applying its answer. An answer that
   /// arrives while no local offer is pending belongs to a previous negotiation
@@ -261,10 +316,17 @@ class RemoteSessionController extends GetxController {
   static const int _maxRecoveryJoins = 6;
   static const int _maxReadyRestarts = 4;
 
-  /// Grace between ICE connection and the first RTP packet before the UI may
-  /// say audio is unavailable. A short probe is not proof of a dead call.
-  DateTime? _connectedAt;
-  DateTime? _lastAudioPacketAt;
+  /// Monotonic elapsed clock for all local media-health deadlines.
+  final Stopwatch _mediaClock = Stopwatch()..start();
+  Duration? _connectedAtElapsed;
+  Duration? _lastAudioPacketElapsed;
+  Duration? _lastVideoPacketElapsed;
+  bool _audioStale = false;
+  bool _videoStale = false;
+  int _serverHeartbeatSequence = 0;
+  int _nativeHeartbeatSequence = 0;
+  bool _nativeInvalidationSent = false;
+  bool _serverHeartbeatInFlight = false;
   Timer? _captureHeartbeatTimer;
 
   /// True only after Android confirmed the microphone foreground service.
@@ -303,6 +365,9 @@ class RemoteSessionController extends GetxController {
   bool get isViewOnly => !isValidRole;
 
   bool get isExpired => session.value?.isExpired ?? false;
+  bool get isAcceptedTimedOut =>
+      session.value?.status == RemoteSessionStatus.accepted &&
+      (session.value?.isAcceptedTimedOut ?? false);
 
   /// Pure single-peer decision for a `join`/`reconnect` request.
   ///
@@ -328,15 +393,26 @@ class RemoteSessionController extends GetxController {
   /// while the server session may still be open.
   final RxBool sharingStopped = false.obs;
 
-  bool get canJoin =>
-      isValidRole &&
-      !isJoining.value &&
-      // The child may take the microphone again on an open session after a
-      // previous share was stopped; the parent never replaces a live peer.
-      (!hasActivePeer.value || (isChildRole && !isCaptureActive)) &&
-      session.value != null &&
-      (session.value!.status == RemoteSessionStatus.accepted ||
-          session.value!.status == RemoteSessionStatus.active);
+  bool get canJoin {
+    final current = session.value;
+    if (!isValidRole ||
+        isJoining.value ||
+        _terminalLocked ||
+        _childStoppedSession ||
+        current == null) {
+      return false;
+    }
+    if (current.status == RemoteSessionStatus.requested) return false;
+    if (current.status == RemoteSessionStatus.accepted &&
+        current.isAcceptedTimedOut) {
+      return false;
+    }
+    // Single-peer rule: parent never replaces a live peer; child can rebuild
+    // only after a transient non-stop disconnect on an open session.
+    return (!hasActivePeer.value || (isChildRole && !isCaptureActive)) &&
+        (current.status == RemoteSessionStatus.accepted ||
+            current.status == RemoteSessionStatus.active);
+  }
 
   /// Ending the server session is the parent's authority. The child can only
   /// stop local capture ([withdrawConsent]).
@@ -385,28 +461,29 @@ class RemoteSessionController extends GetxController {
   void _setCaptureActive(bool value) {
     _captureActive = value;
     if (isCapturing.value != value) isCapturing.value = value;
+    _refreshDomainHealth();
   }
 
   /// ICE is up but no audio RTP has arrived yet, and the grace period has not
-  /// elapsed. The UI shows "Checking audio…" instead of claiming live audio.
+  /// elapsed (monotonic clock).
   bool get isCheckingAudio {
     if (!hasActivePeer.value || !isConnected.value || isMediaFlowing.value) {
       return false;
     }
-    final since = _connectedAt;
+    final since = _connectedAtElapsed;
     if (since == null) return true;
-    return now.value.difference(since) < _audioFlowGrace;
+    return (_mediaClock.elapsed - since) < _audioFlowGrace;
   }
 
-  /// ICE reports connected, the grace period elapsed, and still no audio RTP.
-  /// The session stays open; the device is not receiving or sending audio.
+  /// ICE reports connected, the grace period elapsed, and still no audio RTP
+  /// (monotonic clock).
   bool get audioUnavailable {
     if (!hasActivePeer.value || !isConnected.value || isMediaFlowing.value) {
       return false;
     }
-    final since = _connectedAt;
+    final since = _connectedAtElapsed;
     if (since == null) return false;
-    return now.value.difference(since) >= _audioFlowGrace;
+    return (_mediaClock.elapsed - since) >= _audioFlowGrace;
   }
 
   /// User-visible reason when the server could not confirm the end.
@@ -430,9 +507,16 @@ class RemoteSessionController extends GetxController {
     if (current.status == RemoteSessionStatus.requested && current.isExpired) {
       return 'Request expired';
     }
+    if (current.status == RemoteSessionStatus.accepted &&
+        current.isAcceptedTimedOut) {
+      return 'Timed out';
+    }
     if (current.status.isTerminal) return current.status.label;
     if (sharingStopped.value) return 'Sharing stopped';
     if (current.status == RemoteSessionStatus.active) {
+      if (isParentRole && isLeaseUnconfirmed.value) {
+        return 'Lease unconfirmed';
+      }
       if (isJoining.value) return 'Connecting';
       if (hasActivePeer.value) {
         if (!isConnected.value) return 'Reconnecting';
@@ -446,20 +530,30 @@ class RemoteSessionController extends GetxController {
 
   /// Lifetime of the session, worded per policy.
   ///
-  /// Only a pending request counts down; a consented session has no deadline
-  /// and lasts until the parent ends it.
+  /// Only pre-active (`requested` or `accepted`) states carry a timeout; once
+  /// active, the session has no fixed maximum duration and runs until ended.
   String get sessionDurationLabel {
     final current = session.value;
     if (current == null) return '—';
     if (current.status == RemoteSessionStatus.requested) {
       final remaining = current.remaining;
       if (remaining == null || remaining == Duration.zero) return 'Expired';
-      return 'Waiting for consent (${formatDurationMs(remaining.inMilliseconds)} left)';
+      return 'Waiting for server activation (${formatDurationMs(remaining.inMilliseconds)} left)';
     }
-    if (current.isParentControlled) {
+    if (current.status == RemoteSessionStatus.accepted) {
+      if (current.isAcceptedTimedOut) {
+        return 'Timed out (2 min start window passed)';
+      }
+      final remaining = current.remaining;
+      if (remaining != null) {
+        return 'Waiting to start (${formatDurationMs(remaining.inMilliseconds)} left)';
+      }
+      return 'Waiting to start (2 min window)';
+    }
+    if (current.status == RemoteSessionStatus.active) {
       return isParentRole
           ? 'Until you end the session'
-          : 'Until your guardian ends the session';
+          : 'Until sharing stops or guardian ends the session';
     }
     return '—';
   }
@@ -497,10 +591,44 @@ class RemoteSessionController extends GetxController {
     if (_nativeEventsSubscribed) return;
     _nativeEventsSubscribed = true;
     _nativeEventSubscription = _deviceAdmin.events.listen((event) {
-      // The microphone service belongs to the child capture path only. A
+      // The assistance service belongs to the child capture path only. A
       // parent/view-only screen must never react to (or end because of) local
       // service events.
       if (!isChildRole) return;
+      final parsed = AssistanceNativeEvent.tryParse(event);
+      if (parsed != null) {
+        if (parsed.sessionId != null && parsed.sessionId != sessionId) {
+          return;
+        }
+        final expectedKind = session.value?.kind;
+        if (expectedKind != null && parsed.kind != expectedKind) {
+          return;
+        }
+        if (parsed.generation > 0 && parsed.generation < _nativeGeneration) {
+          return;
+        }
+        switch (parsed.type) {
+          case AssistanceNativeEventType.started:
+            if (parsed.generation > 0) {
+              _nativeGeneration = parsed.generation;
+              _nativeHeartbeatSequence = 0;
+            }
+            _nativeInvalidationSent = false;
+            _handleServiceStarted(event);
+            break;
+          case AssistanceNativeEventType.startFailed:
+            _handleServiceFailed(event);
+            break;
+          case AssistanceNativeEventType.stopped:
+            _handleServiceStopped(event);
+            break;
+          case AssistanceNativeEventType.detached:
+            _handleUiDetached(event);
+            break;
+        }
+        return;
+      }
+
       final type = jsonString(event['type']);
       switch (type) {
         case 'audio_assistance_started':
@@ -629,12 +757,12 @@ class RemoteSessionController extends GetxController {
         );
         break;
       case 'child_stopped':
+        _childStoppedSession = true;
         unawaited(
           _terminateForFailure(
             code: 'sharing_stopped',
             message:
-                'Sharing was stopped from the microphone notification. The '
-                'session stays open until your guardian ends it.',
+                'Sharing was stopped from the assistance notification.',
           ),
         );
         break;
@@ -673,7 +801,7 @@ class RemoteSessionController extends GetxController {
         );
         return;
       }
-      session.value = loaded;
+      _applyIncomingSession(loaded);
       // A successful read proves the server state is current; a banner left
       // over from an earlier channel error must not outlive it.
       realtimeError.value = null;
@@ -686,40 +814,48 @@ class RemoteSessionController extends GetxController {
     }
   }
 
+  void _applyIncomingSession(RemoteSession updated) {
+    final existing = session.value;
+    if (_terminalLocked ||
+        (existing != null &&
+            existing.status.isTerminal &&
+            !updated.status.isTerminal)) {
+      return;
+    }
+    if (updated.status.isTerminal) {
+      _terminalLocked = true;
+    }
+    session.value = RemoteSession(
+      id: updated.id,
+      familyId: updated.familyId,
+      deviceId: updated.deviceId,
+      parentUserId: updated.parentUserId,
+      childUserId: updated.childUserId,
+      kind: updated.kind,
+      status: updated.status,
+      requestedAt: updated.requestedAt,
+      expiresAt: updated.expiresAt,
+      acceptedAt: updated.acceptedAt,
+      leaseExpiresAt: updated.leaseExpiresAt,
+      endedAt: updated.endedAt,
+      endedReason: updated.endedReason,
+      consentRecorded: updated.consentRecorded,
+      parentDisplayName:
+          updated.parentDisplayName ?? existing?.parentDisplayName,
+      childDisplayName:
+          updated.childDisplayName ?? existing?.childDisplayName,
+      deviceName: updated.deviceName ?? existing?.deviceName,
+    );
+  }
+
   void _subscribeSession() {
     unawaited(_sessionSubscription?.cancel());
     _sessionSubscription = _remoteSessionRepository
         .watchSession(sessionId)
         .listen(
           (updated) {
-            final existing = session.value;
-            // A late realtime update must not resurrect a session that already
-            // ended locally (for example while end() was in flight).
-            if (existing != null &&
-                existing.status.isTerminal &&
-                !updated.status.isTerminal) {
-              return;
-            }
-            session.value = RemoteSession(
-              id: updated.id,
-              familyId: updated.familyId,
-              deviceId: updated.deviceId,
-              parentUserId: updated.parentUserId,
-              childUserId: updated.childUserId,
-              kind: updated.kind,
-              status: updated.status,
-              requestedAt: updated.requestedAt,
-              expiresAt: updated.expiresAt,
-              acceptedAt: updated.acceptedAt,
-              endedAt: updated.endedAt,
-              endedReason: updated.endedReason,
-              consentRecorded: updated.consentRecorded,
-              parentDisplayName:
-                  updated.parentDisplayName ?? existing?.parentDisplayName,
-              childDisplayName:
-                  updated.childDisplayName ?? existing?.childDisplayName,
-              deviceName: updated.deviceName ?? existing?.deviceName,
-            );
+            if (_terminalLocked) return;
+            _applyIncomingSession(updated);
             realtimeError.value = null;
             _afterSessionChanged();
           },
@@ -729,65 +865,24 @@ class RemoteSessionController extends GetxController {
         );
   }
 
-  /// Child-side consent. Only the child account may call this, and the server
-  /// verifies that the request belongs to it. Accepting does not open media.
+  /// Legacy per-session child approval is disabled in Package 3.
+  ///
+  /// Under OD-AV-02.19-01, persistent Child consent replaces per-session
+  /// Accept/Decline prompts; un-migrated `requested` sessions fail closed.
   Future<bool> respond({required bool accept}) async {
-    if (!isChildRole) {
-      actionError.value = const AppException(
-        AppErrorCodes.forbidden,
-        'Only the child device can answer an assistance request.',
-      );
-      return false;
-    }
-    final current = session.value;
-    if (current == null) {
-      actionError.value = const AppException(
-        AppErrorCodes.validation,
-        'The session is still loading. Try again in a moment.',
-      );
-      return false;
-    }
-    if ((accept && current.status == RemoteSessionStatus.accepted) ||
-        (!accept && current.status == RemoteSessionStatus.declined)) {
-      return true;
-    }
-    if (current.status != RemoteSessionStatus.requested) {
-      actionError.value = const AppException(
-        'session_not_open',
-        'This request is no longer waiting for an answer.',
-      );
-      return false;
-    }
-    if (current.isExpired) {
-      actionError.value = const AppException(
-        'session_expired',
-        'This request expired. No camera or microphone was opened.',
-      );
-      return false;
-    }
-    if (isResponding.value) return false;
-    isResponding.value = true;
-    actionError.value = null;
-    try {
-      final updated = await _remoteSessionRepository.respond(
-        sessionId: sessionId,
-        accept: accept,
-      );
-      session.value = updated;
-      _afterSessionChanged();
-      return true;
-    } catch (caught) {
-      actionError.value = AppException.from(caught);
-      return false;
-    } finally {
-      isResponding.value = false;
-    }
+    actionError.value = const AppException(
+      AppErrorCodes.unsupported,
+      'Per-session approval is replaced by persistent consent in This phone settings.',
+    );
+    return false;
   }
 
   void _afterSessionChanged() {
     final current = session.value;
     if (current == null) return;
     if (current.status.isTerminal) {
+      _terminalLocked = true;
+      _stopLeaseRenewTimer();
       _stopSignalWatch();
       _stopTicker();
       _stopPermissionWatch();
@@ -796,16 +891,25 @@ class RemoteSessionController extends GetxController {
       return;
     }
     if (current.isExpired) {
-      // Only a pending request can reach this: it lapsed before consent, so
-      // there is no media and nothing to end. The server owns the expiry.
+      // Pre-active timeout (`requested` or 2-minute `accepted` window). Halts
+      // local waiting/startup only; never mutates server status locally.
+      _stopLeaseRenewTimer();
       _stopSignalWatch();
       _stopTicker();
+      _stopPermissionWatch();
+      _stopStatsSampling();
       unawaited(_teardownMedia());
       return;
     }
     _startTicker();
-    if (current.status == RemoteSessionStatus.accepted ||
-        current.status == RemoteSessionStatus.active) {
+    if (current.status == RemoteSessionStatus.active && isParentRole) {
+      _startLeaseRenewTimer();
+    } else {
+      _stopLeaseRenewTimer();
+    }
+    if ((current.status == RemoteSessionStatus.accepted ||
+            current.status == RemoteSessionStatus.active) &&
+        !_childStoppedSession) {
       _ensureSignalWatch();
       unawaited(_prefetchIce());
     } else {
@@ -1095,14 +1199,38 @@ class RemoteSessionController extends GetxController {
       );
       return;
     }
+    if (_terminalLocked || current.status.isTerminal) {
+      actionError.value = const AppException(
+        'session_terminal',
+        'This assistance session has already ended. Request a new session.',
+      );
+      return;
+    }
+    if (_childStoppedSession) {
+      actionError.value = const AppException(
+        'sharing_stopped',
+        'Sharing was stopped for this session. Start a new request.',
+      );
+      return;
+    }
     if (current.status != RemoteSessionStatus.accepted &&
         current.status != RemoteSessionStatus.active) {
       actionError.value = AppException(
         'consent_required',
         isParentRole
-            ? 'The child has not accepted this session. Media stays off until '
-                  'the child consents.'
-            : 'Accept this request before turning on your camera or microphone.',
+            ? 'This session is not activated on the server yet. Media stays '
+                  'off until the child persistent consent activates it.'
+            : 'Persistent consent is required before turning on your camera or '
+                  'microphone.',
+      );
+      return;
+    }
+    if (current.status == RemoteSessionStatus.accepted &&
+        current.isAcceptedTimedOut) {
+      _afterSessionChanged();
+      actionError.value = const AppException(
+        'session_timed_out',
+        'This accepted session timed out after 2 minutes before becoming active.',
       );
       return;
     }
@@ -1369,6 +1497,26 @@ class RemoteSessionController extends GetxController {
   /// microphone permission, notification visibility and a non-one-time
   /// microphone grant are confirmed.
   Future<bool> _preflightChildCapture(int token) async {
+    final current = session.value;
+    final consentRepo = _remoteConsentRepository;
+    if (consentRepo != null && current != null && current.deviceId.isNotEmpty) {
+      try {
+        final consents = await consentRepo.fetchForDevice(current.deviceId);
+        if (token != _joinToken || _isClosed) return false;
+        if (!consents.isConsented(current.kind)) {
+          actionError.value = AppException(
+            'consent_required',
+            '${current.kind.label} consent is turned off in This phone settings.',
+          );
+          return false;
+        }
+      } catch (caught) {
+        if (token != _joinToken || _isClosed) return false;
+        actionError.value = AppException.from(caught);
+        return false;
+      }
+    }
+
     // Recording permission is confirmed first. Only after the OS grant does
     // the API 33+ notification requirement matter, because the foreground
     // service cannot present its mandatory privacy indicator without it.
@@ -1414,16 +1562,22 @@ class RemoteSessionController extends GetxController {
   /// Starts the microphone foreground service and waits for Android to confirm
   /// that it (and therefore the visible notification) is actually running.
   Future<bool> _startConfirmedAudioService(int token) async {
+    if (Get.isRegistered<RemoteSessionRegistry>()) {
+      await Get.find<RemoteSessionRegistry>().waitForPendingRelease();
+      if (token != _joinToken || _isClosed) return false;
+    }
     final previous = _serviceStartCompleter;
     if (previous != null && !previous.isCompleted) previous.complete(false);
     final completer = Completer<bool>();
     _serviceStartCompleter = completer;
     _serviceStartFailureReason = null;
 
+    final targetKind = session.value?.kind ?? SessionKind.audio;
     bool started;
     try {
-      started = await _deviceAdmin.startAudioAssistanceService(
+      started = await _deviceAdmin.startAssistanceService(
         sessionId: sessionId,
+        kind: targetKind,
       );
     } catch (caught) {
       if (identical(_serviceStartCompleter, completer)) {
@@ -1578,10 +1732,11 @@ class RemoteSessionController extends GetxController {
   Future<void> _markActiveStarted() async {
     try {
       final updated = await _remoteSessionRepository.markActive(sessionId);
-      if (_isClosed || _fatalCaptureFailure) return;
-      final current = session.value;
-      if (current != null && current.status.isTerminal) return;
-      session.value = updated;
+      if (_isClosed || _fatalCaptureFailure || _terminalLocked || _childStoppedSession) {
+        return;
+      }
+      _applyIncomingSession(updated);
+      _afterSessionChanged();
     } catch (_) {
       connectionWarning.value =
           'The call is connected, but the server could not record that it '
@@ -1680,11 +1835,23 @@ class RemoteSessionController extends GetxController {
           _rendererInitialized = true;
         }
         if (_isClosed) return;
+        hasFirstVideoFrame.value = false;
+        remoteRenderer.onFirstFrameRendered = () {
+          if (_isClosed) return;
+          hasFirstVideoFrame.value = true;
+          if (_lastVideoPacketElapsed != null && !_videoStale) {
+            isVideoFlowing.value = true;
+          }
+          _refreshDomainHealth();
+        };
         remoteRenderer.srcObject = stream;
         isRemoteVideoActive.value = true;
       } else {
+        remoteRenderer.onFirstFrameRendered = null;
+        hasFirstVideoFrame.value = false;
         isRemoteVideoActive.value = false;
       }
+      _refreshDomainHealth();
       if (isParentRole && stream.getAudioTracks().isNotEmpty) {
         await _enableSpeakerphone(true);
         _speakerphoneActive = true;
@@ -1884,16 +2051,16 @@ class RemoteSessionController extends GetxController {
     _cancelIceRecovery();
     if (!isConnected.value) {
       // A new connection must prove media flow again before the UI claims
-      // audio is live.
+      // audio/video is live.
       _resetAudioFlow();
-      _connectedAt = DateTime.now();
-      now.value = _connectedAt!;
+      _connectedAtElapsed = _mediaClock.elapsed;
     }
     isConnected.value = true;
     connectionWarning.value = null;
     // The failure banner describes the connection that was lost; once the peer
     // is connected again it must not outlive the failure.
     iceError.value = null;
+    _refreshDomainHealth();
     unawaited(_sampleMediaStats());
   }
 
@@ -2188,60 +2355,177 @@ class RemoteSessionController extends GetxController {
     _fatalCaptureFailure = false;
   }
 
-  /// Child "Stop sharing": releases this phone's camera and microphone.
+  /// Child "Stop sharing": releases this phone's camera and microphone and
+  /// requests server session termination via `child_stop_sharing`.
   ///
-  /// This is consent withdrawal on the device, not session termination. The
-  /// parent remains the only authority that ends the server session.
+  /// Local capture and the native service stop immediately regardless of
+  /// network state, and the session is locked locally so it never restarts.
+  /// Server termination fails closed: only a server-confirmed terminal row
+  /// marks the session ended.
   Future<bool> withdrawConsent() async {
     if (!isChildRole) {
       actionError.value = const AppException(
         AppErrorCodes.forbidden,
-        'Only the child device can stop sharing. The parent ends the session.',
+        'Only the child device can stop sharing.',
       );
       return false;
     }
     final current = session.value;
-    if (current == null || current.status.isTerminal) return false;
-    if (!_captureActive && !hasActivePeer.value) {
-      // The stop action is idempotent: the desired state (no local capture)
-      // is already true. Do not report an error for a successful withdrawal,
-      // but still make sure a lingering foreground service cannot outlive it.
-      sharingStopped.value = true;
-      actionError.value = null;
-      try {
-        await _stopAudioAssistanceService();
-      } catch (_) {
-        // Local cleanup is best effort; the control remains available.
-      }
-      return true;
+    if (current == null || _terminalLocked || current.status.isTerminal) {
+      return false;
     }
+    _childStoppedSession = true;
     _fatalCaptureFailure = true;
     _serviceConfirmed = false;
     _setCaptureActive(false);
     sharingStopped.value = true;
+    endErrorText.value = null;
+    actionError.value = null;
     _stopPermissionWatch();
     _stopStatsSampling();
     try {
-      await _teardownMedia();
+      if (_captureActive || hasActivePeer.value || _nativeServiceRunning) {
+        await _teardownMedia();
+      } else {
+        await _stopAudioAssistanceService();
+      }
     } catch (_) {
-      // The service stop below is the important part and is also attempted.
       await _stopAudioAssistanceService();
+    } finally {
+      _fatalCaptureFailure = false;
     }
-    _fatalCaptureFailure = false;
-    actionError.value = null;
     connectionWarning.value = null;
     iceError.value = null;
-    return true;
+
+    try {
+      final updated = await _remoteSessionRepository.childStopSharing(
+        sessionId: sessionId,
+      );
+      _applyIncomingSession(updated);
+      _afterSessionChanged();
+      return true;
+    } catch (caught) {
+      final failure = AppException.from(caught);
+      endErrorText.value = failure.message;
+      actionError.value = failure;
+      return false;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Parent active-lease renewal (90-second lease window)
+  // ---------------------------------------------------------------------------
+
+  void _startLeaseRenewTimer() {
+    if (!isParentRole || _isClosed || _terminalLocked) return;
+    _leaseRenewTimer ??= Timer.periodic(_leaseRenewInterval, (_) {
+      unawaited(renewLease());
+    });
+  }
+
+  void _stopLeaseRenewTimer() {
+    _leaseRenewTimer?.cancel();
+    _leaseRenewTimer = null;
+  }
+
+  /// Renews the Parent's active 90-second session lease on the server.
+  ///
+  /// Fails closed when the Package 6 `renew` endpoint is unavailable or errors:
+  /// marks [isLeaseUnconfirmed] true so active UI never claims confirmed state.
+  Future<bool> renewLease() async {
+    if (!isParentRole || _isClosed || _terminalLocked || _leaseRenewInFlight) {
+      return false;
+    }
+    final current = session.value;
+    if (current == null || current.status != RemoteSessionStatus.active) {
+      return false;
+    }
+    _leaseRenewInFlight = true;
+    try {
+      final updated = await _remoteSessionRepository.renew(
+        sessionId: sessionId,
+      );
+      _applyIncomingSession(updated);
+      if (updated.status.isTerminal) {
+        _afterSessionChanged();
+        return false;
+      }
+      isLeaseUnconfirmed.value = false;
+      leaseWarning.value = null;
+      return true;
+    } catch (caught) {
+      final failure = AppException.from(caught);
+      isLeaseUnconfirmed.value = true;
+      leaseWarning.value = failure.message;
+      return false;
+    } finally {
+      _leaseRenewInFlight = false;
+    }
   }
 
   // ---------------------------------------------------------------------------
   // Capture heartbeat
   // ---------------------------------------------------------------------------
 
-  /// Confirms to the native foreground service that this isolate still owns a
-  /// live microphone track. The service stops its notification after 45 s
-  /// without a confirmation, so the microphone indicator can never outlive the
-  /// WebRTC capture it describes.
+  /// Verifies that live local capture tracks exist for the active session
+  /// modality (Audio track for audio sessions; BOTH Audio & Video tracks for
+  /// `SessionKind.video`, enforcing P4-02 no silent downgrade).
+  bool hasLiveLocalCaptureTracks() {
+    final stream = _localStream;
+    if (stream == null) return false;
+    final audioTracks = stream.getAudioTracks();
+    if (audioTracks.isEmpty) return false;
+    for (final track in audioTracks) {
+      if (!_isLocalTrackActive(track)) return false;
+    }
+    if ((session.value?.kind ?? SessionKind.audio) == SessionKind.video) {
+      final videoTracks = stream.getVideoTracks();
+      if (videoTracks.isEmpty) return false;
+      for (final track in videoTracks) {
+        if (!_isLocalTrackActive(track)) return false;
+      }
+    }
+    return true;
+  }
+
+  bool _isLocalTrackActive(MediaStreamTrack track) {
+    try {
+      if (!track.enabled) return false;
+    } on UnimplementedError {
+      // Legacy Fake tracks in unit tests only implement stop().
+    } catch (_) {
+      return false;
+    }
+    try {
+      if (track.muted == true) return false;
+    } on UnimplementedError {
+      // Legacy Fake tracks in unit tests omit muted.
+    } catch (_) {
+      return false;
+    }
+    return true;
+  }
+
+  /// True when Child capture tracks and non-stale outbound media permit sending
+  /// the 10s native FGS liveness heartbeat.
+  bool get canSendCaptureHeartbeat {
+    if (_isClosed ||
+        !isChildRole ||
+        !_captureActive ||
+        !_serviceConfirmed ||
+        _terminalLocked ||
+        _childStoppedSession) {
+      return false;
+    }
+    if (!hasLiveLocalCaptureTracks()) return false;
+    if (_audioStale) return false;
+    if ((session.value?.kind ?? SessionKind.audio) == SessionKind.video &&
+        _videoStale) {
+      return false;
+    }
+    return true;
+  }
+
   void _startCaptureHeartbeat() {
     if (!isChildRole || _captureHeartbeatTimer != null) return;
     _sendCaptureHeartbeat();
@@ -2251,9 +2535,114 @@ class RemoteSessionController extends GetxController {
     );
   }
 
+  bool _hasLiveTracksFor(List<MediaStreamTrack> tracks) {
+    if (tracks.isEmpty) return false;
+    for (final track in tracks) {
+      if (!_isLocalTrackActive(track)) return false;
+    }
+    return true;
+  }
+
   void _sendCaptureHeartbeat() {
-    if (_isClosed || !_captureActive) return;
-    unawaited(_deviceAdmin.notifyAudioCaptureHeartbeat(sessionId: sessionId));
+    if (!canSendCaptureHeartbeat) {
+      _refreshDomainHealth();
+      _sendNativeTrackInvalidationIfNeeded();
+      return;
+    }
+    final targetKind = session.value?.kind ?? SessionKind.audio;
+    final nextSeq = ++_nativeHeartbeatSequence;
+    unawaited(
+      _deviceAdmin.notifyCaptureHeartbeat(
+        sessionId: sessionId,
+        kind: targetKind,
+        generation: _nativeGeneration,
+        sequence: nextSeq,
+        audioTrackLive: true,
+        videoTrackLive: targetKind == SessionKind.video ? true : null,
+        invalidate: false,
+      ),
+    );
+    if (_enableServerChildHeartbeat) {
+      unawaited(sendGatedServerChildHeartbeat());
+    }
+  }
+
+  void _sendNativeTrackInvalidationIfNeeded() {
+    if (_nativeInvalidationSent ||
+        _isClosed ||
+        !isChildRole ||
+        !_captureActive ||
+        !_serviceConfirmed ||
+        _terminalLocked ||
+        _childStoppedSession) {
+      return;
+    }
+    _nativeInvalidationSent = true;
+    final targetKind = session.value?.kind ?? SessionKind.audio;
+    final stream = _localStream;
+    final audioOk = stream != null &&
+        _hasLiveTracksFor(stream.getAudioTracks()) &&
+        !_audioStale;
+    final videoOk = targetKind == SessionKind.video
+        ? (stream != null &&
+            _hasLiveTracksFor(stream.getVideoTracks()) &&
+            !_videoStale)
+        : null;
+    final nextSeq = ++_nativeHeartbeatSequence;
+    unawaited(
+      _deviceAdmin.invalidateCaptureHeartbeat(
+        sessionId: sessionId,
+        kind: targetKind,
+        generation: _nativeGeneration,
+        sequence: nextSeq,
+        audioTrackLive: audioOk,
+        videoTrackLive: videoOk,
+      ),
+    );
+  }
+
+  /// Dedicated device-authenticated Child heartbeat (P4-03: gated until D06
+  /// addendum & Package 6 deployment). Never fabricates server confirmation.
+  Future<bool> sendGatedServerChildHeartbeat() async {
+    if (!_enableServerChildHeartbeat ||
+        _isClosed ||
+        !isChildRole ||
+        _terminalLocked ||
+        _childStoppedSession ||
+        _serverHeartbeatInFlight) {
+      return false;
+    }
+    final current = session.value;
+    if (current == null || current.status.isTerminal) return false;
+    if (!canSendCaptureHeartbeat) return false;
+
+    _serverHeartbeatInFlight = true;
+    final nextSeq = ++_serverHeartbeatSequence;
+    serverChildHeartbeatSeq.value = nextSeq;
+    try {
+      final isVideo = current.kind == SessionKind.video;
+      final updated = await _remoteSessionRepository.sendChildHeartbeat(
+        sessionId: sessionId,
+        sequence: nextSeq,
+        generation: _nativeGeneration,
+        kind: current.kind,
+        audioHealthy: !_audioStale && hasLiveLocalCaptureTracks(),
+        videoHealthy: isVideo ? (!_videoStale && hasLiveLocalCaptureTracks()) : null,
+      );
+      _applyIncomingSession(updated);
+      isServerChildHeartbeatUnconfirmed.value = false;
+      if (updated.status.isTerminal) {
+        _afterSessionChanged();
+        return false;
+      }
+      return true;
+    } catch (caught) {
+      isServerChildHeartbeatUnconfirmed.value = true;
+      connectionWarning.value ??= AppException.from(caught).message;
+      return false;
+    } finally {
+      _serverHeartbeatInFlight = false;
+    }
   }
 
   void _stopCaptureHeartbeat() {
@@ -2280,15 +2669,23 @@ class RemoteSessionController extends GetxController {
     _statsTimer = null;
   }
 
-  /// Clears the "audio is flowing" evidence. Called on every connection loss
-  /// and on teardown so a stale positive sample can never report live audio.
+  /// Clears media-flow evidence on disconnect/teardown so a stale sample never
+  /// survives onto a rebuilt peer. Uses monotonic elapsed clock only.
   void _resetAudioFlow() {
     isMediaFlowing.value = false;
-    _connectedAt = null;
-    _lastAudioPacketAt = null;
+    isAudioFlowing.value = false;
+    isVideoFlowing.value = false;
+    hasFirstVideoFrame.value = false;
+    remoteRenderer.onFirstFrameRendered = null;
+    _connectedAtElapsed = null;
+    _lastAudioPacketElapsed = null;
+    _lastVideoPacketElapsed = null;
+    _audioStale = false;
+    _videoStale = false;
     // Counters belong to the connection that just went away. Keeping them
     // would let a new peer's cumulative totals read as a positive delta.
     mediaStats.value = null;
+    _refreshDomainHealth();
   }
 
   Future<void> _sampleMediaStats() async {
@@ -2297,60 +2694,222 @@ class RemoteSessionController extends GetxController {
     try {
       final reports = await peer.getStats();
       if (_isClosed || !identical(_peer, peer)) return;
-      var packetsSent = 0;
-      var bytesSent = 0;
-      var packetsReceived = 0;
-      var bytesReceived = 0;
+      var audioPacketsSent = 0;
+      var audioBytesSent = 0;
+      var audioPacketsReceived = 0;
+      var audioBytesReceived = 0;
+      var videoPacketsSent = 0;
+      var videoBytesSent = 0;
+      var videoPacketsReceived = 0;
+      var videoBytesReceived = 0;
+      var videoFramesSent = 0;
+      var videoFramesDecoded = 0;
+
       for (final report in reports) {
         final kind = report.values['kind']?.toString().toLowerCase();
-        // Only RTP media counters count as flow evidence; candidate-pair and
-        // transport reports are not proof that audio is moving.
-        if (kind != null && kind != 'audio') continue;
-        if (report.type == 'outbound-rtp') {
-          packetsSent += _statInt(report.values['packetsSent']);
-          bytesSent += _statInt(report.values['bytesSent']);
-        } else if (report.type == 'inbound-rtp') {
-          packetsReceived += _statInt(report.values['packetsReceived']);
-          bytesReceived += _statInt(report.values['bytesReceived']);
+        if (kind == null || kind == 'audio') {
+          if (report.type == 'outbound-rtp') {
+            audioPacketsSent += _statInt(report.values['packetsSent']);
+            audioBytesSent += _statInt(report.values['bytesSent']);
+          } else if (report.type == 'inbound-rtp') {
+            audioPacketsReceived += _statInt(report.values['packetsReceived']);
+            audioBytesReceived += _statInt(report.values['bytesReceived']);
+          }
+        } else if (kind == 'video') {
+          if (report.type == 'outbound-rtp') {
+            videoPacketsSent += _statInt(report.values['packetsSent']);
+            videoBytesSent += _statInt(report.values['bytesSent']);
+            videoFramesSent += _statInt(report.values['framesSent']);
+          } else if (report.type == 'inbound-rtp') {
+            videoPacketsReceived += _statInt(report.values['packetsReceived']);
+            videoBytesReceived += _statInt(report.values['bytesReceived']);
+            videoFramesDecoded += _statInt(report.values['framesDecoded']);
+          }
         }
       }
+
       final previous = mediaStats.value;
-      final sentDelta = previous == null
+      final audioSentDelta = previous == null
           ? 0
-          : packetsSent - previous.packetsSent;
-      final receivedDelta = previous == null
+          : audioPacketsSent - previous.packetsSent;
+      final audioReceivedDelta = previous == null
           ? 0
-          : packetsReceived - previous.packetsReceived;
-      final relevantDelta = isParentRole ? receivedDelta : sentDelta;
+          : audioPacketsReceived - previous.packetsReceived;
+      final relevantAudioDelta = isParentRole
+          ? audioReceivedDelta
+          : audioSentDelta;
+
+      final videoSentDelta = previous == null
+          ? 0
+          : videoPacketsSent - previous.videoPacketsSent;
+      final videoReceivedDelta = previous == null
+          ? 0
+          : videoPacketsReceived - previous.videoPacketsReceived;
+      final videoFrameDelta = previous == null
+          ? 0
+          : (isParentRole
+              ? videoFramesDecoded - previous.videoFramesDecoded
+              : videoFramesSent - previous.videoFramesSent);
+      final relevantVideoDelta =
+          (isParentRole ? videoReceivedDelta : videoSentDelta) +
+          (videoFrameDelta > 0 ? videoFrameDelta : 0);
+
+      final nowElapsed = _mediaClock.elapsed;
       final sampledAt = DateTime.now();
+
       if (isConnected.value) {
-        if (relevantDelta > 0) {
+        if (relevantAudioDelta > 0) {
           if (!isMediaFlowing.value) {
-            // Real RTP progress resets the automatic-recovery budget.
             _recoveryJoinAttempts = 0;
             _readyRestartAttempts = 0;
           }
           isMediaFlowing.value = true;
-          _lastAudioPacketAt = sampledAt;
+          isAudioFlowing.value = true;
+          _lastAudioPacketElapsed = nowElapsed;
+          _audioStale = false;
         } else {
-          final lastPacket = _lastAudioPacketAt;
-          if (lastPacket != null &&
-              sampledAt.difference(lastPacket) > _audioIdleTimeout) {
-            // Connected, but audio RTP stopped. Never keep a live label.
+          final lastAudio = _lastAudioPacketElapsed;
+          if (lastAudio != null &&
+              (nowElapsed - lastAudio) > _audioIdleTimeout) {
             isMediaFlowing.value = false;
+            isAudioFlowing.value = false;
+            _audioStale = true;
           }
         }
+
+        if ((session.value?.kind ?? SessionKind.audio) == SessionKind.video) {
+          if (relevantVideoDelta > 0) {
+            _lastVideoPacketElapsed = nowElapsed;
+            _videoStale = false;
+            isVideoFlowing.value = isParentRole
+                ? hasFirstVideoFrame.value
+                : hasLiveLocalCaptureTracks();
+          } else {
+            final lastVideo = _lastVideoPacketElapsed;
+            if (lastVideo != null &&
+                (nowElapsed - lastVideo) > _audioIdleTimeout) {
+              isVideoFlowing.value = false;
+              _videoStale = true;
+            }
+          }
+        } else {
+          isVideoFlowing.value = false;
+          _videoStale = false;
+        }
       }
+
       mediaStats.value = MediaStatsSnapshot(
         sampledAt: sampledAt,
-        packetsSent: packetsSent,
-        bytesSent: bytesSent,
-        packetsReceived: packetsReceived,
-        bytesReceived: bytesReceived,
-        rtpTimestampDelta: relevantDelta > 0 ? relevantDelta : 0,
+        packetsSent: audioPacketsSent,
+        bytesSent: audioBytesSent,
+        packetsReceived: audioPacketsReceived,
+        bytesReceived: audioBytesReceived,
+        rtpTimestampDelta: relevantAudioDelta > 0 ? relevantAudioDelta : 0,
+        videoPacketsSent: videoPacketsSent,
+        videoBytesSent: videoBytesSent,
+        videoPacketsReceived: videoPacketsReceived,
+        videoBytesReceived: videoBytesReceived,
+        videoFramesSent: videoFramesSent,
+        videoFramesDecoded: videoFramesDecoded,
+        videoTimestampDelta: relevantVideoDelta > 0 ? relevantVideoDelta : 0,
+        audioHealthy: isAudioFlowing.value && !_audioStale,
+        videoHealthy: isVideoFlowing.value && !_videoStale,
+        audioStale: _audioStale,
+        videoStale: _videoStale,
       );
+      _refreshDomainHealth();
+      if (isChildRole &&
+          _captureActive &&
+          _serviceConfirmed &&
+          !canSendCaptureHeartbeat) {
+        _sendNativeTrackInvalidationIfNeeded();
+      }
     } catch (_) {
       // Statistics are diagnostic only; never affect the call.
+    }
+  }
+
+  void _refreshDomainHealth() {
+    final isVideo = (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
+    final elapsedNow = _mediaClock.elapsed;
+    final connectedSince = _connectedAtElapsed;
+    final beyondGrace = connectedSince != null &&
+        (elapsedNow - connectedSince) >= _audioFlowGrace;
+
+    if (isChildRole) {
+      final hasTracks = hasLiveLocalCaptureTracks();
+      TrackHealthStatus audioStatus;
+      if (!_captureActive || !_serviceConfirmed || _terminalLocked || _childStoppedSession) {
+        audioStatus = TrackHealthStatus.stopped;
+      } else if (!hasTracks) {
+        audioStatus = TrackHealthStatus.unavailable;
+      } else if (_audioStale) {
+        audioStatus = TrackHealthStatus.stale;
+      } else if (isAudioFlowing.value || !isConnected.value) {
+        // Live local tracks before ICE connects remain capturing locally cleanly.
+        audioStatus = isAudioFlowing.value
+            ? TrackHealthStatus.healthy
+            : TrackHealthStatus.checking;
+      } else if (beyondGrace) {
+        audioStatus = TrackHealthStatus.unavailable;
+      } else {
+        audioStatus = TrackHealthStatus.checking;
+      }
+
+      TrackHealthStatus videoStatus = TrackHealthStatus.stopped;
+      if (isVideo) {
+        if (!_captureActive || !_serviceConfirmed || _terminalLocked || _childStoppedSession) {
+          videoStatus = TrackHealthStatus.stopped;
+        } else if (!hasTracks) {
+          videoStatus = TrackHealthStatus.unavailable;
+        } else if (_videoStale) {
+          videoStatus = TrackHealthStatus.stale;
+        } else if (isVideoFlowing.value) {
+          videoStatus = TrackHealthStatus.healthy;
+        } else if (isConnected.value && beyondGrace) {
+          videoStatus = TrackHealthStatus.unavailable;
+        } else {
+          videoStatus = TrackHealthStatus.checking;
+        }
+      }
+      childCaptureHealth.value = MediaDomainHealth(
+        audio: audioStatus,
+        video: videoStatus,
+        firstVideoFrameRendered: false,
+      );
+    } else if (isParentRole) {
+      TrackHealthStatus audioStatus;
+      if (!hasActivePeer.value || _terminalLocked) {
+        audioStatus = TrackHealthStatus.stopped;
+      } else if (_audioStale) {
+        audioStatus = TrackHealthStatus.stale;
+      } else if (isAudioFlowing.value) {
+        audioStatus = TrackHealthStatus.healthy;
+      } else if (isConnected.value && beyondGrace) {
+        audioStatus = TrackHealthStatus.unavailable;
+      } else {
+        audioStatus = TrackHealthStatus.checking;
+      }
+
+      TrackHealthStatus videoStatus = TrackHealthStatus.stopped;
+      if (isVideo) {
+        if (!hasActivePeer.value || _terminalLocked) {
+          videoStatus = TrackHealthStatus.stopped;
+        } else if (_videoStale) {
+          videoStatus = TrackHealthStatus.stale;
+        } else if (isVideoFlowing.value && hasFirstVideoFrame.value) {
+          videoStatus = TrackHealthStatus.healthy;
+        } else if (isConnected.value && beyondGrace && !hasFirstVideoFrame.value) {
+          videoStatus = TrackHealthStatus.unavailable;
+        } else {
+          videoStatus = TrackHealthStatus.checking;
+        }
+      }
+      parentViewerHealth.value = MediaDomainHealth(
+        audio: audioStatus,
+        video: videoStatus,
+        firstVideoFrameRendered: hasFirstVideoFrame.value,
+      );
     }
   }
 
@@ -2583,9 +3142,12 @@ class RemoteSessionController extends GetxController {
           activeSession != sessionId) {
         return;
       }
-      await _deviceAdmin.stopAudioAssistanceService().timeout(
-        const Duration(seconds: 5),
-      );
+      await _deviceAdmin
+          .stopAssistanceService(
+            sessionId: sessionId,
+            kind: session.value?.kind,
+          )
+          .timeout(const Duration(seconds: 5));
     } catch (_) {
       // Service already stopped, bridge unavailable, or a slow binder.
     }
@@ -2622,6 +3184,12 @@ class RemoteSessionController extends GetxController {
   void _startTicker() {
     _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
       now.value = DateTime.now();
+      final current = session.value;
+      if (current != null &&
+          current.status == RemoteSessionStatus.accepted &&
+          current.isAcceptedTimedOut) {
+        _afterSessionChanged();
+      }
     });
   }
 
@@ -2640,6 +3208,7 @@ class RemoteSessionController extends GetxController {
   @override
   void onClose() {
     _isClosed = true;
+    _stopLeaseRenewTimer();
     _cancelIceRecovery();
     _stopPermissionWatch();
     _stopStatsSampling();
@@ -2661,6 +3230,7 @@ class RemoteSessionController extends GetxController {
   /// Stops this phone's capture, the microphone foreground service, signaling
   /// and the renderer. It never ends the server session: only the parent may.
   Future<void> releaseNativeResources() async {
+    _stopLeaseRenewTimer();
     _stopCaptureHeartbeat();
     _stopPermissionWatch();
     _stopStatsSampling();

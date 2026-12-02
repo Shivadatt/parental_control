@@ -92,6 +92,9 @@ RemoteSession _session({
     );
 
 Future<void> _openPage(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     GetMaterialApp(
       home: Builder(
@@ -254,5 +257,49 @@ void main() {
     expect(find.text('Media connected'), findsOneWidget);
     expect(find.text('One-way audio live'), findsOneWidget);
     expect(find.text('Audio live'), findsOneWidget);
+
+    // Gated backend boundary: if server lease confirmation fails, do not show live success.
+    controller.isLeaseUnconfirmed.value = true;
+    controller.leaseWarning.value = 'Lease renewal failed.';
+    await tester.pump();
+
+    expect(find.text('One-way audio live'), findsNothing);
+    expect(find.text('Server lease state unconfirmed'), findsWidgets);
+    expect(find.text('Audio unconfirmed'), findsOneWidget);
+  });
+
+  testWidgets('video viewer distinguishes attached track, awaiting first frame, and stale state',
+      (tester) async {
+    controller = _TestSessionController(
+      state: _session(
+        status: RemoteSessionStatus.active,
+        kind: SessionKind.video,
+      ),
+    );
+    controller.hasActivePeer.value = true;
+    controller.isConnected.value = true;
+    controller.isRemoteVideoActive.value = true;
+    Get.put<RemoteSessionController>(controller);
+    await _openPage(tester);
+
+    expect(find.text('Video awaiting frame…'), findsOneWidget);
+    expect(find.text('Video live'), findsNothing);
+
+    controller.hasFirstVideoFrame.value = true;
+    controller.isVideoFlowing.value = true;
+    await tester.pump();
+
+    expect(find.text('Video live'), findsOneWidget);
+    expect(find.text('Video awaiting frame…'), findsNothing);
+
+    controller.parentViewerHealth.value = const MediaDomainHealth(
+      audio: TrackHealthStatus.healthy,
+      video: TrackHealthStatus.stale,
+      firstVideoFrameRendered: true,
+    );
+    await tester.pump();
+
+    expect(find.text('Video stale'), findsOneWidget);
+    expect(find.text('Video live'), findsNothing);
   });
 }

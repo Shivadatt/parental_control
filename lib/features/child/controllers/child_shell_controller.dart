@@ -7,6 +7,7 @@ import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/data/models/account.dart';
 import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/data/models/pairing.dart';
+import 'package:parent_control/data/models/remote_consent.dart';
 import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
@@ -15,6 +16,7 @@ import 'package:parent_control/data/services/local_settings_service.dart';
 import 'package:parent_control/data/services/session_service.dart';
 import 'package:parent_control/features/child/models/child_enforcement.dart';
 import 'package:parent_control/features/child/services/child_preferences.dart';
+import 'package:parent_control/features/remote_assistance/remote_session_controller.dart';
 import 'package:parent_control/features/remote_assistance/remote_session_registry.dart';
 
 /// Drives the child shell: linked family, this device's registration, the
@@ -35,13 +37,28 @@ class ChildShellController extends GetxController {
     required this._connectivity,
     required this._deviceAdmin,
     required this._preferences,
+    RemoteConsentRepository? remoteConsentRepository,
+    Future<bool> Function(String sessionId)? childStopSharingHandler,
+    Future<void> Function(RemoteSession session)? foregroundSessionStartHandler,
     this.linkedPollInterval = const Duration(seconds: 20),
-  });
+  }) : _remoteConsentRepository =
+           remoteConsentRepository ??
+           (Get.isRegistered<RemoteConsentRepository>()
+               ? Get.find<RemoteConsentRepository>()
+               : null),
+       // ignore: prefer_initializing_formals
+       _childStopSharingHandler = childStopSharingHandler,
+       // ignore: prefer_initializing_formals
+       _foregroundSessionStartHandler = foregroundSessionStartHandler;
 
   final FamilyRepository _familyRepository;
   final PairingRepository _pairingRepository;
   final DeviceRepository _deviceRepository;
   final RemoteSessionRepository _remoteSessionRepository;
+  final RemoteConsentRepository? _remoteConsentRepository;
+  final Future<bool> Function(String sessionId)? _childStopSharingHandler;
+  final Future<void> Function(RemoteSession session)?
+  _foregroundSessionStartHandler;
   final PolicyRepository _policyRepository;
   final AuthRepository _authRepository;
   final SessionService _session;
@@ -67,12 +84,11 @@ class ChildShellController extends GetxController {
   final Rxn<DeviceCapabilities> capabilities = Rxn<DeviceCapabilities>();
   final Rxn<GuardianServiceStatus> guardian = Rxn<GuardianServiceStatus>();
   final RxList<PairingRequest> pendingPairings = <PairingRequest>[].obs;
-  final RxList<RemoteSession> pendingSessions = <RemoteSession>[].obs;
 
   /// The newest accepted/active assistance session for this phone, or null.
   ///
   /// The session list carries server state only: it never claims that media is
-  /// connected. The live session screen remains the owner of capture.
+  /// connected. The live session controller owns capture.
   final Rxn<RemoteSession> activeSession = Rxn<RemoteSession>();
   final RxBool isStoppingActiveSession = false.obs;
   static const int tabCount = 4;
@@ -87,9 +103,22 @@ class ChildShellController extends GetxController {
   final Rxn<AppException> verificationError = Rxn<AppException>();
   final RxList<ChildEnforcedApp> verifiedApps = <ChildEnforcedApp>[].obs;
   final Rxn<DateTime> lastLoadedAt = Rxn<DateTime>();
+  final Rx<DeviceRemoteConsents> remoteConsents =
+      DeviceRemoteConsents.unconfigured().obs;
+  final Rxn<AppException> consentError = Rxn<AppException>();
+  final RxBool isUpdatingAudioConsent = false.obs;
+  final RxBool isUpdatingVideoConsent = false.obs;
+  final RxnString pendingChildStopSessionId = RxnString();
 
   StreamSubscription<Map<String, dynamic>>? _eventSubscription;
+  StreamSubscription<List<RemoteSession>>? _familySessionsSubscription;
   Timer? _linkedPollTimer;
+  final Set<String> _handledAssistanceEventKeys = <String>{};
+  final Set<String> _childStoppedSessionIds = <String>{};
+  final Set<String> _terminalSessionIds = <String>{};
+  final Set<String> _autoStartedSessionIds = <String>{};
+  int _highestNativeGeneration = 0;
+  Future<void>? _childStopInFlight;
   bool _syncConfigured = false;
   bool _verificationRan = false;
   bool _loadInFlight = false;
@@ -106,7 +135,7 @@ class ChildShellController extends GetxController {
   bool get isManaged => capabilities.value?.isFullyManaged ?? false;
   bool get canVerifySuspension => isManaged;
   bool get guardianRunning => guardian.value?.running ?? false;
-  int get pendingCount => pendingPairings.length + pendingSessions.length;
+  int get pendingCount => pendingPairings.length;
 
   String get displayName => _session.displayName;
   String get email => _session.email.value;
@@ -141,9 +170,7 @@ class ChildShellController extends GetxController {
   }
 
   bool get showPendingWarning =>
-      pendingError.value != null ||
-      pendingPairings.isNotEmpty ||
-      pendingSessions.isNotEmpty;
+      pendingError.value != null || pendingPairings.isNotEmpty;
 
   void selectTab(int index) {
     if (index < 0 || index >= tabCount) return;
@@ -177,8 +204,10 @@ class ChildShellController extends GetxController {
         return;
       }
       await _loadMembershipAndDevice();
+      await reconcileAssistanceLifecycle();
       await _loadPendingRequests();
       await _loadActiveSession();
+      _ensureFamilySessionWatch();
       _syncLinkedPollTimer();
       await _loadLocationPreference();
       lastLoadedAt.value = DateTime.now();
@@ -245,6 +274,7 @@ class ChildShellController extends GetxController {
 
     await _ensureIdentityAndSync(loadedDevice, loadedFamily);
     await _loadPolicy(loadedDevice);
+    await _loadRemoteConsents(loadedDevice.id);
     guardian.value = await _readGuardianStatus();
     await _loadLocationPreference();
     await _resumeBackgroundWork();
@@ -255,9 +285,11 @@ class ChildShellController extends GetxController {
     family.value = null;
     device.value = null;
     policy.value = null;
+    remoteConsents.value = DeviceRemoteConsents.unconfigured();
+    consentError.value = null;
     pendingPairings.clear();
-    pendingSessions.clear();
     activeSession.value = null;
+    _stopFamilySessionWatch();
     _stopLinkedPollTimer();
     _session.setActiveFamily(null);
     _session.setActiveDevice(null);
@@ -286,7 +318,7 @@ class ChildShellController extends GetxController {
     }
     if (!_deviceAdmin.isAvailable) return;
     if (stopMicrophone) {
-      await _stopMicrophoneService();
+      await _stopAssistanceServices();
     }
     try {
       await _deviceAdmin.stopLocationTracking();
@@ -300,10 +332,22 @@ class ChildShellController extends GetxController {
     }
   }
 
-  /// Stops the visible microphone foreground service. A stopped enrolment must
-  /// never leave an audio assistance service capturing on this phone.
-  Future<void> _stopMicrophoneService() async {
+  /// Stops visible Audio and Video assistance foreground services.
+  Future<void> _stopAssistanceServices({
+    String? sessionId,
+    SessionKind? kind,
+  }) async {
     if (!_deviceAdmin.isAvailable) return;
+    try {
+      await _deviceAdmin.stopAssistanceService(
+        sessionId: sessionId,
+        kind: kind,
+      );
+      return;
+    } catch (_) {
+      // Fall back to legacy audio stop for test doubles that stub only
+      // stopAudioAssistanceService.
+    }
     try {
       await _deviceAdmin.stopAudioAssistanceService();
     } catch (_) {
@@ -311,10 +355,6 @@ class ChildShellController extends GetxController {
     }
   }
 
-  /// Background read of the newest session this phone still has open.
-  ///
-  /// This is a convenience for the home card, so a network or server failure
-  /// keeps the previous value and never raises the visible error banner.
   Future<void> _loadActiveSession() async {
     final currentFamily = family.value;
     final currentDevice = device.value;
@@ -329,28 +369,169 @@ class ChildShellController extends GetxController {
         currentFamily.id,
         limit: 10,
       );
-      final userId = _session.userId.value;
-      RemoteSession? newest;
-      for (final entry in sessions) {
-        if (entry.status != RemoteSessionStatus.active &&
-            entry.status != RemoteSessionStatus.accepted) {
-          continue;
-        }
-        if (entry.isExpired) continue;
-        if (entry.deviceId != currentDevice.id) continue;
-        if (userId.isNotEmpty && entry.childUserId != userId) continue;
-        if (newest == null ||
-            _sessionStamp(entry).isAfter(_sessionStamp(newest))) {
-          newest = entry;
-        }
-      }
-      activeSession.value = newest;
+      await _processObservedSessions(sessions);
     } catch (_) {
       // Keep the previous value; a transient read cannot prove the session is
       // over, and it is not something the child must act on here.
     } finally {
       _activeSessionInFlight = false;
     }
+  }
+
+  void _ensureFamilySessionWatch() {
+    final currentFamily = family.value;
+    final currentDevice = device.value;
+    if (currentFamily == null || currentDevice == null) {
+      _stopFamilySessionWatch();
+      return;
+    }
+    if (_familySessionsSubscription != null) return;
+    try {
+      _familySessionsSubscription = _remoteSessionRepository
+          .watchFamilySessions(currentFamily.id)
+          .listen(
+            (rows) => unawaited(_processObservedSessions(rows)),
+            onError: (_) {
+              // Polling remains the backup; realtime errors are non-fatal here.
+            },
+          );
+    } catch (_) {
+      // Keep polling active if realtime watch is unstubbed/unavailable.
+    }
+  }
+
+  void _stopFamilySessionWatch() {
+    unawaited(_familySessionsSubscription?.cancel());
+    _familySessionsSubscription = null;
+  }
+
+  Future<void> _processObservedSessions(List<RemoteSession> sessions) async {
+    final currentDevice = device.value;
+    if (currentDevice == null) {
+      activeSession.value = null;
+      return;
+    }
+    final userId = _session.userId.value;
+    final currentRegistry = Get.isRegistered<RemoteSessionRegistry>()
+        ? Get.find<RemoteSessionRegistry>()
+        : null;
+    RemoteSession? newest;
+    for (final entry in sessions) {
+      if (entry.deviceId != currentDevice.id) continue;
+      if (userId.isNotEmpty && entry.childUserId != userId) continue;
+      if (entry.status.isTerminal) {
+        _terminalSessionIds.add(entry.id);
+        if (currentRegistry != null && currentRegistry.sessionId == entry.id) {
+          await _releaseSessionRegistry(sessionId: entry.id);
+        }
+        continue;
+      }
+      // Never auto-start or display legacy un-migrated `requested` sessions
+      // as open child sessions (OD-AV-02.19-01).
+      if (entry.status != RemoteSessionStatus.active &&
+          entry.status != RemoteSessionStatus.accepted) {
+        continue;
+      }
+      if (entry.isExpired) continue;
+      if (_childStoppedSessionIds.contains(entry.id) ||
+          _terminalSessionIds.contains(entry.id) ||
+          pendingChildStopSessionId.value == entry.id) {
+        continue;
+      }
+      if (newest == null ||
+          _sessionStamp(entry).isAfter(_sessionStamp(newest))) {
+        newest = entry;
+      }
+    }
+    activeSession.value = newest;
+    if (newest != null && newest.status == RemoteSessionStatus.accepted) {
+      await _maybeAutoStartForegroundSession(newest);
+    }
+  }
+
+  Future<void> _maybeAutoStartForegroundSession(RemoteSession target) async {
+    if (!isEnrolled || !_connectivity.isOnline.value) return;
+    if (target.status != RemoteSessionStatus.accepted || target.isExpired) {
+      return;
+    }
+    if (_terminalSessionIds.contains(target.id) ||
+        _childStoppedSessionIds.contains(target.id) ||
+        pendingChildStopSessionId.value == target.id ||
+        _autoStartedSessionIds.contains(target.id)) {
+      return;
+    }
+    final consents = remoteConsents.value;
+    if (!consents.isConsented(target.kind)) {
+      return;
+    }
+    final handler = _foregroundSessionStartHandler;
+    if (handler != null) {
+      _autoStartedSessionIds.add(target.id);
+      try {
+        await handler(target);
+      } catch (caught) {
+        actionError.value = AppException.from(caught);
+      }
+      return;
+    }
+    if (!_deviceAdmin.isAvailable) return;
+    if (!Get.isRegistered<RemoteSessionRegistry>()) return;
+    final registry = Get.find<RemoteSessionRegistry>();
+    if (registry.sessionId != null && registry.sessionId != target.id) {
+      return;
+    }
+    if (registry.sessionId == target.id &&
+        (registry.active?.isCaptureActive == true ||
+            registry.active?.isJoining.value == true)) {
+      return;
+    }
+    await refreshCapabilities();
+    final caps = capabilities.value ?? DeviceCapabilities.empty();
+    var notificationsEnabled = caps.notificationsGranted;
+    if (notificationsEnabled) {
+      try {
+        notificationsEnabled = await _deviceAdmin.areNotificationsGranted();
+      } catch (_) {}
+    }
+    final preflight = evaluateModalityConsentPreflight(
+      kind: target.kind,
+      isEnrolled: isEnrolled,
+      isOnline: _connectivity.isOnline.value,
+      nativeAvailable: _deviceAdmin.isAvailable,
+      microphoneGranted: caps.microphoneGranted,
+      cameraGranted: caps.cameraGranted,
+      notificationsEnabled: notificationsEnabled,
+    );
+    if (!preflight.isAllowed) {
+      actionError.value = AppException(
+        preflight.errorCode!,
+        preflight.errorMessage!,
+      );
+      return;
+    }
+    _autoStartedSessionIds.add(target.id);
+    final controller = registry.acquire(
+      sessionId: target.id,
+      role: 'child',
+      create: () => RemoteSessionController(
+        remoteSessionRepository: _remoteSessionRepository,
+        remoteConsentRepository: _remoteConsentRepository,
+        session: _session,
+        deviceAdmin: _deviceAdmin,
+        sessionId: target.id,
+        role: 'child',
+      ),
+    );
+    await controller.load();
+    final loaded = controller.session.value;
+    if (loaded == null ||
+        loaded.status.isTerminal ||
+        loaded.status != RemoteSessionStatus.accepted ||
+        loaded.isExpired ||
+        _childStoppedSessionIds.contains(target.id)) {
+      return;
+    }
+    await controller.join();
   }
 
   static DateTime _sessionStamp(RemoteSession session) =>
@@ -417,27 +598,78 @@ class ChildShellController extends GetxController {
     await _loadActiveSession();
   }
 
-  /// Child-initiated consent withdrawal (Stop sharing).
-  ///
-  /// Only this phone's capture is stopped: the server session belongs to the
-  /// parent and stays open until they end it. The card remains, worded
-  /// truthfully, so the device never pretends the session is over.
+  /// Child Stop sharing: stops local capture immediately, marks the session
+  /// non-revivable locally, and requests server-side termination via
+  /// `child_stop_sharing` (failing closed if backend confirmation is pending).
   Future<void> stopActiveSession() async {
     final current = activeSession.value;
     if (current == null || isStoppingActiveSession.value) return;
     isStoppingActiveSession.value = true;
     actionError.value = null;
     actionMessage.value = null;
+    _childStoppedSessionIds.add(current.id);
+    pendingChildStopSessionId.value = current.id;
     try {
-      await _stopMicrophoneService();
+      await _stopAssistanceServices(sessionId: current.id, kind: current.kind);
       await _releaseSessionRegistry(sessionId: current.id);
-      actionMessage.value =
-          'Sharing stopped. Camera and microphone were released on this phone. '
-          'The session stays open until your guardian ends it.';
+      final confirmed = await _confirmChildStopOnServer(current.id);
+      if (confirmed) {
+        _terminalSessionIds.add(current.id);
+        try {
+          if (_deviceAdmin.isAvailable) {
+            await _deviceAdmin.acknowledgeChildStop(
+              sessionId: current.id,
+              generation: _highestNativeGeneration,
+            );
+          }
+        } catch (_) {}
+        if (pendingChildStopSessionId.value == current.id) {
+          pendingChildStopSessionId.value = null;
+        }
+        activeSession.value = null;
+        actionMessage.value = 'Sharing stopped. Assistance session ended.';
+      } else {
+        actionError.value = const AppException(
+          AppErrorCodes.network,
+          'Sharing stopped on this phone, but the server could not yet confirm '
+          'ending the session.',
+        );
+      }
     } finally {
       isStoppingActiveSession.value = false;
     }
     await _loadActiveSession();
+  }
+
+  Future<void> _stopMatchingActiveModality(SessionKind kind) async {
+    final active = activeSession.value;
+    String? matchingSessionId;
+    if (active != null && active.kind == kind) {
+      matchingSessionId = active.id;
+    } else if (Get.isRegistered<RemoteSessionRegistry>()) {
+      final reg = Get.find<RemoteSessionRegistry>();
+      if (reg.active?.session.value?.kind == kind) {
+        matchingSessionId = reg.sessionId;
+      }
+    }
+    if (matchingSessionId != null) {
+      _childStoppedSessionIds.add(matchingSessionId);
+      pendingChildStopSessionId.value = matchingSessionId;
+    }
+    await _stopAssistanceServices(sessionId: matchingSessionId, kind: kind);
+    if (matchingSessionId != null) {
+      await _releaseSessionRegistry(sessionId: matchingSessionId);
+      final confirmed = await _confirmChildStopOnServer(matchingSessionId);
+      if (confirmed) {
+        _terminalSessionIds.add(matchingSessionId);
+        if (pendingChildStopSessionId.value == matchingSessionId) {
+          pendingChildStopSessionId.value = null;
+        }
+        if (activeSession.value?.id == matchingSessionId) {
+          activeSession.value = null;
+        }
+      }
+    }
   }
 
   /// Best effort: drops the app-scoped session controller so no capture engine
@@ -669,35 +901,13 @@ class ChildShellController extends GetxController {
     if (_pendingRequestsInFlight) return;
     _pendingRequestsInFlight = true;
     try {
-      AppException? pairingFailure;
-      AppException? sessionFailure;
-      try {
-        final requests = await _pairingRepository.fetchPendingForChild();
-        pendingPairings.assignAll(
-          requests.where((request) => request.isPending),
-        );
-      } catch (caught) {
-        pairingFailure = AppException.from(caught);
-      }
-      try {
-        final sessions = await _remoteSessionRepository.fetchPendingForChild();
-        pendingSessions.assignAll(
-          sessions.where(
-            (session) =>
-                session.status == RemoteSessionStatus.requested &&
-                !session.isExpired,
-          ),
-        );
-      } catch (caught) {
-        sessionFailure = AppException.from(caught);
-      }
-      if (pairingFailure != null && sessionFailure != null) {
-        pendingError.value = pairingFailure;
-      } else if (pairingFailure != null || sessionFailure != null) {
-        pendingError.value = pairingFailure ?? sessionFailure;
-      } else {
-        pendingError.value = null;
-      }
+      final requests = await _pairingRepository.fetchPendingForChild();
+      pendingPairings.assignAll(
+        requests.where((request) => request.isPending),
+      );
+      pendingError.value = null;
+    } catch (caught) {
+      pendingError.value = AppException.from(caught);
     } finally {
       _pendingRequestsInFlight = false;
     }
@@ -727,15 +937,144 @@ class ChildShellController extends GetxController {
           lastPollAt: previous?.lastPollAt,
           queuedCommands: previous?.queuedCommands ?? 0,
         );
-      } else if (type == 'command') {
+        return;
+      }
+      if (type == 'command') {
         final commandType = event['commandType']?.toString();
         final status = event['status']?.toString();
         if (status == 'succeeded' &&
             (commandType == 'apply_policy' || commandType == 'sync_policy')) {
           unawaited(refreshPolicy());
         }
+        return;
+      }
+
+      final parsed = AssistanceNativeEvent.tryParse(event);
+      if (parsed == null) return;
+      if (parsed.generation > 0 && parsed.generation < _highestNativeGeneration) {
+        return;
+      }
+      if (parsed.generation > _highestNativeGeneration) {
+        _highestNativeGeneration = parsed.generation;
+      }
+      final dedupeKey =
+          '${parsed.type.name}:${parsed.kind.wireName}:${parsed.generation}:${parsed.sessionId ?? ''}:${parsed.reason ?? ''}';
+      if (!_handledAssistanceEventKeys.add(dedupeKey)) return;
+
+      if (parsed.type == AssistanceNativeEventType.stopped &&
+          parsed.requiresServerTermination &&
+          parsed.sessionId != null) {
+        unawaited(_enqueueChildStopHandling(parsed));
       }
     });
+  }
+
+  Future<void> _enqueueChildStopHandling(AssistanceNativeEvent event) async {
+    final prior = _childStopInFlight;
+    final future = () async {
+      if (prior != null) await prior;
+      await _handleAppLifetimeChildStop(event);
+    }();
+    _childStopInFlight = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_childStopInFlight, future)) {
+        _childStopInFlight = null;
+      }
+    }
+  }
+
+  /// App-lifetime Child Stop handler independent of route-mounted session UI.
+  Future<void> _handleAppLifetimeChildStop(AssistanceNativeEvent event) async {
+    final sid = event.sessionId;
+    if (sid == null || sid.isEmpty) return;
+    _childStoppedSessionIds.add(sid);
+    pendingChildStopSessionId.value = sid;
+    await _releaseSessionRegistry(sessionId: sid);
+    await _stopAssistanceServices(sessionId: sid, kind: event.kind);
+    await _reconcilePendingChildStop(
+      sessionId: sid,
+      generation: event.generation,
+    );
+  }
+
+  Future<void> reconcileAssistanceLifecycle() async {
+    if (!_deviceAdmin.isAvailable) return;
+    AssistanceServiceStatus? status;
+    try {
+      status = await _deviceAdmin.getAssistanceStatus();
+    } catch (_) {
+      status = null;
+    }
+    if (status == null) return;
+    if (status.hasPendingChildStop) {
+      pendingChildStopSessionId.value = status.pendingChildStopSessionId;
+      await _reconcilePendingChildStop(
+        sessionId: status.pendingChildStopSessionId!,
+        generation: status.pendingChildStopGeneration,
+      );
+    }
+    if (!status.isRunning && Get.isRegistered<RemoteSessionRegistry>()) {
+      final registry = Get.find<RemoteSessionRegistry>();
+      if (registry.role == 'child' && registry.active != null) {
+        await registry.releaseActive();
+      }
+    }
+  }
+
+  Future<bool> _confirmChildStopOnServer(String sessionId) async {
+    final handler = _childStopSharingHandler;
+    if (handler != null) {
+      try {
+        return await handler(sessionId);
+      } catch (_) {
+        return false;
+      }
+    }
+    try {
+      final stopped = await _remoteSessionRepository.childStopSharing(
+        sessionId: sessionId,
+      );
+      if (stopped.status.isTerminal) {
+        return true;
+      }
+    } catch (_) {
+      // Fall back to reading server row below in case a server lease/watchdog
+      // already terminated it.
+    }
+    try {
+      final serverRow = await _remoteSessionRepository.fetchById(sessionId);
+      if (serverRow != null && serverRow.status.isTerminal) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  Future<void> _reconcilePendingChildStop({
+    required String sessionId,
+    required int generation,
+  }) async {
+    _childStoppedSessionIds.add(sessionId);
+    final serverConfirmed = await _confirmChildStopOnServer(sessionId);
+    if (!serverConfirmed) {
+      // Fail closed: keep pendingChildStop intact until server confirms or lease expires.
+      return;
+    }
+    _terminalSessionIds.add(sessionId);
+    try {
+      await _deviceAdmin.acknowledgeChildStop(
+        sessionId: sessionId,
+        generation: generation,
+      );
+    } catch (_) {
+      // Best effort acknowledgement.
+    }
+    if (pendingChildStopSessionId.value == sessionId) {
+      pendingChildStopSessionId.value = null;
+    }
+    await _loadActiveSession();
   }
 
   Future<void> refreshPolicy() async {
@@ -833,6 +1172,141 @@ class ChildShellController extends GetxController {
       await refreshCapabilities();
     } catch (caught) {
       actionError.value = AppException.from(caught);
+    }
+  }
+
+  Future<void> _loadRemoteConsents(String deviceId) async {
+    final repo = _remoteConsentRepository;
+    if (repo == null) {
+      remoteConsents.value = DeviceRemoteConsents.error(
+        message: 'Consent service is unavailable; both options stay off.',
+        deviceId: deviceId,
+      );
+      consentError.value = null;
+      return;
+    }
+    try {
+      final fetched = await repo.fetchForDevice(deviceId);
+      remoteConsents.value = fetched;
+      consentError.value = fetched.error == null
+          ? null
+          : AppException('consent_error', fetched.error!);
+    } catch (caught) {
+      final failure = AppException.from(caught);
+      remoteConsents.value = DeviceRemoteConsents.error(
+        message: failure.message,
+        deviceId: deviceId,
+      );
+      consentError.value = failure;
+    }
+  }
+
+  /// Updates persistent [kind] consent independently on behalf of the Child.
+  ///
+  /// Fails closed when offline, unlinked, missing required OS/notification
+  /// permissions, or when the backend consent service is unavailable.
+  Future<bool> setAssistanceConsent({
+    required SessionKind kind,
+    required bool enabled,
+  }) async {
+    final busy = kind == SessionKind.audio
+        ? isUpdatingAudioConsent
+        : isUpdatingVideoConsent;
+    if (busy.value) return false;
+    actionError.value = null;
+    actionMessage.value = null;
+    consentError.value = null;
+    final currentDevice = device.value;
+    if (currentDevice == null || !isEnrolled) {
+      const failure = AppException(
+        AppErrorCodes.validation,
+        'Link and register this phone before changing assistance consent.',
+      );
+      consentError.value = failure;
+      actionError.value = failure;
+      return false;
+    }
+    final repo = _remoteConsentRepository;
+    if (repo == null) {
+      const failure = AppException(
+        AppErrorCodes.unsupported,
+        'Assistance consent service is not available yet; access stays off.',
+      );
+      consentError.value = failure;
+      actionError.value = failure;
+      return false;
+    }
+    busy.value = true;
+    try {
+      if (!enabled) {
+        await _stopMatchingActiveModality(kind);
+      }
+      if (enabled) {
+        if (_deviceAdmin.isAvailable && _connectivity.isOnline.value) {
+          await _deviceAdmin.requestPermissions(
+            microphone: true,
+            camera: kind == SessionKind.video,
+            notifications: true,
+          );
+          await refreshCapabilities();
+        }
+        final caps = capabilities.value ?? DeviceCapabilities.empty();
+        var notificationsEnabled = caps.notificationsGranted;
+        if (notificationsEnabled && _deviceAdmin.isAvailable) {
+          try {
+            notificationsEnabled = await _deviceAdmin.areNotificationsGranted();
+          } catch (_) {
+            // Fall back to capabilities snapshot if method unavailable.
+          }
+        }
+        final preflight = evaluateModalityConsentPreflight(
+          kind: kind,
+          isEnrolled: isEnrolled,
+          isOnline: _connectivity.isOnline.value,
+          nativeAvailable: _deviceAdmin.isAvailable,
+          microphoneGranted: caps.microphoneGranted,
+          cameraGranted: caps.cameraGranted,
+          notificationsEnabled: notificationsEnabled,
+        );
+        if (!preflight.isAllowed) {
+          final failure = AppException(
+            preflight.errorCode!,
+            preflight.errorMessage!,
+          );
+          consentError.value = failure;
+          actionError.value = failure;
+          return false;
+        }
+      } else if (!_connectivity.isOnline.value) {
+        final offline = AppException.network();
+        consentError.value = offline;
+        actionError.value = offline;
+        return false;
+      }
+
+      final updated = await repo.setModalityConsent(
+        deviceId: currentDevice.id,
+        kind: kind,
+        enabled: enabled,
+      );
+      remoteConsents.value = updated;
+      if (updated.error != null) {
+        final failure = AppException('consent_error', updated.error!);
+        consentError.value = failure;
+        actionError.value = failure;
+        return false;
+      }
+      actionMessage.value = enabled
+          ? '${kind.label} consent turned on.'
+          : '${kind.label} consent turned off.';
+      return true;
+    } catch (caught) {
+      final failure = AppException.from(caught);
+      consentError.value = failure;
+      actionError.value = failure;
+      return false;
+    } finally {
+      busy.value = false;
     }
   }
 
@@ -1031,7 +1505,7 @@ class ChildShellController extends GetxController {
       // Stop capture before the link is removed. Ending the server session is
       // the server's job: unlink_child ends it with member_unlinked, and a
       // child is not authorized to end a parent's session.
-      await _stopMicrophoneService();
+      await _stopAssistanceServices();
       await _releaseSessionRegistry();
       await _pairingRepository.unlink(
         familyId: currentFamily.id,
@@ -1074,7 +1548,7 @@ class ChildShellController extends GetxController {
     actionError.value = null;
     // Stop local capture before the credentials are cleared. The server session
     // stays open (only the parent ends it); the guardian sees the media stop.
-    await _stopMicrophoneService();
+    await _stopAssistanceServices();
     await _releaseSessionRegistry();
     try {
       await _authRepository.signOut();
@@ -1113,6 +1587,7 @@ class ChildShellController extends GetxController {
 
   @override
   void onClose() {
+    _stopFamilySessionWatch();
     _stopLinkedPollTimer();
     unawaited(_eventSubscription?.cancel());
     _eventSubscription = null;

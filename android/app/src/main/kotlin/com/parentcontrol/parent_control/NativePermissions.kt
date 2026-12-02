@@ -2,10 +2,12 @@ package com.parentcontrol.parent_control
 
 import android.Manifest
 import android.app.AppOpsManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 object NativePermissions {
@@ -26,10 +28,55 @@ object NativePermissions {
         return granted(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
     }
 
-    fun hasNotifications(context: Context): Boolean {
+    fun hasPostNotificationsPermission(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return granted(context, Manifest.permission.POST_NOTIFICATIONS)
     }
+
+    /**
+     * Pure evaluator for OD-D07-02 notification preflight across API 30-37:
+     * requires app-level notification toggle, API 33+ POST_NOTIFICATIONS, and
+     * an enabled notification channel (if created) before FGS startup.
+     */
+    fun evaluateNotificationAccess(
+        sdkInt: Int,
+        notificationsEnabled: Boolean,
+        postNotificationsGranted: Boolean,
+        channelImportance: Int? = null
+    ): Boolean {
+        if (!notificationsEnabled) return false
+        if (sdkInt >= Build.VERSION_CODES.TIRAMISU && !postNotificationsGranted) return false
+        if (sdkInt >= Build.VERSION_CODES.O && channelImportance == NotificationManager.IMPORTANCE_NONE) {
+            return false
+        }
+        return true
+    }
+
+    fun areNotificationsEnabledForFgs(context: Context, channelId: String? = null): Boolean {
+        val notificationsEnabled = try {
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
+        } catch (_: Exception) {
+            false
+        }
+        val channelImportance = if (channelId != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                manager?.getNotificationChannel(channelId)?.importance
+            } catch (_: Exception) {
+                null
+            }
+        } else {
+            null
+        }
+        return evaluateNotificationAccess(
+            sdkInt = Build.VERSION.SDK_INT,
+            notificationsEnabled = notificationsEnabled,
+            postNotificationsGranted = hasPostNotificationsPermission(context),
+            channelImportance = channelImportance
+        )
+    }
+
+    fun hasNotifications(context: Context): Boolean = areNotificationsEnabledForFgs(context)
 
     fun hasUsageAccess(context: Context): Boolean {
         return try {

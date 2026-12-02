@@ -7,7 +7,145 @@ import 'package:get/get.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/utils/json_utils.dart';
 import '../models/device.dart';
+import '../models/remote_session.dart';
 import '../models/telemetry.dart';
+
+enum AssistanceNativeEventType { started, startFailed, stopped, detached }
+
+/// Validated native assistance event matching the D07/D08 contract.
+class AssistanceNativeEvent {
+  const AssistanceNativeEvent({
+    required this.type,
+    required this.kind,
+    required this.generation,
+    required this.requiresServerTermination,
+    this.sessionId,
+    this.reason,
+  });
+
+  final AssistanceNativeEventType type;
+  final SessionKind kind;
+  final int generation;
+  final bool requiresServerTermination;
+  final String? sessionId;
+  final String? reason;
+
+  static AssistanceNativeEvent? tryParse(Map<String, dynamic> raw) {
+    final rawType = jsonString(raw['type']) ?? '';
+    final bool isLegacyAudio = rawType.startsWith('audio_assistance_');
+    final AssistanceNativeEventType? type = switch (rawType) {
+      'assistance_started' ||
+      'audio_assistance_started' => AssistanceNativeEventType.started,
+      'assistance_start_failed' ||
+      'audio_assistance_start_failed' => AssistanceNativeEventType.startFailed,
+      'assistance_stopped' ||
+      'audio_assistance_stopped' => AssistanceNativeEventType.stopped,
+      'assistance_detached' ||
+      'audio_assistance_detached' => AssistanceNativeEventType.detached,
+      _ => null,
+    };
+    if (type == null) return null;
+
+    final rawKind = jsonString(raw['kind'])?.trim().toLowerCase();
+    final SessionKind? kind = switch (rawKind) {
+      'audio' => SessionKind.audio,
+      'video' => SessionKind.video,
+      null || '' => isLegacyAudio ? SessionKind.audio : null,
+      _ => null,
+    };
+    if (kind == null) return null;
+
+    final sessionId = jsonString(raw['sessionId'])?.trim();
+    final reason = jsonString(raw['reason'])?.trim();
+    final generation = jsonIntOr(raw['generation'], 0);
+    if (generation < 0) return null;
+
+    final requiresServerTermination =
+        raw['requiresServerTermination'] is bool
+            ? raw['requiresServerTermination'] as bool
+            : (type == AssistanceNativeEventType.stopped &&
+                  reason == 'child_stopped');
+
+    // Canonical Stop requiring server termination must always name a sessionId.
+    if (requiresServerTermination && (sessionId == null || sessionId.isEmpty)) {
+      return null;
+    }
+
+    return AssistanceNativeEvent(
+      type: type,
+      kind: kind,
+      generation: generation,
+      requiresServerTermination: requiresServerTermination,
+      sessionId: (sessionId == null || sessionId.isEmpty) ? null : sessionId,
+      reason: (reason == null || reason.isEmpty) ? null : reason,
+    );
+  }
+}
+
+class AssistanceServiceStatus {
+  const AssistanceServiceStatus({
+    required this.isRunning,
+    this.activeSessionId,
+    this.activeKind,
+    this.generation = 0,
+    this.lastError,
+    this.captureHealthy = false,
+    this.captureHeartbeatAgeMs,
+    this.pendingChildStopSessionId,
+    this.pendingChildStopKind,
+    this.pendingChildStopGeneration = 0,
+  });
+
+  final bool isRunning;
+  final String? activeSessionId;
+  final SessionKind? activeKind;
+  final int generation;
+  final String? lastError;
+  final bool captureHealthy;
+  final int? captureHeartbeatAgeMs;
+  final String? pendingChildStopSessionId;
+  final SessionKind? pendingChildStopKind;
+  final int pendingChildStopGeneration;
+
+  bool get hasPendingChildStop =>
+      pendingChildStopSessionId != null &&
+      pendingChildStopSessionId!.isNotEmpty;
+
+  factory AssistanceServiceStatus.fromJson(Map<String, dynamic> map) {
+    final activeKindRaw = jsonString(map['activeKind'])?.toLowerCase();
+    final pendingKindRaw = jsonString(map['pendingChildStopKind'])?.toLowerCase();
+    return AssistanceServiceStatus(
+      isRunning: jsonBoolOr(map['isRunning']),
+      activeSessionId: _nonEmptyOrNull(jsonString(map['activeSessionId'])),
+      activeKind: switch (activeKindRaw) {
+        'audio' => SessionKind.audio,
+        'video' => SessionKind.video,
+        _ => null,
+      },
+      generation: jsonIntOr(map['generation'], 0),
+      lastError: _nonEmptyOrNull(jsonString(map['lastError'])),
+      captureHealthy: jsonBoolOr(map['captureHealthy']),
+      captureHeartbeatAgeMs: jsonInt(map['captureHeartbeatAgeMs']),
+      pendingChildStopSessionId: _nonEmptyOrNull(
+        jsonString(map['pendingChildStopSessionId']),
+      ),
+      pendingChildStopKind: switch (pendingKindRaw) {
+        'audio' => SessionKind.audio,
+        'video' => SessionKind.video,
+        _ => null,
+      },
+      pendingChildStopGeneration: jsonIntOr(
+        map['pendingChildStopGeneration'],
+        0,
+      ),
+    );
+  }
+
+  static String? _nonEmptyOrNull(String? value) {
+    final trimmed = value?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+}
 
 /// Typed wrapper around the Android platform channel.
 ///
@@ -35,6 +173,11 @@ class DeviceAdminService extends GetxService {
     return _eventStream ??=
         _events.receiveBroadcastStream().map((event) => jsonMap(event));
   }
+
+  Stream<AssistanceNativeEvent> get assistanceEvents => events
+      .map(AssistanceNativeEvent.tryParse)
+      .where((event) => event != null)
+      .cast<AssistanceNativeEvent>();
 
   Future<DeviceCapabilities> getCapabilities() async {
     final result = await _invokeMap('getCapabilities');
@@ -107,6 +250,138 @@ class DeviceAdminService extends GetxService {
 
   Future<bool> stopGuardianService() async =>
       await _invoke<bool>('stopGuardianService') ?? false;
+
+  Future<bool> startAssistanceService({
+    required String sessionId,
+    required SessionKind kind,
+  }) async {
+    if (!isAvailable) {
+      if (kind == SessionKind.audio) {
+        return startAudioAssistanceService(sessionId: sessionId);
+      }
+      return false;
+    }
+    try {
+      final result = await _channel.invokeMethod<bool>('startAssistanceService', {
+        'sessionId': sessionId,
+        'kind': kind.wireName,
+      });
+      return result ?? false;
+    } on MissingPluginException {
+      if (kind == SessionKind.audio) {
+        return startAudioAssistanceService(sessionId: sessionId);
+      }
+      return false;
+    } on PlatformException catch (error) {
+      throw AppException.native(
+        error.message ?? 'The device could not complete this operation.',
+        error,
+      );
+    }
+  }
+
+  Future<bool> stopAssistanceService({
+    String? sessionId,
+    SessionKind? kind,
+  }) async {
+    if (!isAvailable) {
+      return stopAudioAssistanceService();
+    }
+    try {
+      final result = await _channel.invokeMethod<bool>('stopAssistanceService', {
+        'sessionId': ?sessionId,
+        'kind': ?kind?.wireName,
+      });
+      return result ?? false;
+    } on MissingPluginException {
+      return stopAudioAssistanceService();
+    } on PlatformException catch (error) {
+      throw AppException.native(
+        error.message ?? 'The device could not complete this operation.',
+        error,
+      );
+    }
+  }
+
+  Future<bool> notifyCaptureHeartbeat({
+    required String sessionId,
+    required SessionKind kind,
+    required int generation,
+    int? sequence,
+    bool? audioTrackLive,
+    bool? videoTrackLive,
+    bool invalidate = false,
+  }) async {
+    if (!isAvailable) {
+      if (kind == SessionKind.audio) {
+        return notifyAudioCaptureHeartbeat(sessionId: sessionId);
+      }
+      return false;
+    }
+    try {
+      return await _channel.invokeMethod<bool>('notifyCaptureHeartbeat', {
+            'sessionId': sessionId,
+            'kind': kind.wireName,
+            'generation': generation,
+            'sequence': ?sequence,
+            'audioTrackLive': ?audioTrackLive,
+            'videoTrackLive': ?videoTrackLive,
+            'invalidate': invalidate,
+          }) ??
+          false;
+    } on MissingPluginException {
+      if (kind == SessionKind.audio) {
+        return notifyAudioCaptureHeartbeat(sessionId: sessionId);
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Immediately invalidates native capture heartbeat eligibility on explicit
+  /// required-track loss so Android stops the foreground service with
+  /// `REASON_CAPTURE_LOST` without waiting for the 45s watchdog.
+  Future<bool> invalidateCaptureHeartbeat({
+    required String sessionId,
+    required SessionKind kind,
+    required int generation,
+    required int sequence,
+    required bool audioTrackLive,
+    bool? videoTrackLive,
+  }) async {
+    if (!isAvailable) return false;
+    try {
+      return await _channel.invokeMethod<bool>('notifyCaptureHeartbeat', {
+            'sessionId': sessionId,
+            'kind': kind.wireName,
+            'generation': generation,
+            'sequence': sequence,
+            'audioTrackLive': audioTrackLive,
+            'videoTrackLive': ?videoTrackLive,
+            'invalidate': true,
+          }) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<AssistanceServiceStatus?> getAssistanceStatus() async {
+    final map = await _invokeMap('getAssistanceStatus');
+    if (map == null) return null;
+    return AssistanceServiceStatus.fromJson(map);
+  }
+
+  Future<bool> acknowledgeChildStop({
+    required String sessionId,
+    required int generation,
+  }) async =>
+      await _invoke<bool>('acknowledgeChildStop', {
+        'sessionId': sessionId,
+        'generation': generation,
+      }) ??
+      false;
 
   Future<bool> startAudioAssistanceService({required String sessionId}) async =>
       await _invoke<bool>('startAudioAssistanceService', {'sessionId': sessionId}) ??

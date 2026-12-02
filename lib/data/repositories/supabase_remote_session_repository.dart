@@ -4,15 +4,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/utils/json_utils.dart';
+import '../models/remote_consent.dart';
 import '../models/remote_session.dart';
 import '../services/edge_api.dart';
 import '../services/supabase_service.dart';
 import 'repository_contracts.dart';
 
-/// Assistance sessions. Status transitions are always driven by the
-/// `remote-session` Edge Function response (or a Realtime row); this
-/// repository never advances a session locally.
-class SupabaseRemoteSessionRepository implements RemoteSessionRepository {
+/// Assistance sessions and persistent modality consent adapter. Status
+/// transitions and consent writes are always driven by server responses; this
+/// repository fails closed when backend support is unavailable.
+class SupabaseRemoteSessionRepository
+    implements RemoteSessionRepository, RemoteConsentRepository {
   SupabaseRemoteSessionRepository({
     required this._supabase,
     required this._edgeApi,
@@ -25,6 +27,58 @@ class SupabaseRemoteSessionRepository implements RemoteSessionRepository {
       '*, devices(display_name), '
       'parent_profile:profiles!parent_user_id(display_name), '
       'child_profile:profiles!child_user_id(display_name)';
+
+  @override
+  Future<DeviceRemoteConsents> fetchForDevice(String deviceId) async {
+    try {
+      final data = await _edgeApi.invokeMap(
+        'remote-session',
+        action: 'device_consents',
+        body: {'device_id': deviceId},
+      );
+      return DeviceRemoteConsents.fromWire(
+        data,
+        fallbackDeviceId: deviceId,
+      );
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      throw _mapError(
+        error,
+        'Assistance consent state is unavailable on the server.',
+      );
+    }
+  }
+
+  @override
+  Future<DeviceRemoteConsents> setModalityConsent({
+    required String deviceId,
+    required SessionKind kind,
+    required bool enabled,
+  }) async {
+    try {
+      final data = await _edgeApi.invokeMap(
+        'remote-session',
+        action: 'set_consent',
+        body: {
+          'device_id': deviceId,
+          'kind': kind.wireName,
+          'enabled': enabled,
+        },
+      );
+      return DeviceRemoteConsents.fromWire(
+        data,
+        fallbackDeviceId: deviceId,
+      );
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      throw _mapError(
+        error,
+        'Assistance consent could not be saved on the server.',
+      );
+    }
+  }
 
   @override
   Future<RemoteSession> request({
@@ -133,6 +187,77 @@ class SupabaseRemoteSessionRepository implements RemoteSessionRepository {
       rethrow;
     } catch (error) {
       throw _mapError(error, 'The assistance session could not be started.');
+    }
+  }
+
+  @override
+  Future<RemoteSession> renew({required String sessionId}) async {
+    try {
+      final data = await _edgeApi.invokeMap(
+        'remote-session',
+        action: 'renew',
+        body: {'session_id': sessionId},
+      );
+      return RemoteSession.fromJson(_normalizeSession(data));
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      throw _mapError(
+        error,
+        'The assistance session lease could not be renewed.',
+      );
+    }
+  }
+
+  @override
+  Future<RemoteSession> childStopSharing({required String sessionId}) async {
+    try {
+      final data = await _edgeApi.invokeMap(
+        'remote-session',
+        action: 'child_stop_sharing',
+        body: {'session_id': sessionId},
+      );
+      return RemoteSession.fromJson(_normalizeSession(data));
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      throw _mapError(
+        error,
+        'Stopping assistance sharing could not be confirmed by the server.',
+      );
+    }
+  }
+
+  @override
+  Future<RemoteSession> sendChildHeartbeat({
+    required String sessionId,
+    required int sequence,
+    required int generation,
+    required SessionKind kind,
+    required bool audioHealthy,
+    bool? videoHealthy,
+  }) async {
+    try {
+      final data = await _edgeApi.invokeMap(
+        'remote-session',
+        action: 'child_heartbeat',
+        body: withoutNulls({
+          'session_id': sessionId,
+          'sequence': sequence,
+          'generation': generation,
+          'kind': kind.wireName,
+          'audio_healthy': audioHealthy,
+          'video_healthy': videoHealthy,
+        }),
+      );
+      return RemoteSession.fromJson(_normalizeSession(data));
+    } on AppException {
+      rethrow;
+    } catch (error) {
+      throw _mapError(
+        error,
+        'Child capture heartbeat could not be confirmed by the server.',
+      );
     }
   }
 

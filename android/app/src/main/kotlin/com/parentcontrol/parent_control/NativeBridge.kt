@@ -144,12 +144,64 @@ class NativeBridge private constructor(
                 "startLocationTracking" -> result.success(startLocationTracking(call))
                 "stopLocationTracking" -> result.success(stopLocationTracking())
                 "getDailyUsage" -> dailyUsage(call, result)
+                "startAssistanceService" -> {
+                    val sessionId = stringArgument(call, "sessionId")
+                    val kind = AssistanceFgsCoordinator.ModalityKind.fromWire(stringArgument(call, "kind"))
+                    val started = when (kind) {
+                        AssistanceFgsCoordinator.ModalityKind.AUDIO -> AudioAssistanceService.start(context, sessionId)
+                        AssistanceFgsCoordinator.ModalityKind.VIDEO -> VideoAssistanceService.start(context, sessionId)
+                        null -> false
+                    }
+                    result.success(started)
+                }
+                "stopAssistanceService" -> {
+                    val kind = AssistanceFgsCoordinator.ModalityKind.fromWire(stringArgument(call, "kind"))
+                    when (kind) {
+                        AssistanceFgsCoordinator.ModalityKind.AUDIO -> AudioAssistanceService.stop(context)
+                        AssistanceFgsCoordinator.ModalityKind.VIDEO -> VideoAssistanceService.stop(context)
+                        null -> AssistanceFgsCoordinator.stopAll(context)
+                    }
+                    result.success(true)
+                }
+                "getAssistanceStatus" ->
+                    result.success(AssistanceFgsCoordinator.statusSnapshot(context))
+                "notifyCaptureHeartbeat" -> {
+                    val sessionId = stringArgument(call, "sessionId")
+                    val kind = AssistanceFgsCoordinator.ModalityKind.fromWire(stringArgument(call, "kind"))
+                    val generation = longArgument(call, "generation")
+                    val sequence = longArgument(call, "sequence")
+                    val audioTrackLive = nullableBoolArgument(call, "audioTrackLive")
+                    val videoTrackLive = nullableBoolArgument(call, "videoTrackLive")
+                    val invalidate = boolArgument(call, "invalidate")
+                    result.success(
+                        AssistanceFgsCoordinator.noteCaptureHeartbeat(
+                            sessionId = sessionId,
+                            kind = kind,
+                            generation = generation,
+                            sequence = sequence,
+                            audioTrackLive = audioTrackLive,
+                            videoTrackLive = videoTrackLive,
+                            invalidate = invalidate
+                        )
+                    )
+                }
+                "acknowledgeChildStop" -> {
+                    val sessionId = stringArgument(call, "sessionId")
+                    val generation = longArgument(call, "generation")
+                    result.success(
+                        AssistanceFgsCoordinator.acknowledgeChildStop(
+                            context = context,
+                            sessionId = sessionId,
+                            generation = generation
+                        )
+                    )
+                }
                 "startAudioAssistanceService" -> {
                     val sessionId = stringArgument(call, "sessionId")
                     result.success(AudioAssistanceService.start(context, sessionId))
                 }
                 "stopAudioAssistanceService" -> {
-                    AudioAssistanceService.stop(context)
+                    AssistanceFgsCoordinator.stopAll(context)
                     result.success(true)
                 }
                 "getAudioAssistanceStatus" -> result.success(audioAssistanceStatus())
@@ -158,7 +210,7 @@ class NativeBridge private constructor(
                     result.success(AudioAssistanceService.noteCaptureHeartbeat(sessionId))
                 }
                 "areNotificationsGranted" ->
-                    result.success(NativePermissions.hasNotifications(context))
+                    result.success(NativePermissions.areNotificationsEnabledForFgs(context))
                 "isMicrophoneOneTimeGrant" -> result.success(microphoneOneTimeGrant())
                 else -> result.notImplemented()
             }
@@ -292,13 +344,8 @@ class NativeBridge private constructor(
      * null after a successful start. `captureHealthy` is true only while the
      * Dart isolate keeps confirming that microphone capture still runs.
      */
-    private fun audioAssistanceStatus(): Map<String, Any?> = mapOf(
-        "isRunning" to AudioAssistanceService.isRunning,
-        "activeSessionId" to AudioAssistanceService.activeSessionId,
-        "lastError" to AudioAssistanceService.lastError,
-        "captureHealthy" to AudioAssistanceService.isCaptureHealthy,
-        "captureHeartbeatAgeMs" to AudioAssistanceService.captureHeartbeatAgeMs
-    )
+    private fun audioAssistanceStatus(): Map<String, Any?> =
+        AssistanceFgsCoordinator.statusSnapshot(context)
 
     /**
      * Best-effort one-time grant probe for RECORD_AUDIO.
@@ -381,6 +428,7 @@ class NativeBridge private constructor(
     private fun clearBackgroundSync(): Boolean {
         val secureStore = store ?: return true
         secureStore.setShouldRunGuardian(false)
+        AssistanceFgsCoordinator.stopAll(context)
         GuardianService.stop(context)
         LocationTrackingService.stop(context)
         val restored = applier?.restoreAll()
@@ -626,6 +674,9 @@ class NativeBridge private constructor(
 
     private fun boolArgument(call: MethodCall, key: String): Boolean =
         call.argument<Any?>(key) as? Boolean ?: false
+
+    private fun nullableBoolArgument(call: MethodCall, key: String): Boolean? =
+        call.argument<Any?>(key) as? Boolean
 
     private fun intArgument(call: MethodCall, key: String): Int? =
         (call.argument<Any?>(key) as? Number)?.toInt()

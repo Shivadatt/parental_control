@@ -10,19 +10,28 @@ class DeviceHttpException(
     val statusCode: Int = 0
 ) : IOException(message)
 
+data class DeviceHttpResponse(
+    val statusCode: Int,
+    val serverDateEpochMs: Long?,
+    val data: JSONObject
+)
+
 /**
  * Minimal device-authenticated Edge Function client for background work.
  * Only HTTPS is accepted. Credentials are sent in headers and never logged.
  */
 class DeviceHttpClient(private val config: SyncConfig) {
-    fun post(function: String, body: JSONObject): JSONObject {
+    fun post(function: String, body: JSONObject): JSONObject =
+        postDetailed(function, body).data
+
+    fun postDetailed(function: String, body: JSONObject): DeviceHttpResponse {
         val base = config.supabaseUrl.trim().trimEnd('/')
         if (!base.startsWith("https://", ignoreCase = true)) {
             throw DeviceHttpException("Background sync requires an HTTPS backend.")
         }
         val url = try {
             URL("$base/functions/v1/$function")
-        } catch (error: Exception) {
+        } catch (_: Exception) {
             throw DeviceHttpException("The backend URL is invalid.")
         }
         if (!url.protocol.equals("https", ignoreCase = true)) {
@@ -50,6 +59,7 @@ class DeviceHttpClient(private val config: SyncConfig) {
             }
 
             val status = connection.responseCode
+            val serverDate = connection.getHeaderFieldDate("Date", -1L).takeIf { it > 0L }
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
             if (status !in 200..299) {
@@ -66,7 +76,13 @@ class DeviceHttpClient(private val config: SyncConfig) {
                     ?: "The server rejected the request."
                 throw DeviceHttpException(message.take(300), status)
             }
-            return envelope.optJSONObject("data") ?: JSONObject()
+            val data = envelope.optJSONObject("data")
+                ?: throw DeviceHttpException("The server returned an incomplete response.", status)
+            return DeviceHttpResponse(
+                statusCode = status,
+                serverDateEpochMs = serverDate,
+                data = data
+            )
         } finally {
             connection?.disconnect()
         }

@@ -4,7 +4,6 @@ import 'package:parent_control/app/routes/app_routes.dart';
 import 'package:parent_control/core/theme/app_theme.dart';
 import 'package:parent_control/core/utils/formatters.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
-import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/features/child/controllers/child_shell_controller.dart';
 
 class ChildRequestsTab extends GetView<ChildShellController> {
@@ -70,8 +69,8 @@ class ChildRequestsTab extends GetView<ChildShellController> {
                 icon: Icons.forum_outlined,
                 title: 'No pending requests',
                 message:
-                    'Linking requests and assistance requests appear here. '
-                    'Accepting anything is always your choice.',
+                    'Family linking requests appear here. Approving a family '
+                    'link is always your choice.',
                 actionLabel: 'Open requests',
                 onAction: () => Get.toNamed(AppRoutes.childRequests),
               ),
@@ -96,41 +95,6 @@ class ChildRequestsTab extends GetView<ChildShellController> {
                         onTap: () => Get.toNamed(AppRoutes.childRequests),
                       ),
                       if (request != controller.pendingPairings.last)
-                        const Divider(height: 1),
-                    ],
-                  ],
-                ),
-              ),
-            if (controller.pendingPairings.isNotEmpty &&
-                controller.pendingSessions.isNotEmpty)
-              const SizedBox(height: 12),
-            if (controller.pendingSessions.isNotEmpty)
-              SectionCard(
-                title: 'Assistance requests',
-                subtitle:
-                    'A parent is asking to speak with you. Camera and microphone '
-                    'stay off until you accept and then start the session.',
-                child: Column(
-                  children: [
-                    for (final session in controller.pendingSessions) ...[
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          session.kind == SessionKind.video
-                              ? Icons.videocam_outlined
-                              : Icons.mic_none,
-                        ),
-                        title: Text(
-                          session.parentDisplayName ?? 'Your guardian',
-                        ),
-                        subtitle: Text(
-                          '${session.kind.label} · '
-                          '${session.expiresAt == null || session.isExpired ? 'request expired' : 'expires ${relativeTime(session.expiresAt!)}'}',
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Get.toNamed(AppRoutes.childRequests),
-                      ),
-                      if (session != controller.pendingSessions.last)
                         const Divider(height: 1),
                     ],
                   ],

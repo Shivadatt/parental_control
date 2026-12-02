@@ -24,6 +24,7 @@ class RemoteSessionRegistry extends GetxService with WidgetsBindingObserver {
   RemoteSessionController? _active;
   String? _sessionId;
   String? _role;
+  Future<void>? _releaseInFlight;
 
   /// The live controller, or null when no session is held.
   RemoteSessionController? get active => _active;
@@ -33,6 +34,15 @@ class RemoteSessionRegistry extends GetxService with WidgetsBindingObserver {
 
   /// Role of [active] (`parent`, `child` or `view-only`), or null.
   String? get role => _role;
+
+  /// Awaits any in-flight native/WebRTC teardown before a replacement session
+  /// starts foreground services or media capture.
+  Future<void> waitForPendingRelease() async {
+    final pending = _releaseInFlight;
+    if (pending != null) {
+      await pending;
+    }
+  }
 
   @override
   void onInit() {
@@ -99,17 +109,32 @@ class RemoteSessionRegistry extends GetxService with WidgetsBindingObserver {
   }
 
   /// Explicitly releases the active controller and its native resources
-  /// (capture, microphone service, peer). Never ends the server session.
+  /// (capture, assistance service, peer). Never ends the server session.
   ///
-  /// Idempotent, safe when nothing is registered, and must not be called from
-  /// route disposal. Fields are cleared before teardown so a re-entrant call
-  /// (for example from `onClose()` of the controller) sees an empty registry.
+  /// Serialized via [_releaseInFlight]: concurrent callers await the same
+  /// release, guaranteeing native FGS teardown completes before returning.
   Future<void> releaseActive() async {
+    final existingRelease = _releaseInFlight;
+    if (existingRelease != null) {
+      await existingRelease;
+    }
     final controller = _active ?? _registered();
     _active = null;
     _sessionId = null;
     _role = null;
 
+    final future = _performRelease(controller);
+    _releaseInFlight = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_releaseInFlight, future)) {
+        _releaseInFlight = null;
+      }
+    }
+  }
+
+  Future<void> _performRelease(RemoteSessionController? controller) async {
     if (controller != null) {
       try {
         await controller.releaseNativeResources();
@@ -161,10 +186,22 @@ class RemoteSessionRegistry extends GetxService with WidgetsBindingObserver {
     _sessionId = null;
     _role = null;
     if (controller == null) return;
-    // The replaced controller must not keep a capture engine alive. Teardown is
-    // asynchronous; its service stop is scoped to that controller's session so
-    // it cannot stop a newer foreground service.
-    unawaited(controller.releaseNativeResources());
+    // Serialize asynchronous teardown onto [_releaseInFlight] so replacement
+    // sessions await native FGS shutdown before starting capture.
+    final prior = _releaseInFlight;
+    final future = () async {
+      if (prior != null) await prior;
+      try {
+        await controller.releaseNativeResources();
+      } catch (_) {
+      }
+    }();
+    _releaseInFlight = future;
+    future.whenComplete(() {
+      if (identical(_releaseInFlight, future)) {
+        _releaseInFlight = null;
+      }
+    });
     if (identical(_registered(), controller)) {
       Get.delete<RemoteSessionController>(force: true);
     } else {

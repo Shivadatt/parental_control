@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
@@ -5,6 +7,7 @@ import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/data/models/account.dart';
 import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/data/models/pairing.dart';
+import 'package:parent_control/data/models/remote_consent.dart';
 import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
@@ -24,6 +27,9 @@ class _MockPolicyRepository extends Mock implements PolicyRepository {}
 
 class _MockRemoteSessionRepository extends Mock
     implements RemoteSessionRepository {}
+
+class _MockRemoteConsentRepository extends Mock
+    implements RemoteConsentRepository {}
 
 class _MockDeviceAdminService extends Mock implements DeviceAdminService {}
 
@@ -73,7 +79,10 @@ void main() {
   const familyId = 'family-1';
   const deviceId = 'device-1';
 
-  setUpAll(registerRepositoryFallbacks);
+  setUpAll(() {
+    registerRepositoryFallbacks();
+    registerFallbackValue(SessionKind.audio);
+  });
 
   setUp(() {
     families = MockFamilyRepository();
@@ -165,6 +174,13 @@ void main() {
     when(
       () => deviceAdmin.stopAudioAssistanceService(),
     ).thenAnswer((_) async => true);
+    when(
+      () => deviceAdmin.stopAssistanceService(
+        sessionId: any(named: 'sessionId'),
+        kind: any(named: 'kind'),
+      ),
+    ).thenAnswer((_) async => true);
+    when(() => deviceAdmin.getAssistanceStatus()).thenAnswer((_) async => null);
     when(() => deviceAdmin.clearBackgroundSync()).thenAnswer((_) async {});
     when(
       () => deviceAdmin.requestPermissions(
@@ -446,7 +462,10 @@ void main() {
     await controller.signOut();
 
     verifyInOrder([
-      () => deviceAdmin.stopAudioAssistanceService(),
+      () => deviceAdmin.stopAssistanceService(
+            sessionId: any(named: 'sessionId'),
+            kind: any(named: 'kind'),
+          ),
       () => auth.signOut(),
     ]);
     verify(() => deviceAdmin.stopGuardianService()).called(1);
@@ -464,7 +483,12 @@ void main() {
     final removed = await controller.unlink();
 
     expect(removed, isTrue);
-    verify(() => deviceAdmin.stopAudioAssistanceService()).called(1);
+    verify(
+      () => deviceAdmin.stopAssistanceService(
+        sessionId: any(named: 'sessionId'),
+        kind: any(named: 'kind'),
+      ),
+    ).called(1);
     verify(
       () => pairing.unlink(familyId: familyId, childUserId: 'child-1'),
     ).called(1);
@@ -580,11 +604,15 @@ void main() {
     },
   );
 
-  test('stopActiveSession stops capture locally, releases the registry and '
-      'keeps the card because only the parent ends the session', () async {
+  test('stopActiveSession stops capture, releases registry, and calls childStopSharing', () async {
     Get.testMode = true;
     addTearDown(Get.reset);
     addTearDown(() => Get.testMode = false);
+    when(
+      () => remoteSessions.childStopSharing(sessionId: 'session-1'),
+    ).thenAnswer(
+      (_) async => sessionRow(id: 'session-1', status: RemoteSessionStatus.ended),
+    );
     await loadEnrolledWith([
       sessionRow(id: 'session-1', status: RemoteSessionStatus.active),
     ]);
@@ -592,12 +620,25 @@ void main() {
     final registry = registerRegistryWith(live);
     expect(registry.active, same(live));
 
+    when(
+      () => remoteSessions.fetchForFamily(familyId, limit: any(named: 'limit')),
+    ).thenAnswer(
+      (_) async => [
+        sessionRow(id: 'session-1', status: RemoteSessionStatus.ended),
+      ],
+    );
     await controller.stopActiveSession();
 
+    verify(() => remoteSessions.childStopSharing(sessionId: 'session-1')).called(1);
     verifyNever(() => remoteSessions.end(sessionId: any(named: 'sessionId')));
-    verify(() => deviceAdmin.stopAudioAssistanceService()).called(1);
-    expect(controller.activeSession.value?.id, 'session-1');
-    expect(controller.hasActiveSession, isTrue);
+    verify(
+      () => deviceAdmin.stopAssistanceService(
+        sessionId: any(named: 'sessionId'),
+        kind: any(named: 'kind'),
+      ),
+    ).called(1);
+    expect(controller.activeSession.value, isNull);
+    expect(controller.hasActiveSession, isFalse);
     expect(controller.isStoppingActiveSession.value, isFalse);
     expect(controller.actionError.value, isNull);
     expect(controller.actionMessage.value, contains('Sharing stopped'));
@@ -607,8 +648,10 @@ void main() {
     expect(live.closeCount, 1);
   });
 
-  test('offline Stop sharing still releases the microphone and never asks the '
-      'server to end the session', () async {
+  test('offline Stop sharing still stops native capture and keeps pendingChildStop fail-closed', () async {
+    when(
+      () => remoteSessions.childStopSharing(sessionId: 'session-1'),
+    ).thenThrow(const AppException(AppErrorCodes.network, 'Offline'));
     await loadEnrolledWith([
       sessionRow(id: 'session-1', status: RemoteSessionStatus.active),
     ]);
@@ -617,11 +660,15 @@ void main() {
     await controller.stopActiveSession();
 
     verifyNever(() => remoteSessions.end(sessionId: any(named: 'sessionId')));
-    verify(() => deviceAdmin.stopAudioAssistanceService()).called(1);
+    verify(
+      () => deviceAdmin.stopAssistanceService(
+        sessionId: any(named: 'sessionId'),
+        kind: any(named: 'kind'),
+      ),
+    ).called(1);
     expect(controller.isStoppingActiveSession.value, isFalse);
-    expect(controller.activeSession.value?.id, 'session-1');
-    expect(controller.actionError.value, isNull);
-    expect(controller.actionMessage.value, contains('Sharing stopped'));
+    expect(controller.pendingChildStopSessionId.value, 'session-1');
+    expect(controller.actionError.value?.code, AppErrorCodes.network);
   });
 
   test(
@@ -709,6 +756,11 @@ void main() {
       Get.testMode = true;
       addTearDown(Get.reset);
       addTearDown(() => Get.testMode = false);
+      when(
+        () => remoteSessions.childStopSharing(sessionId: 'session-1'),
+      ).thenAnswer(
+        (_) async => sessionRow(id: 'session-1', status: RemoteSessionStatus.ended),
+      );
       await loadEnrolledWith([
         sessionRow(id: 'session-1', status: RemoteSessionStatus.active),
       ]);
@@ -717,10 +769,10 @@ void main() {
 
       await controller.stopActiveSession();
 
-      // The card stays, but the registry holds a different live session.
-      expect(controller.activeSession.value?.id, 'session-1');
       expect(registry.active, same(other));
       expect(other.closeCount, 0);
+      verify(() => remoteSessions.childStopSharing(sessionId: 'session-1'))
+          .called(1);
       verifyNever(() => remoteSessions.end(sessionId: any(named: 'sessionId')));
     },
   );
@@ -806,4 +858,427 @@ void main() {
       expect(deviceCalls, greaterThan(1));
     },
   );
+
+  test(
+    'setAssistanceConsent fails closed on backend error without fabricating ON',
+    () async {
+      final consentRepo = _MockRemoteConsentRepository();
+      final consentController = ChildShellController(
+        familyRepository: families,
+        pairingRepository: pairing,
+        deviceRepository: devices,
+        remoteSessionRepository: remoteSessions,
+        remoteConsentRepository: consentRepo,
+        policyRepository: policies,
+        authRepository: auth,
+        session: session,
+        localSettings: settings,
+        connectivity: connectivity,
+        deviceAdmin: deviceAdmin,
+        preferences: preferences,
+        linkedPollInterval: null,
+      );
+      addTearDown(consentController.onClose);
+
+      consentController.family.value = testFamily();
+      consentController.device.value = Device(
+        id: deviceId,
+        familyId: familyId,
+        childUserId: 'child-1',
+        displayName: 'Mia phone',
+        status: DeviceStatus.active,
+      );
+      when(
+        () => deviceAdmin.requestPermissions(
+          camera: true,
+          microphone: true,
+          location: false,
+          backgroundLocation: false,
+          notifications: true,
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'camera': true,
+          'microphone': true,
+          'notifications': true,
+        },
+      );
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          cameraGranted: true,
+          microphoneGranted: true,
+          notificationsGranted: true,
+        ),
+      );
+      when(
+        () => deviceAdmin.areNotificationsGranted(),
+      ).thenAnswer((_) async => true);
+      when(
+        () => consentRepo.setModalityConsent(
+          deviceId: deviceId,
+          kind: SessionKind.video,
+          enabled: true,
+        ),
+      ).thenThrow(
+        const AppException(AppErrorCodes.notFound, 'Consent RPC unavailable.'),
+      );
+
+      final saved = await consentController.setAssistanceConsent(
+        kind: SessionKind.video,
+        enabled: true,
+      );
+
+      expect(saved, isFalse);
+      expect(consentController.remoteConsents.value.videoConsented, isFalse);
+      expect(consentController.consentError.value?.code, AppErrorCodes.notFound);
+    },
+  );
+
+  group('Package 2 app-lifetime Notification Stop and teardown', () {
+    test(
+      'handles Notification Stop while route is unmounted, deduplicates, and ignores stale generations',
+      () async {
+        final nativeEvents =
+            StreamController<Map<String, dynamic>>.broadcast();
+        addTearDown(nativeEvents.close);
+        when(() => deviceAdmin.events).thenAnswer((_) => nativeEvents.stream);
+        when(
+          () => deviceAdmin.acknowledgeChildStop(
+            sessionId: any(named: 'sessionId'),
+            generation: any(named: 'generation'),
+          ),
+        ).thenAnswer((_) async => true);
+
+        final stopCalls = <String>[];
+        final shell = ChildShellController(
+          familyRepository: families,
+          pairingRepository: pairing,
+          deviceRepository: devices,
+          remoteSessionRepository: remoteSessions,
+          policyRepository: policies,
+          authRepository: auth,
+          session: session,
+          localSettings: settings,
+          connectivity: connectivity,
+          deviceAdmin: deviceAdmin,
+          preferences: preferences,
+          childStopSharingHandler: (sid) async {
+            stopCalls.add(sid);
+            return true;
+          },
+          linkedPollInterval: null,
+        );
+        shell.onInit();
+        addTearDown(shell.onClose);
+
+        // Emit valid generation 5 stop without any mounted RemoteSessionPage.
+        nativeEvents.add({
+          'type': 'assistance_stopped',
+          'sessionId': 's-notif',
+          'kind': 'video',
+          'reason': 'child_stopped',
+          'generation': 5,
+          'requiresServerTermination': true,
+        });
+        await pumpEventQueue(times: 5);
+
+        expect(stopCalls, ['s-notif']);
+        expect(shell.pendingChildStopSessionId.value, isNull);
+        verify(
+          () => deviceAdmin.stopAssistanceService(
+            sessionId: 's-notif',
+            kind: SessionKind.video,
+          ),
+        ).called(1);
+        verify(
+          () => deviceAdmin.acknowledgeChildStop(
+            sessionId: 's-notif',
+            generation: 5,
+          ),
+        ).called(1);
+
+        // Duplicate identical stop & stale lower generation stop are ignored.
+        nativeEvents.add({
+          'type': 'assistance_stopped',
+          'sessionId': 's-notif',
+          'kind': 'video',
+          'reason': 'child_stopped',
+          'generation': 5,
+          'requiresServerTermination': true,
+        });
+        nativeEvents.add({
+          'type': 'assistance_stopped',
+          'sessionId': 's-old',
+          'kind': 'audio',
+          'reason': 'child_stopped',
+          'generation': 3,
+          'requiresServerTermination': true,
+        });
+        await pumpEventQueue(times: 5);
+        expect(stopCalls, ['s-notif']);
+      },
+    );
+
+    test(
+      'preserves pendingChildStop when server stop fails, then reconciles on resume',
+      () async {
+        var shouldSucceed = false;
+        when(() => deviceAdmin.getAssistanceStatus()).thenAnswer(
+          (_) async => const AssistanceServiceStatus(
+            isRunning: false,
+            pendingChildStopSessionId: 's-offline',
+            pendingChildStopKind: SessionKind.video,
+            pendingChildStopGeneration: 9,
+          ),
+        );
+        when(
+          () => remoteSessions.fetchById('s-offline'),
+        ).thenAnswer((_) async => null);
+        when(
+          () => deviceAdmin.acknowledgeChildStop(
+            sessionId: 's-offline',
+            generation: 9,
+          ),
+        ).thenAnswer((_) async => true);
+
+        final shell = ChildShellController(
+          familyRepository: families,
+          pairingRepository: pairing,
+          deviceRepository: devices,
+          remoteSessionRepository: remoteSessions,
+          policyRepository: policies,
+          authRepository: auth,
+          session: session,
+          localSettings: settings,
+          connectivity: connectivity,
+          deviceAdmin: deviceAdmin,
+          preferences: preferences,
+          childStopSharingHandler: (_) async => shouldSucceed,
+          linkedPollInterval: null,
+        );
+        addTearDown(shell.onClose);
+
+        await shell.reconcileAssistanceLifecycle();
+        expect(shell.pendingChildStopSessionId.value, 's-offline');
+        verifyNever(
+          () => deviceAdmin.acknowledgeChildStop(
+            sessionId: any(named: 'sessionId'),
+            generation: any(named: 'generation'),
+          ),
+        );
+
+        shouldSucceed = true;
+        await shell.reconcileAssistanceLifecycle();
+        expect(shell.pendingChildStopSessionId.value, isNull);
+        verify(
+          () => deviceAdmin.acknowledgeChildStop(
+            sessionId: 's-offline',
+            generation: 9,
+          ),
+        ).called(1);
+      },
+    );
+
+    test(
+      'unlink stops both Audio and Video assistance services via stopAssistanceService',
+      () async {
+        when(
+          () => pairing.unlink(
+            familyId: familyId,
+            childUserId: 'child-1',
+          ),
+        ).thenAnswer((_) async {});
+        when(() => preferences.clear()).thenAnswer((_) async {});
+        when(() => settings.setActiveFamilyId(null)).thenAnswer((_) async {});
+
+        session.setAuthenticated(
+          id: 'child-1',
+          address: 'mia@example.test',
+          verified: true,
+        );
+        await controller.load();
+        final unlinked = await controller.unlink();
+
+        expect(unlinked, isTrue);
+        verify(() => deviceAdmin.stopAssistanceService()).called(1);
+        verify(() => deviceAdmin.clearBackgroundSync()).called(1);
+      },
+    );
+
+    test(
+      'foreground orchestration starts consented accepted session once and ignores requested/duplicate rows',
+      () async {
+        final startedSessions = <String>[];
+        final consentRepo = _MockRemoteConsentRepository();
+        when(() => consentRepo.fetchForDevice(deviceId)).thenAnswer(
+          (_) async => const DeviceRemoteConsents(
+            deviceId: deviceId,
+            audio: ModalityConsent(
+              kind: SessionKind.audio,
+              status: ModalityConsentStatus.enabled,
+              enabled: true,
+              version: 1,
+            ),
+            video: ModalityConsent.unconfigured(SessionKind.video),
+            isServerConfirmed: true,
+          ),
+        );
+
+        final shell = ChildShellController(
+          familyRepository: families,
+          pairingRepository: pairing,
+          deviceRepository: devices,
+          remoteSessionRepository: remoteSessions,
+          policyRepository: policies,
+          authRepository: auth,
+          session: session,
+          localSettings: settings,
+          connectivity: connectivity,
+          deviceAdmin: deviceAdmin,
+          preferences: preferences,
+          remoteConsentRepository: consentRepo,
+          foregroundSessionStartHandler: (s) async => startedSessions.add(s.id),
+          linkedPollInterval: null,
+        );
+        addTearDown(shell.onClose);
+
+        session.userId.value = 'child-1';
+        when(
+          () => remoteSessions.fetchForFamily(
+            familyId,
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer(
+          (_) async => [
+            // Un-migrated requested row must never start.
+            sessionRow(id: 's-req', status: RemoteSessionStatus.requested),
+            // Video consent is OFF, so accepted video must never start.
+            sessionRow(
+              id: 's-vid-off',
+              status: RemoteSessionStatus.accepted,
+              kind: SessionKind.video,
+            ),
+            // Accepted audio with consent ON starts once.
+            sessionRow(
+              id: 's-aud-ok',
+              status: RemoteSessionStatus.accepted,
+              kind: SessionKind.audio,
+              acceptedAt: DateTime.now(),
+            ),
+          ],
+        );
+
+        await shell.load();
+        await shell.load();
+        expect(startedSessions, ['s-aud-ok']);
+      },
+    );
+
+    test(
+      'revoking Audio consent stops active Audio session and leaves Video consent untouched',
+      () async {
+        final stoppedSessions = <String>[];
+        final consentRepo = _MockRemoteConsentRepository();
+        when(() => consentRepo.fetchForDevice(deviceId)).thenAnswer(
+          (_) async => const DeviceRemoteConsents(
+            deviceId: deviceId,
+            audio: ModalityConsent(
+              kind: SessionKind.audio,
+              status: ModalityConsentStatus.enabled,
+              enabled: true,
+              version: 1,
+            ),
+            video: ModalityConsent(
+              kind: SessionKind.video,
+              status: ModalityConsentStatus.enabled,
+              enabled: true,
+              version: 1,
+            ),
+            isServerConfirmed: true,
+          ),
+        );
+        when(
+          () => consentRepo.setModalityConsent(
+            deviceId: deviceId,
+            kind: SessionKind.audio,
+            enabled: false,
+          ),
+        ).thenAnswer(
+          (_) async => const DeviceRemoteConsents(
+            deviceId: deviceId,
+            audio: ModalityConsent(
+              kind: SessionKind.audio,
+              status: ModalityConsentStatus.disabled,
+              enabled: false,
+              version: 2,
+            ),
+            video: ModalityConsent(
+              kind: SessionKind.video,
+              status: ModalityConsentStatus.enabled,
+              enabled: true,
+              version: 1,
+            ),
+            isServerConfirmed: true,
+          ),
+        );
+        when(
+          () => remoteSessions.fetchForFamily(
+            familyId,
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer(
+          (_) async => [
+            sessionRow(
+              id: 's-audio-live',
+              status: RemoteSessionStatus.active,
+              kind: SessionKind.audio,
+            ),
+          ],
+        );
+
+        final shell = ChildShellController(
+          familyRepository: families,
+          pairingRepository: pairing,
+          deviceRepository: devices,
+          remoteSessionRepository: remoteSessions,
+          policyRepository: policies,
+          authRepository: auth,
+          session: session,
+          localSettings: settings,
+          connectivity: connectivity,
+          deviceAdmin: deviceAdmin,
+          preferences: preferences,
+          remoteConsentRepository: consentRepo,
+          childStopSharingHandler: (id) async {
+            stoppedSessions.add(id);
+            return true;
+          },
+          linkedPollInterval: null,
+        );
+        addTearDown(shell.onClose);
+
+        session.userId.value = 'child-1';
+        await shell.load();
+        expect(shell.activeSession.value?.id, 's-audio-live');
+
+        final revoked = await shell.setAssistanceConsent(
+          kind: SessionKind.audio,
+          enabled: false,
+        );
+
+        expect(revoked, isTrue);
+        expect(stoppedSessions, ['s-audio-live']);
+        expect(shell.activeSession.value, isNull);
+        expect(shell.remoteConsents.value.audioConsented, isFalse);
+        expect(shell.remoteConsents.value.videoConsented, isTrue);
+        verify(
+          () => deviceAdmin.stopAssistanceService(
+            sessionId: 's-audio-live',
+            kind: SessionKind.audio,
+          ),
+        ).called(1);
+      },
+    );
+  });
 }

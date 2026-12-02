@@ -9,7 +9,6 @@ class ChildRequestsBinding extends Bindings {
     Get.lazyPut<ChildRequestsController>(
       () => ChildRequestsController(
         pairingRepository: Get.find<PairingRepository>(),
-        remoteSessionRepository: Get.find<RemoteSessionRepository>(),
         connectivity: Get.find<ConnectivityService>(),
       ),
       fenix: true,

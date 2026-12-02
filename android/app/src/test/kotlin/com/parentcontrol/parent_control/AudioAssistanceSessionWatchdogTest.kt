@@ -18,7 +18,6 @@ class AudioAssistanceSessionWatchdogTest {
 
     @Test
     fun openStatusesKeepRunning() {
-        assertEquals(keep, AudioAssistanceService.sessionWatchdogAction("requested"))
         assertEquals(keep, AudioAssistanceService.sessionWatchdogAction("accepted"))
         assertEquals(keep, AudioAssistanceService.sessionWatchdogAction("active"))
     }
@@ -27,11 +26,12 @@ class AudioAssistanceSessionWatchdogTest {
     fun openStatusesAreCaseAndWhitespaceInsensitive() {
         assertEquals(keep, AudioAssistanceService.sessionWatchdogAction(" ACTIVE "))
         assertEquals(keep, AudioAssistanceService.sessionWatchdogAction("Accepted"))
-        assertEquals(keep, AudioAssistanceService.sessionWatchdogAction("\trequested\n"))
     }
 
     @Test
-    fun terminalStatusesStop() {
+    fun legacyRequestedAndTerminalStatusesStop() {
+        assertEquals(stop, AudioAssistanceService.sessionWatchdogAction("requested"))
+        assertEquals(stop, AudioAssistanceService.sessionWatchdogAction("\trequested\n"))
         assertEquals(stop, AudioAssistanceService.sessionWatchdogAction("ended"))
         assertEquals(stop, AudioAssistanceService.sessionWatchdogAction("stopped"))
         assertEquals(stop, AudioAssistanceService.sessionWatchdogAction("completed"))
@@ -60,8 +60,9 @@ class AudioAssistanceSessionWatchdogTest {
     @Test
     fun shouldStopMatchesTheDecision() {
         assertFalse(AudioAssistanceService.shouldStopForSessionStatus("active"))
-        assertFalse(AudioAssistanceService.shouldStopForSessionStatus("requested"))
+        assertFalse(AudioAssistanceService.shouldStopForSessionStatus("accepted"))
         assertFalse(AudioAssistanceService.shouldStopForSessionStatus(""))
+        assertTrue(AudioAssistanceService.shouldStopForSessionStatus("requested"))
         assertTrue(AudioAssistanceService.shouldStopForSessionStatus("ended"))
         assertTrue(AudioAssistanceService.shouldStopForSessionStatus("stopped"))
     }

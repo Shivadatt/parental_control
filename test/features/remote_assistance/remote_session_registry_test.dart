@@ -16,6 +16,28 @@ import 'package:parent_control/features/remote_assistance/remote_session_registr
 class _MockRemoteSessionRepository extends Mock
     implements RemoteSessionRepository {}
 
+class _SlowReleaseController extends RemoteSessionController {
+  _SlowReleaseController({required super.sessionId, required super.role})
+      : super(
+          remoteSessionRepository: _MockRemoteSessionRepository(),
+          session: SessionService(),
+          deviceAdmin: DeviceAdminService(),
+        );
+
+  final Completer<void> teardownGate = Completer<void>();
+  bool releaseCompleted = false;
+
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+
+  @override
+  Future<void> releaseNativeResources() async {
+    await teardownGate.future;
+    releaseCompleted = true;
+  }
+}
+
 class _EventDeviceAdminService extends DeviceAdminService {
   final StreamController<Map<String, dynamic>> _events =
       StreamController<Map<String, dynamic>>.broadcast();
@@ -442,6 +464,35 @@ void main() {
           reason: 'task_removed',
         ),
       );
+    });
+  });
+
+  group('serialized releaseActive teardown', () {
+    test('awaits slow releaseNativeResources before completing replacement wait', () async {
+      final registry = Get.put(RemoteSessionRegistry());
+      final slow = _SlowReleaseController(sessionId: 's-1', role: 'child');
+
+      registry.acquire(sessionId: 's-1', role: 'child', create: () => slow);
+      // Replacing s-1 with s-2 triggers serialized async teardown of s-1.
+      final next = registry.acquire(
+        sessionId: 's-2',
+        role: 'child',
+        create: () => _TestSessionController(sessionId: 's-2', role: 'child'),
+      );
+      expect(registry.active, same(next));
+      expect(slow.releaseCompleted, isFalse);
+
+      var waitFinished = false;
+      final waitFuture = registry.waitForPendingRelease().then((_) {
+        waitFinished = true;
+      });
+      await pumpEventQueue();
+      expect(waitFinished, isFalse);
+
+      slow.teardownGate.complete();
+      await waitFuture;
+      expect(slow.releaseCompleted, isTrue);
+      expect(waitFinished, isTrue);
     });
   });
 }

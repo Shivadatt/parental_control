@@ -240,11 +240,10 @@ void main() {
     expect(find.text('Session is still live'), findsOneWidget);
     expect(find.text('Reconnect microphone'), findsOneWidget);
     expect(find.text('End session'), findsNothing);
-    // Consent withdrawal must remain reachable after ICE recovery has torn the
-    // media down; it is a local action and leaves the server session open.
+    // Consent withdrawal remains reachable even when peer is detached.
     expect(find.text('Stop sharing'), findsOneWidget);
     expect(
-      find.textContaining('Only your guardian can end this session'),
+      find.textContaining('Tap Stop sharing at any time to stop capture'),
       findsOneWidget,
     );
   });
@@ -360,7 +359,23 @@ void main() {
     // Capture is off while the session is open, so the visible consent action
     // must be reachable without ending or replacing the session.
     expect(controller.canJoin, isTrue);
-    expect(find.text('Join with microphone'), findsOneWidget);
+    expect(find.text('Reconnect microphone'), findsOneWidget);
+  });
+
+  testWidgets(
+      'un-migrated requested state fails closed without per-session accept/decline/join UI',
+      (tester) async {
+    controller = _TestSessionController(
+      state: _session(status: RemoteSessionStatus.requested),
+    );
+    Get.put<RemoteSessionController>(controller);
+    await _openPage(tester);
+
+    expect(find.text('Awaiting server activation'), findsOneWidget);
+    expect(find.text('Accept'), findsNothing);
+    expect(find.text('Decline'), findsNothing);
+    expect(find.text('Join with microphone'), findsNothing);
+    expect(find.text('Start microphone'), findsNothing);
   });
 
   testWidgets('the media card fits a 320dp wide screen', (tester) async {
@@ -393,5 +408,27 @@ void main() {
     expect(find.text('Not available for this account'), findsOneWidget);
     expect(find.text('End session'), findsNothing);
     expect(find.text('Stop sharing'), findsNothing);
+  });
+
+  testWidgets('displays independent audio stale and video capture health chips',
+      (tester) async {
+    controller = _TestSessionController(
+      state: _session(
+        status: RemoteSessionStatus.active,
+        kind: SessionKind.video,
+      ),
+    );
+    controller.hasActivePeer.value = true;
+    controller.isConnected.value = true;
+    controller.captureActive = true;
+    controller.childCaptureHealth.value = const MediaDomainHealth(
+      audio: TrackHealthStatus.stale,
+      video: TrackHealthStatus.healthy,
+    );
+    Get.put<RemoteSessionController>(controller);
+    await _openPage(tester);
+
+    expect(find.text('Audio capture stale'), findsOneWidget);
+    expect(find.text('Video capture: Live'), findsOneWidget);
   });
 }

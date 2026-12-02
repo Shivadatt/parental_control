@@ -4,6 +4,7 @@ import 'package:parent_control/app/routes/app_routes.dart';
 import 'package:parent_control/core/theme/app_theme.dart';
 import 'package:parent_control/core/utils/formatters.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
+import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/features/child/controllers/child_shell_controller.dart';
 import 'package:parent_control/features/child/widgets/media_self_test_sheet.dart';
 
@@ -51,6 +52,10 @@ class ChildSettingsTab extends GetView<ChildShellController> {
             ],
             _accountCard(),
             const SizedBox(height: 12),
+            if (controller.isEnrolled) ...[
+              _assistanceConsentCard(context),
+              const SizedBox(height: 12),
+            ],
             _permissionsCard(context),
             if (controller.isEnrolled) ...[
               const SizedBox(height: 12),
@@ -205,6 +210,80 @@ class ChildSettingsTab extends GetView<ChildShellController> {
         ],
       ),
     );
+  }
+
+  Widget _assistanceConsentCard(BuildContext context) {
+    final consents = controller.remoteConsents.value;
+    final failure = controller.consentError.value;
+    return SectionCard(
+      title: 'Assistance consent',
+      subtitle:
+          'Only you control these switches. Both start off and your guardian '
+          'cannot turn them on.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (failure != null) ...[
+            InfoBanner(
+              tone: BannerTone.warning,
+              title: 'Consent unavailable',
+              message: failure.message,
+            ),
+            const SizedBox(height: 10),
+          ],
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Allow Audio assistance'),
+            subtitle: const Text(
+              'Lets your guardian start listen-only audio while this app is open.',
+            ),
+            value: consents.audioConsented,
+            onChanged: controller.isUpdatingAudioConsent.value
+                ? null
+                : (value) => _handleConsentToggle(
+                    context,
+                    kind: SessionKind.audio,
+                    enabled: value,
+                  ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Allow Video assistance'),
+            subtitle: const Text(
+              'Lets your guardian start live camera and mic while this app is open.',
+            ),
+            value: consents.videoConsented,
+            onChanged: controller.isUpdatingVideoConsent.value
+                ? null
+                : (value) => _handleConsentToggle(
+                    context,
+                    kind: SessionKind.video,
+                    enabled: value,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleConsentToggle(
+    BuildContext context, {
+    required SessionKind kind,
+    required bool enabled,
+  }) async {
+    if (!enabled) {
+      final confirmed = await ConfirmDialog.show(
+        context,
+        title: 'Turn off ${kind.label.toLowerCase()}?',
+        message:
+            'Turning this off stops any active ${kind.label.toLowerCase()} '
+            'session and keeps your other setting unchanged.',
+        confirmLabel: 'Turn off',
+        destructive: true,
+      );
+      if (!confirmed) return;
+    }
+    await controller.setAssistanceConsent(kind: kind, enabled: enabled);
   }
 
   Widget _mediaTestCard(BuildContext context) {

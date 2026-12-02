@@ -3,49 +3,43 @@ import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/features/remote_assistance/remote_assistance_page.dart';
 
 void main() {
-  group('pre-request dialog copy', () {
-    test('says the child must accept and then join', () {
+  group('persistent-consent initiation copy', () {
+    test('describes persistent consent and foreground OS/notification checks', () {
       for (final kind in SessionKind.values) {
         final message = requestDialogMessage(kind);
-        expect(message, contains('The child must accept it'));
-        expect(message, contains('tap Join on their own phone'));
+        expect(message, contains('persistent'));
+        expect(message, contains('in the foreground'));
+        expect(message, contains('visible service notification'));
       }
     });
 
-    test('never claims the parent alone opens the child microphone', () {
+    test('never claims the parent device opens its own camera or microphone', () {
       for (final kind in SessionKind.values) {
         final message = requestDialogMessage(kind);
         expect(
           message,
-          isNot(contains('unless the child accepts and you tap Join')),
+          contains("This phone's camera and microphone are never opened"),
         );
-        // The old copy implied that the parent tapping Join opens media.
-        expect(message, isNot(contains('and you tap Join')));
-        expect(message, contains('never opened'));
+        expect(message, isNot(contains('The child must accept it')));
       }
     });
 
-    test('states that the child microphone opens only after accept and join',
+    test('distinguishes audio microphone access from video camera+mic access',
         () {
       expect(
         requestDialogMessage(SessionKind.audio),
-        contains(
-          "the child's microphone opens only after the child accepts and joins",
-        ),
+        contains("the child's microphone opens"),
       );
       expect(
         requestDialogMessage(SessionKind.video),
-        contains(
-          "the child's camera and microphone open only after the child accepts "
-          'and joins',
-        ),
+        contains("the child's camera and microphone open"),
       );
     });
 
-    test('keeps the expiry promise', () {
+    test('names the 2-minute accepted-to-active timeout', () {
       expect(
         requestDialogMessage(SessionKind.audio),
-        contains('expires in 10 minutes'),
+        contains('time out in 2 minutes'),
       );
     });
 

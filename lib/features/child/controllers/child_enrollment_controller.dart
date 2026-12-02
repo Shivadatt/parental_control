@@ -6,11 +6,14 @@ import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/data/models/account.dart';
 import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/data/models/pairing.dart';
+import 'package:parent_control/data/models/remote_consent.dart';
+import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
 import 'package:parent_control/data/services/device_admin_service.dart';
 import 'package:parent_control/data/services/local_settings_service.dart';
 import 'package:parent_control/data/services/session_service.dart';
+import 'package:parent_control/features/child/services/child_preferences.dart';
 
 /// Shows this child's stable Child ID, answers guardian pairing requests and
 /// registers this Android phone.
@@ -28,17 +31,27 @@ class ChildEnrollmentController extends GetxController {
     required this._settings,
     required this._connectivity,
     required this._deviceAdmin,
-  })  : _families = familyRepository,
-        _pairing = pairingRepository,
-        _devices = deviceRepository;
+    RemoteConsentRepository? remoteConsentRepository,
+    ChildPreferences? preferences,
+  }) : _families = familyRepository,
+       _pairing = pairingRepository,
+       _devices = deviceRepository,
+       _remoteConsents =
+           remoteConsentRepository ??
+           (Get.isRegistered<RemoteConsentRepository>()
+               ? Get.find<RemoteConsentRepository>()
+               : null),
+       _preferences = preferences ?? ChildPreferences();
 
   final FamilyRepository _families;
   final PairingRepository _pairing;
   final DeviceRepository _devices;
+  final RemoteConsentRepository? _remoteConsents;
   final SessionService _session;
   final LocalSettingsService _settings;
   final ConnectivityService _connectivity;
   final DeviceAdminService _deviceAdmin;
+  final ChildPreferences _preferences;
 
   static const Duration pollInterval = Duration(seconds: 15);
 
@@ -58,6 +71,13 @@ class ChildEnrollmentController extends GetxController {
   final Rxn<DeviceCapabilities> capabilities = Rxn<DeviceCapabilities>();
   final RxString displayName = 'This Android phone'.obs;
   final Rxn<DateTime> lastCheckedAt = Rxn<DateTime>();
+  final Rx<DeviceRemoteConsents> consents =
+      DeviceRemoteConsents.unconfigured().obs;
+  final RxBool isLoadingConsents = false.obs;
+  final RxBool isSavingAudioConsent = false.obs;
+  final RxBool isSavingVideoConsent = false.obs;
+  final Rxn<AppException> consentError = Rxn<AppException>();
+  final RxBool consentSetupDismissed = false.obs;
 
   Timer? _pollTimer;
   String? _contactIdUserId;
@@ -117,6 +137,12 @@ class ChildEnrollmentController extends GetxController {
       }
       await _loadPending();
       unawaited(refreshContactId(silent: contactId.value != null));
+      if (loadedDevice != null) {
+        await _loadConsentSetupState(loadedDevice.id);
+      } else {
+        consents.value = DeviceRemoteConsents.unconfigured();
+        consentError.value = null;
+      }
       lastCheckedAt.value = DateTime.now();
     } catch (caught) {
       error.value = AppException.from(caught);
@@ -312,6 +338,7 @@ class ChildEnrollmentController extends GetxController {
       _session.setDeviceIdentity(
         identity.copyWith(serverDeviceId: registered.id),
       );
+      await _loadConsentSetupState(registered.id);
       actionMessage.value =
           'This phone is registered. Open My phone to review rules, '
           'permissions and requests.';
@@ -327,6 +354,147 @@ class ChildEnrollmentController extends GetxController {
   void clearNotices() {
     actionError.value = null;
     actionMessage.value = null;
+    consentError.value = null;
+  }
+
+  Future<void> _loadConsentSetupState(String deviceId) async {
+    try {
+      consentSetupDismissed.value =
+          await _preferences.hasDismissedConsentSetup();
+    } catch (_) {
+      consentSetupDismissed.value = false;
+    }
+    await loadConsents(deviceId: deviceId);
+  }
+
+  Future<void> loadConsents({String? deviceId}) async {
+    final targetId = deviceId ?? device.value?.id;
+    if (targetId == null || targetId.isEmpty) {
+      consents.value = DeviceRemoteConsents.unconfigured();
+      return;
+    }
+    final repo = _remoteConsents;
+    if (repo == null) {
+      consents.value = DeviceRemoteConsents.error(
+        message: 'Consent service is unavailable; both modalities remain off.',
+        deviceId: targetId,
+      );
+      return;
+    }
+    isLoadingConsents.value = true;
+    try {
+      consents.value = await repo.fetchForDevice(targetId);
+      consentError.value = consents.value.error == null
+          ? null
+          : AppException('consent_error', consents.value.error!);
+    } catch (caught) {
+      final failure = AppException.from(caught);
+      consents.value = DeviceRemoteConsents.error(
+        message: failure.message,
+        deviceId: targetId,
+      );
+      consentError.value = failure;
+    } finally {
+      isLoadingConsents.value = false;
+    }
+  }
+
+  /// Saves independent persistent [kind] consent after verifying OS preflight
+  /// for that modality only. Fails closed on backend or permission errors.
+  Future<bool> setModalityConsent({
+    required SessionKind kind,
+    required bool enabled,
+  }) async {
+    final busy = kind == SessionKind.audio
+        ? isSavingAudioConsent
+        : isSavingVideoConsent;
+    if (busy.value) return false;
+    consentError.value = null;
+    final targetDevice = device.value;
+    if (targetDevice == null) {
+      consentError.value = const AppException(
+        AppErrorCodes.validation,
+        'Register this phone before changing assistance consent.',
+      );
+      return false;
+    }
+    final repo = _remoteConsents;
+    if (repo == null) {
+      consentError.value = const AppException(
+        AppErrorCodes.unsupported,
+        'Assistance consent service is not configured yet. Both options stay off.',
+      );
+      return false;
+    }
+    busy.value = true;
+    try {
+      if (enabled) {
+        if (_deviceAdmin.isAvailable && _connectivity.isOnline.value) {
+          await _deviceAdmin.requestPermissions(
+            microphone: true,
+            camera: kind == SessionKind.video,
+            notifications: true,
+          );
+          capabilities.value = await _readCapabilities();
+        }
+        final caps = capabilities.value ?? DeviceCapabilities.empty();
+        var notificationsEnabled = caps.notificationsGranted;
+        if (notificationsEnabled && _deviceAdmin.isAvailable) {
+          try {
+            notificationsEnabled = await _deviceAdmin.areNotificationsGranted();
+          } catch (_) {
+            // Keep capabilities fallback if channel method unsupported.
+          }
+        }
+        final preflight = evaluateModalityConsentPreflight(
+          kind: kind,
+          isEnrolled: isReady,
+          isOnline: _connectivity.isOnline.value,
+          nativeAvailable: _deviceAdmin.isAvailable,
+          microphoneGranted: caps.microphoneGranted,
+          cameraGranted: caps.cameraGranted,
+          notificationsEnabled: notificationsEnabled,
+        );
+        if (!preflight.isAllowed) {
+          consentError.value = AppException(
+            preflight.errorCode!,
+            preflight.errorMessage!,
+          );
+          return false;
+        }
+      } else if (!_connectivity.isOnline.value) {
+        consentError.value = AppException.network();
+        return false;
+      }
+
+      consents.value = await repo.setModalityConsent(
+        deviceId: targetDevice.id,
+        kind: kind,
+        enabled: enabled,
+      );
+      if (consents.value.error != null) {
+        consentError.value = AppException(
+          'consent_error',
+          consents.value.error!,
+        );
+        return false;
+      }
+      return true;
+    } catch (caught) {
+      consentError.value = AppException.from(caught);
+      return false;
+    } finally {
+      busy.value = false;
+    }
+  }
+
+  Future<void> skipConsentSetup() async {
+    consentSetupDismissed.value = true;
+    try {
+      await _preferences.setConsentSetupDismissed(true);
+    } catch (_) {
+      // Non-authoritative UI flag only.
+    }
   }
 
   @override

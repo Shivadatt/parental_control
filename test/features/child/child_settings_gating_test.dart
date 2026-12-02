@@ -165,6 +165,9 @@ void main() {
     await pumpSettings(tester);
 
     expect(find.text('Microphone'), findsOneWidget);
+    expect(find.text('Assistance consent'), findsOneWidget);
+    expect(find.text('Allow Audio assistance'), findsOneWidget);
+    expect(find.text('Allow Video assistance'), findsOneWidget);
     expect(find.text('Camera and microphone test'), findsOneWidget);
     expect(find.text('Test camera and microphone'), findsOneWidget);
     expect(

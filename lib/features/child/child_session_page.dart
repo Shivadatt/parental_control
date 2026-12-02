@@ -6,16 +6,16 @@ import 'package:parent_control/core/theme/app_theme.dart';
 import 'package:parent_control/core/utils/formatters.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
 import 'package:parent_control/data/models/remote_session.dart';
+import 'package:parent_control/features/child/controllers/child_shell_controller.dart';
 import 'package:parent_control/features/remote_assistance/remote_session_controller.dart';
 
-/// The child side of a consented assistance session.
+/// The child side of a persistent-consent assistance session.
 ///
-/// Leaving this screen only pops the route. Once the child has accepted and
-/// joined, the session and the visible microphone foreground service keep
-/// running until the parent ends the session, the child taps Stop sharing,
-/// permission is lost, or the phone is unlinked/signed out. Stop sharing only
-/// releases this phone's capture; it does not end the server session. Back is
-/// never an implicit stop.
+/// Leaving this screen only pops the route. Capture runs only while allowed by
+/// persistent consent, Android OS permissions, and the visible foreground
+/// service notification; Stop sharing or revoking consent stops capture and
+/// requests server termination without silent restart. Back is never an
+/// implicit stop.
 class ChildSessionPage extends StatefulWidget {
   const ChildSessionPage({super.key});
 
@@ -88,31 +88,50 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
               tone: BannerTone.warning,
               title: 'Sharing stopped on this phone',
               message:
-                  'Camera and microphone are off. The session itself stays '
-                  'open until your guardian ends it; the app will not reopen '
-                  'the microphone by itself.',
+                  'Camera and microphone are off and will not restart for '
+                  'this session.',
             ),
           ),
-        if (session.isExpired && session.status.isOpen)
+        if (session.status == RemoteSessionStatus.accepted &&
+            session.isAcceptedTimedOut)
+          const PageSection(
+            child: InfoBanner(
+              tone: BannerTone.warning,
+              title: 'Start window timed out',
+              message:
+                  'This accepted session did not become active within 2 '
+                  'minutes. Camera and microphone remain off.',
+            ),
+          )
+        else if (session.isExpired && session.status.isOpen)
           const PageSection(
             child: InfoBanner(
               tone: BannerTone.warning,
               title: 'Request expired',
               message:
-                  'This request is past its short expiry. Camera and microphone '
-                  'were not opened. Ask your guardian to send a new request if '
-                  'you still want to talk.',
+                  'This request is past its expiry window. Camera and '
+                  'microphone remain off.',
             ),
           )
         else if (session.status == RemoteSessionStatus.requested)
-          PageSection(child: _consentCard(context, controller))
+          const PageSection(
+            child: InfoBanner(
+              tone: BannerTone.info,
+              title: 'Awaiting server activation',
+              message:
+                  'This session is waiting for persistent-consent server '
+                  'activation from Package 6. Camera and microphone remain off.',
+            ),
+          )
         else if (session.status.isTerminal)
           PageSection(child: _terminalCard(session))
         else if (controller.hasActivePeer.value)
           PageSection(child: _mediaCard(context, session, controller))
-        else
+        else if (!controller.sharingStopped.value)
           PageSection(child: _joinCard(context, session, controller)),
-        if (session.status.isOpen && !session.isExpired)
+        if (session.status.isOpen &&
+            !session.isExpired &&
+            session.status != RemoteSessionStatus.requested)
           PageSection(child: _leaveNote(session, controller)),
         if (controller.canStopSharing)
           PageSection(
@@ -124,11 +143,23 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
               onPressed: _stopping ? null : () => _requestStop(context),
             ),
           ),
-        if (session.isParentControlled)
+        if (Get.isRegistered<ChildShellController>() &&
+            session.status.isOpen &&
+            !session.isExpired)
+          PageSection(
+            child: AppButton(
+              label: 'Turn off ${session.kind.label.toLowerCase()} consent',
+              icon: Icons.toggle_off_outlined,
+              outlined: true,
+              destructive: true,
+              onPressed: () => _requestRevokeConsent(context, session),
+            ),
+          ),
+        if (session.isParentControlled && !session.isExpired)
           const PageSection(
             child: Text(
-              'Only your guardian can end this session. Stop sharing turns off '
-              'this phone\'s camera and microphone and leaves the session open.',
+              'Tap Stop sharing at any time to stop capture and end this '
+              'session, or turn off persistent consent in This phone settings.',
               style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.45),
             ),
           ),
@@ -264,59 +295,12 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
     );
   }
 
-  Widget _consentCard(
-    BuildContext context,
-    RemoteSessionController controller,
-  ) {
-    return SectionCard(
-      title: 'Your guardian is asking to talk',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Accepting records your consent for this request. The camera and '
-            'microphone stay off until you tap Join on the next step. You can '
-            'decline now, or stop sharing at any time after joining.',
-            style: TextStyle(height: 1.45),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Decline',
-                  outlined: true,
-                  destructive: true,
-                  onPressed: controller.isResponding.value
-                      ? null
-                      : () => controller.respond(accept: false),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppButton(
-                  label: 'Accept',
-                  isLoading: controller.isResponding.value,
-                  onPressed: controller.isResponding.value
-                      ? null
-                      : () => _confirmAccept(context),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _joinCard(
     BuildContext context,
     RemoteSession session,
     RemoteSessionController controller,
   ) {
     final video = session.kind == SessionKind.video;
-    // A server-active session with no peer on this phone means the media got
-    // disconnected, not that the session is over: the child can reconnect.
     final reconnect = session.status == RemoteSessionStatus.active;
     final String body;
     if (reconnect) {
@@ -329,20 +313,23 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
               'session.';
     } else {
       body = video
-          ? 'You accepted this request. Tapping Join turns on your camera and '
-              'microphone and starts the live session.'
-          : 'You accepted this request. Tapping Join turns on your microphone '
-              'and starts the live audio session.';
+          ? 'Persistent video consent is enabled on this phone. Camera and '
+              'microphone start after Android permission and notification '
+              'checks succeed.'
+          : 'Persistent audio consent is enabled on this phone. Microphone '
+              'starts after Android permission and notification checks succeed.';
     }
     final String label;
     if (reconnect) {
       label =
           video ? 'Reconnect camera and microphone' : 'Reconnect microphone';
     } else {
-      label = video ? 'Join with camera and microphone' : 'Join with microphone';
+      label = video ? 'Start camera and microphone' : 'Start microphone';
     }
     return SectionCard(
-      title: reconnect ? 'Session is still live' : 'Ready when you are',
+      title: reconnect
+          ? 'Session is still live'
+          : 'Persistent consent active',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -355,13 +342,13 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
                 : (video ? Icons.videocam : Icons.mic),
             isLoading: controller.isJoining.value,
             onPressed:
-                controller.canJoin ? () => _join(context, session) : null,
+                controller.canJoin ? () => controller.join() : null,
           ),
           if (!controller.canJoin && !controller.isJoining.value)
             const Padding(
               padding: EdgeInsets.only(top: 10),
               child: Text(
-                'Joining is unavailable for this session state.',
+                'Capture cannot start for this session state.',
                 style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
             ),
@@ -371,10 +358,6 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
   }
 
   /// Explains what leaving this screen does while the session is still open.
-  ///
-  /// This note claims the microphone keeps running only when the controller
-  /// confirms local capture and the visible microphone service. It makes no
-  /// claim about the parent receiving audio; that is the media card's job.
   Widget _leaveNote(
     RemoteSession session,
     RemoteSessionController controller,
@@ -386,10 +369,10 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
         tone: BannerTone.info,
         title: 'You can leave this screen',
         message:
-            'Leaving does not end this session. It ends only when your guardian '
-            'ends it. Stop sharing turns off this phone\'s '
-            '${video ? 'camera and microphone' : 'microphone'} without ending '
-            'the session.',
+            'Leaving does not stop an active session. Tap Stop sharing at '
+            'any time to turn off this phone\'s '
+            '${video ? 'camera and microphone' : 'microphone'} and end the '
+            'session.',
       );
     }
     return InfoBanner(
@@ -397,11 +380,10 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
       title: 'You can leave this screen',
       message: video
           ? 'Your camera and microphone keep running while you use other '
-              'screens. Tap Stop sharing to turn them off, or leave it to your '
-              'guardian to end the session.'
+              'screens. Tap Stop sharing or use the notification action to '
+              'stop at any time.'
           : 'Your microphone keeps running while you use other screens. Tap '
-              'Stop sharing to turn it off, or leave it to your guardian to end '
-              'the session.',
+              'Stop sharing or use the notification action to stop at any time.',
     );
   }
 
@@ -498,6 +480,23 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
                         ? StatusTone.warning
                         : StatusTone.danger),
               ),
+              if (controller.childCaptureHealth.value.audio ==
+                  TrackHealthStatus.stale)
+                const StatusChip(
+                  label: 'Audio capture stale',
+                  tone: StatusTone.warning,
+                ),
+              if (video &&
+                  controller.childCaptureHealth.value.video !=
+                      TrackHealthStatus.stopped)
+                StatusChip(
+                  label:
+                      'Video capture: ${controller.childCaptureHealth.value.video.label}',
+                  tone: controller.childCaptureHealth.value.video ==
+                          TrackHealthStatus.healthy
+                      ? StatusTone.success
+                      : StatusTone.warning,
+                ),
             ],
           ),
           if (kDebugMode) ...[
@@ -522,11 +521,11 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
             const SizedBox(height: 12),
             AppButton(
               label: video
-                  ? 'Join with camera and microphone'
-                  : 'Join with microphone',
+                  ? 'Reconnect camera and microphone'
+                  : 'Reconnect microphone',
               icon: video ? Icons.videocam : Icons.mic,
               isLoading: controller.isJoining.value,
-              onPressed: () => _join(context, session),
+              onPressed: () => controller.join(),
             ),
           ],
           if (captureOn && waiting) ...[
@@ -629,48 +628,13 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
     );
   }
 
-  Future<void> _confirmAccept(BuildContext context) async {
-    final controller = _controller;
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Accept this assistance request?',
-      message:
-          'Accepting records your consent. The camera and microphone stay off '
-          'until you tap Join on the next step. Nothing is recorded.',
-      confirmLabel: 'Accept',
-    );
-    if (!confirmed) return;
-    await controller.respond(accept: true);
-  }
-
-  Future<void> _join(BuildContext context, RemoteSession session) async {
-    final controller = _controller;
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Start the live session?',
-      message: session.kind == SessionKind.video
-          ? 'Your camera and microphone will be used until you end the session. '
-              'The parent requested this session and you already accepted. '
-              'Nothing is recorded.'
-          : 'Your microphone will be used until you end the session. The parent '
-              'requested this session and you already accepted. Nothing is '
-              'recorded.',
-      confirmLabel: 'Join now',
-    );
-    if (!confirmed) return;
-    await controller.join();
-  }
-
-  /// Child consent withdrawal. This only releases this phone's camera and
-  /// microphone; the server session stays open and only the parent ends it.
-  /// Back and the AppBar up button only pop the route.
   Future<void> _requestStop(BuildContext context) async {
     final confirmed = await ConfirmDialog.show(
       context,
       title: 'Stop sharing?',
       message:
-          'This turns off your camera and microphone on this phone immediately. '
-          'The session stays open until your guardian ends it.',
+          'This turns off your camera and microphone on this phone immediately '
+          'and ends the active session.',
       confirmLabel: 'Stop sharing',
       destructive: true,
     );
@@ -681,6 +645,27 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
     } finally {
       if (mounted) setState(() => _stopping = false);
     }
+  }
+
+  Future<void> _requestRevokeConsent(
+    BuildContext context,
+    RemoteSession session,
+  ) async {
+    if (!Get.isRegistered<ChildShellController>()) return;
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Turn off ${session.kind.label.toLowerCase()}?',
+      message:
+          'Turning this off stops this session and keeps your other setting '
+          'unchanged.',
+      confirmLabel: 'Turn off',
+      destructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+    await Get.find<ChildShellController>().setAssistanceConsent(
+      kind: session.kind,
+      enabled: false,
+    );
   }
 
   void _pop(BuildContext context) {

@@ -15,8 +15,26 @@ class _MockRemoteSessionRepository extends Mock
 
 class _FakeRtpSender extends Fake implements RTCRtpSender {}
 
+class _FakeRTCVideoRenderer extends Fake implements RTCVideoRenderer {
+  @override
+  Function? onFirstFrameRendered;
+
+  @override
+  MediaStream? srcObject;
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> dispose() async {}
+}
+
 class _FakeMediaStreamTrack extends Fake implements MediaStreamTrack {
   bool stopped = false;
+  @override
+  bool enabled = true;
+  @override
+  bool? muted = false;
 
   @override
   Future<void> stop() async {
@@ -25,17 +43,21 @@ class _FakeMediaStreamTrack extends Fake implements MediaStreamTrack {
 }
 
 class _FakeMediaStream extends Fake implements MediaStream {
-  _FakeMediaStream({this.audioTracks = const []});
+  _FakeMediaStream({
+    this.audioTracks = const [],
+    this.videoTracks = const [],
+  });
   final List<MediaStreamTrack> audioTracks;
+  final List<MediaStreamTrack> videoTracks;
 
   @override
   List<MediaStreamTrack> getAudioTracks() => audioTracks;
 
   @override
-  List<MediaStreamTrack> getVideoTracks() => const [];
+  List<MediaStreamTrack> getVideoTracks() => videoTracks;
 
   @override
-  List<MediaStreamTrack> getTracks() => audioTracks;
+  List<MediaStreamTrack> getTracks() => [...audioTracks, ...videoTracks];
 
   @override
   Future<void> dispose() async {}
@@ -116,7 +138,10 @@ class _FakePeerConnection extends Fake implements RTCPeerConnection {
 class _RtpPeerConnection extends _FakePeerConnection {
   int packetsSent = 0;
   int packetsReceived = 0;
+  int videoPacketsSent = 0;
   int videoPacketsReceived = 0;
+  int videoFramesSent = 0;
+  int videoFramesDecoded = 0;
 
   @override
   Future<List<StatsReport>> getStats([MediaStreamTrack? track]) async {
@@ -131,9 +156,16 @@ class _RtpPeerConnection extends _FakePeerConnection {
         'packetsReceived': '$packetsReceived',
         'bytesReceived': '${packetsReceived * 100}',
       }),
+      StatsReport('video-outbound', 'outbound-rtp', 2500.0, {
+        'kind': 'video',
+        'packetsSent': '$videoPacketsSent',
+        'framesSent': '$videoFramesSent',
+      }),
       StatsReport('video-inbound', 'inbound-rtp', 3000.0, {
         'kind': 'video',
         'packetsReceived': '$videoPacketsReceived',
+        'bytesReceived': '${videoPacketsReceived * 100}',
+        'framesDecoded': '$videoFramesDecoded',
       }),
       StatsReport('transport', 'candidate-pair', 4000.0, {
         'state': 'succeeded',
@@ -182,6 +214,8 @@ class _FakeDeviceAdminService extends DeviceAdminService {
   int serviceStartCount = 0;
   int serviceStopCount = 0;
   int heartbeatCount = 0;
+  int invalidationCount = 0;
+  final List<Map<String, dynamic>> heartbeatPayloads = [];
   bool? probeRunning = true;
 
   @override
@@ -228,6 +262,84 @@ class _FakeDeviceAdminService extends DeviceAdminService {
   }
 
   @override
+  Future<bool> startAssistanceService({
+    required String sessionId,
+    required SessionKind kind,
+  }) async {
+    serviceStartCount += 1;
+    audioServiceStarted = true;
+    audioServiceSessionId = sessionId;
+    audioServiceStopped = false;
+    if (!audioServiceStartResult) return false;
+    if (emitStartedEvent) {
+      scheduleMicrotask(() {
+        if (_eventController.isClosed) return;
+        _eventController.add({
+          'type': 'assistance_started',
+          'kind': kind.wireName,
+          'sessionId': sessionId,
+          'generation': 1,
+        });
+      });
+    }
+    return true;
+  }
+
+  @override
+  Future<bool> stopAssistanceService({SessionKind? kind, String? sessionId}) =>
+      stopAudioAssistanceService();
+
+  @override
+  Future<bool> notifyCaptureHeartbeat({
+    required String sessionId,
+    required SessionKind kind,
+    required int generation,
+    int? sequence,
+    bool? audioTrackLive,
+    bool? videoTrackLive,
+    bool invalidate = false,
+  }) async {
+    heartbeatPayloads.add({
+      'sessionId': sessionId,
+      'kind': kind.wireName,
+      'generation': generation,
+      'sequence': sequence,
+      'audioTrackLive': audioTrackLive,
+      'videoTrackLive': videoTrackLive,
+      'invalidate': invalidate,
+    });
+    if (invalidate ||
+        audioTrackLive == false ||
+        (kind == SessionKind.video && videoTrackLive == false)) {
+      invalidationCount += 1;
+      return false;
+    }
+    return notifyAudioCaptureHeartbeat(sessionId: sessionId);
+  }
+
+  @override
+  Future<bool> invalidateCaptureHeartbeat({
+    required String sessionId,
+    required SessionKind kind,
+    required int generation,
+    required int sequence,
+    required bool audioTrackLive,
+    bool? videoTrackLive,
+  }) async {
+    heartbeatPayloads.add({
+      'sessionId': sessionId,
+      'kind': kind.wireName,
+      'generation': generation,
+      'sequence': sequence,
+      'audioTrackLive': audioTrackLive,
+      'videoTrackLive': videoTrackLive,
+      'invalidate': true,
+    });
+    invalidationCount += 1;
+    return false;
+  }
+
+  @override
   Future<Map<String, bool>> requestPermissions({
     bool camera = false,
     bool microphone = false,
@@ -264,6 +376,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(SignalKind.offer);
+    registerFallbackValue(SessionKind.audio);
     registerFallbackValue(<String, dynamic>{});
     registerFallbackValue(RTCSessionDescription('', 'offer'));
   });
@@ -286,6 +399,12 @@ void main() {
     );
     when(() => repository.end(sessionId: 'session-1'))
         .thenAnswer((_) async {});
+    when(() => repository.childStopSharing(sessionId: 'session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.ended,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+      ),
+    );
     controller = RemoteSessionController(
       remoteSessionRepository: repository,
       session: SessionService(),
@@ -311,7 +430,10 @@ void main() {
     await controller.join();
 
     expect(controller.actionError.value?.code, 'consent_required');
-    expect(controller.actionError.value?.message, contains('has not accepted'));
+    expect(
+      controller.actionError.value?.message,
+      contains('not activated on the server yet'),
+    );
     verifyNever(() => repository.fetchIceConfig('session-1'));
     verifyNever(
       () => repository.sendSignal(
@@ -338,13 +460,13 @@ void main() {
 
     await controller.join();
 
-    expect(controller.actionError.value?.code, 'consent_required');
+    expect(controller.actionError.value?.code, 'session_terminal');
     verifyNever(() => repository.fetchIceConfig('session-1'));
   });
 
   test(
-    'an accepted session past its old deadline stays joinable and is never '
-    'auto-ended',
+    'an accepted session past the 2-minute startup deadline cannot join and '
+    'stops waiting without ending server state',
     () async {
       when(() => repository.fetchById('session-1')).thenAnswer(
         (_) async => _session(
@@ -352,14 +474,6 @@ void main() {
           expiresAt: DateTime.now().subtract(const Duration(minutes: 1)),
         ),
       );
-      when(
-        () => repository.sendSignal(
-          sessionId: 'session-1',
-          kind: SignalKind.offer,
-          payload: any(named: 'payload'),
-        ),
-      ).thenAnswer((_) async {});
-      final fakePeer = _FakePeerConnection();
       controller.onClose();
       controller = RemoteSessionController(
         remoteSessionRepository: repository,
@@ -367,21 +481,22 @@ void main() {
         deviceAdmin: deviceAdmin,
         sessionId: 'session-1',
         role: 'parent',
-        peerConnectionFactory: (config) async => fakePeer,
       );
 
       await controller.load();
 
-      expect(controller.statusLabel, 'Accepted');
-      expect(controller.canJoin, isTrue);
-      expect(controller.isExpired, isFalse);
+      expect(controller.statusLabel, 'Timed out');
+      expect(controller.isAcceptedTimedOut, isTrue);
+      expect(controller.canJoin, isFalse);
+      expect(controller.isExpired, isTrue);
       verifyNever(() => repository.end(sessionId: any(named: 'sessionId')));
 
       await controller.join();
 
-      expect(controller.actionError.value, isNull);
-      expect(controller.hasActivePeer.value, isTrue);
+      expect(controller.actionError.value?.code, 'session_timed_out');
+      expect(controller.hasActivePeer.value, isFalse);
       verifyNever(() => repository.end(sessionId: any(named: 'sessionId')));
+      verifyNever(() => repository.fetchIceConfig('session-1'));
     },
   );
 
@@ -610,20 +725,24 @@ void main() {
 
     expect(await controller.withdrawConsent(), isTrue);
     expect(deviceAdmin.audioServiceStopped, isTrue);
-    expect(controller.session.value?.status, RemoteSessionStatus.active);
+    expect(controller.session.value?.status, RemoteSessionStatus.ended);
     expect(controller.sharingStopped.value, isTrue);
+    verify(() => repository.childStopSharing(sessionId: 'session-1')).called(1);
     verifyNever(() => repository.end(sessionId: any(named: 'sessionId')));
   });
 
   test(
-      'withdrawing consent with no live capture succeeds and keeps the stop '
-      'control available', () async {
+      'withdrawing consent when server childStopSharing is offline keeps stop control available fail-closed',
+      () async {
     when(() => repository.fetchById('session-1')).thenAnswer(
       (_) async => _session(
         status: RemoteSessionStatus.active,
         expiresAt: DateTime.now().add(const Duration(minutes: 10)),
         kind: SessionKind.audio,
       ),
+    );
+    when(() => repository.childStopSharing(sessionId: 'session-1')).thenThrow(
+      const AppException('network_error', 'Offline'),
     );
 
     controller = RemoteSessionController(
@@ -638,9 +757,9 @@ void main() {
 
     expect(controller.hasActivePeer.value, isFalse);
     expect(controller.canStopSharing, isTrue);
-    expect(await controller.withdrawConsent(), isTrue);
+    expect(await controller.withdrawConsent(), isFalse);
     expect(controller.sharingStopped.value, isTrue);
-    expect(controller.actionError.value, isNull);
+    expect(controller.actionError.value?.code, 'network_error');
     expect(controller.canStopSharing, isTrue);
     expect(controller.session.value?.status, RemoteSessionStatus.active);
     verifyNever(() => repository.end(sessionId: any(named: 'sessionId')));
@@ -1215,5 +1334,312 @@ void main() {
     expect(peer.closed, isTrue);
     expect(peer.disposed, isTrue);
     verify(() => repository.end(sessionId: 'session-1')).called(1);
+  });
+
+  test('ignores stale native generation events for child controller', () async {
+    when(() => repository.fetchById('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.accepted,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      ),
+    );
+    await controller.load();
+
+    // Advance generation to 5 on start.
+    deviceAdmin.emitNativeEvent({
+      'type': 'assistance_started',
+      'sessionId': 'session-1',
+      'kind': 'audio',
+      'generation': 5,
+      'requiresServerTermination': false,
+    });
+    await pumpEventQueue();
+
+    // Lower generation (2 < 5) must be ignored without flagging detachment or error.
+    deviceAdmin.emitNativeEvent({
+      'type': 'assistance_detached',
+      'sessionId': 'session-1',
+      'kind': 'audio',
+      'reason': 'task_removed_active',
+      'generation': 2,
+      'requiresServerTermination': false,
+    });
+    await pumpEventQueue();
+    expect(controller.childUiDetached.value, isFalse);
+  });
+
+  test('parent active-lease renew failure flips active status to unconfirmed', () async {
+    final active = _session(
+      status: RemoteSessionStatus.active,
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+      kind: SessionKind.audio,
+    );
+    when(() => repository.fetchById('session-1')).thenAnswer((_) async => active);
+    when(() => repository.renew(sessionId: 'session-1'))
+        .thenThrow(const AppException(AppErrorCodes.notFound, 'renew not deployed'));
+
+    controller.onClose();
+    controller = RemoteSessionController(
+      remoteSessionRepository: repository,
+      session: SessionService(),
+      deviceAdmin: deviceAdmin,
+      sessionId: 'session-1',
+      role: 'parent',
+    );
+    await controller.load();
+    expect(controller.statusLabel, 'Session active');
+
+    final ok = await controller.renewLease();
+    expect(ok, isFalse);
+    expect(controller.isLeaseUnconfirmed.value, isTrue);
+    expect(controller.statusLabel, 'Lease unconfirmed');
+
+    when(() => repository.renew(sessionId: 'session-1')).thenAnswer((_) async => active);
+    final recovered = await controller.renewLease();
+    expect(recovered, isTrue);
+    expect(controller.isLeaseUnconfirmed.value, isFalse);
+    expect(controller.statusLabel, 'Session active');
+  });
+
+  test('P4-02: video session withholds native heartbeat when video track is disabled or muted', () async {
+    when(() => repository.fetchById('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.accepted,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.video,
+      ),
+    );
+    when(() => repository.markActive('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.video,
+      ),
+    );
+    final audioTrack = _FakeMediaStreamTrack();
+    final videoTrack = _FakeMediaStreamTrack();
+    final peer = _RtpPeerConnection();
+    controller.onClose();
+    controller = RemoteSessionController(
+      remoteSessionRepository: repository,
+      session: SessionService(),
+      deviceAdmin: deviceAdmin,
+      sessionId: 'session-1',
+      role: 'child',
+      captureHeartbeatInterval: const Duration(milliseconds: 20),
+      peerConnectionFactory: (config) async => peer,
+      userMediaCapture: (constraints) async => _FakeMediaStream(
+        audioTracks: [audioTrack],
+        videoTracks: [videoTrack],
+      ),
+    );
+    await controller.load();
+    await controller.join();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final countWithBothLive = deviceAdmin.heartbeatCount;
+    expect(countWithBothLive, greaterThanOrEqualTo(1));
+
+    // Disable only the video track while audio stays enabled: heartbeat MUST halt!
+    videoTrack.enabled = false;
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(controller.canSendCaptureHeartbeat, isFalse);
+    expect(deviceAdmin.heartbeatCount, countWithBothLive);
+  });
+
+  test('parent video viewer health requires inbound video RTP and first frame rendered', () async {
+    when(() => repository.fetchById('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.video,
+      ),
+    );
+    when(
+      () => repository.sendSignal(
+        sessionId: 'session-1',
+        kind: SignalKind.offer,
+        payload: any(named: 'payload'),
+      ),
+    ).thenAnswer((_) async {});
+    final peer = _RtpPeerConnection();
+    final renderer = _FakeRTCVideoRenderer();
+    controller.onClose();
+    controller = RemoteSessionController(
+      remoteSessionRepository: repository,
+      session: SessionService(),
+      deviceAdmin: deviceAdmin,
+      sessionId: 'session-1',
+      role: 'parent',
+      remoteRenderer: renderer,
+      statsSampleInterval: const Duration(milliseconds: 20),
+      audioIdleTimeout: const Duration(milliseconds: 50),
+      peerConnectionFactory: (config) async => peer,
+    );
+    await controller.load();
+    await controller.join();
+    final videoTrack = _FakeMediaStreamTrack();
+    peer.onTrack!(
+      RTCTrackEvent(
+        streams: [_FakeMediaStream(videoTracks: [videoTrack])],
+        track: videoTrack,
+      ),
+    );
+    peer.onIceConnectionState!(
+      RTCIceConnectionState.RTCIceConnectionStateConnected,
+    );
+    await pumpEventQueue();
+
+    peer.videoPacketsReceived += 10;
+    peer.videoFramesDecoded += 4;
+    await Future<void>.delayed(const Duration(milliseconds: 45));
+    // Without first rendered frame, Video viewer health must NOT report flowing yet.
+    expect(controller.hasFirstVideoFrame.value, isFalse);
+    expect(controller.isVideoFlowing.value, isFalse);
+
+    // Simulate renderer first frame callback firing.
+    controller.remoteRenderer.onFirstFrameRendered?.call();
+    peer.videoPacketsReceived += 10;
+    await Future<void>.delayed(const Duration(milliseconds: 45));
+    expect(controller.hasFirstVideoFrame.value, isTrue);
+    expect(controller.isVideoFlowing.value, isTrue);
+    expect(controller.parentViewerHealth.value.video, TrackHealthStatus.healthy);
+
+    // Video stalls beyond monotonic idle timeout -> marks video stale independently.
+    await Future<void>.delayed(const Duration(milliseconds: 90));
+    expect(controller.isVideoFlowing.value, isFalse);
+    expect(controller.parentViewerHealth.value.video, TrackHealthStatus.stale);
+  });
+
+  test('P4-03: server child_heartbeat stays disabled when gated off and fails closed when enabled', () async {
+    when(() => repository.fetchById('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.accepted,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      ),
+    );
+    when(() => repository.markActive('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      ),
+    );
+    controller.onClose();
+    controller = RemoteSessionController(
+      remoteSessionRepository: repository,
+      session: SessionService(),
+      deviceAdmin: deviceAdmin,
+      sessionId: 'session-1',
+      role: 'child',
+      enableServerChildHeartbeat: false,
+      peerConnectionFactory: (config) async => _RtpPeerConnection(),
+      userMediaCapture: (constraints) async => _FakeMediaStream(
+        audioTracks: [_FakeMediaStreamTrack()],
+      ),
+    );
+    await controller.load();
+    await controller.join();
+    expect(await controller.sendGatedServerChildHeartbeat(), isFalse);
+    verifyNever(
+      () => repository.sendChildHeartbeat(
+        sessionId: any(named: 'sessionId'),
+        sequence: any(named: 'sequence'),
+        generation: any(named: 'generation'),
+        kind: any(named: 'kind'),
+        audioHealthy: any(named: 'audioHealthy'),
+        videoHealthy: any(named: 'videoHealthy'),
+      ),
+    );
+
+    // Now test gated-on fail-closed failure path.
+    controller.onClose();
+    when(
+      () => repository.sendChildHeartbeat(
+        sessionId: any(named: 'sessionId'),
+        sequence: any(named: 'sequence'),
+        generation: any(named: 'generation'),
+        kind: any(named: 'kind'),
+        audioHealthy: any(named: 'audioHealthy'),
+        videoHealthy: any(named: 'videoHealthy'),
+      ),
+    ).thenThrow(const AppException(AppErrorCodes.notFound, 'not deployed'));
+    controller = RemoteSessionController(
+      remoteSessionRepository: repository,
+      session: SessionService(),
+      deviceAdmin: deviceAdmin,
+      sessionId: 'session-1',
+      role: 'child',
+      enableServerChildHeartbeat: true,
+      peerConnectionFactory: (config) async => _RtpPeerConnection(),
+      userMediaCapture: (constraints) async => _FakeMediaStream(
+        audioTracks: [_FakeMediaStreamTrack()],
+      ),
+    );
+    await controller.load();
+    await controller.join();
+    expect(await controller.sendGatedServerChildHeartbeat(), isFalse);
+    expect(controller.isServerChildHeartbeatUnconfirmed.value, isTrue);
+  });
+
+  test('P4B: native capture heartbeat sends strictly increasing sequence and explicit invalidation on track loss', () async {
+    when(() => repository.fetchById('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.accepted,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.video,
+      ),
+    );
+    when(() => repository.markActive('session-1')).thenAnswer(
+      (_) async => _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.video,
+      ),
+    );
+    final audioTrack = _FakeMediaStreamTrack();
+    final videoTrack = _FakeMediaStreamTrack();
+    controller.onClose();
+    controller = RemoteSessionController(
+      remoteSessionRepository: repository,
+      session: SessionService(),
+      deviceAdmin: deviceAdmin,
+      sessionId: 'session-1',
+      role: 'child',
+      enableServerChildHeartbeat: false,
+      captureHeartbeatInterval: const Duration(milliseconds: 20),
+      peerConnectionFactory: (config) async => _RtpPeerConnection(),
+      userMediaCapture: (constraints) async => _FakeMediaStream(
+        audioTracks: [audioTrack],
+        videoTracks: [videoTrack],
+      ),
+    );
+    await controller.load();
+    await controller.join();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    final healthyPayloads = deviceAdmin.heartbeatPayloads
+        .where((p) => p['invalidate'] == false)
+        .toList();
+    expect(healthyPayloads.length, greaterThanOrEqualTo(2));
+    expect(healthyPayloads[0]['sequence'], 1);
+    expect(healthyPayloads[1]['sequence'], 2);
+    expect(healthyPayloads[0]['audioTrackLive'], isTrue);
+    expect(healthyPayloads[0]['videoTrackLive'], isTrue);
+    expect(controller.serverChildHeartbeatSeq.value, 0);
+
+    // Disable video track -> immediate explicit invalidation with strictly higher sequence.
+    videoTrack.enabled = false;
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(deviceAdmin.invalidationCount, 1);
+    final invalidation = deviceAdmin.heartbeatPayloads.last;
+    expect(invalidation['invalidate'], isTrue);
+    expect(invalidation['audioTrackLive'], isTrue);
+    expect(invalidation['videoTrackLive'], isFalse);
+    expect(
+      invalidation['sequence'],
+      greaterThan(healthyPayloads.last['sequence'] as int),
+    );
   });
 }

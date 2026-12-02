@@ -55,8 +55,16 @@ class RepositoryBinding extends Bindings {
       SupabaseAlertRepository(supabase: supabase, edgeApi: edgeApi),
       permanent: true,
     );
+    final remoteSessionRepository = SupabaseRemoteSessionRepository(
+      supabase: supabase,
+      edgeApi: edgeApi,
+    );
     Get.put<RemoteSessionRepository>(
-      SupabaseRemoteSessionRepository(supabase: supabase, edgeApi: edgeApi),
+      remoteSessionRepository,
+      permanent: true,
+    );
+    Get.put<RemoteConsentRepository>(
+      remoteSessionRepository,
       permanent: true,
     );
     Get.put<AuditRepository>(

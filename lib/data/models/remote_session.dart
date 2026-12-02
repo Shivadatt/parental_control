@@ -11,6 +11,56 @@ enum SessionKind {
   String get label => this == SessionKind.video ? 'Video assistance' : 'Audio assistance';
 }
 
+/// Independent telemetry state for one media modality (`audio` or `video`).
+///
+/// Stale or missing telemetry must stay [stale], [checking], or [unavailable]
+/// and never masquerade as [healthy].
+enum TrackHealthStatus {
+  stopped,
+  checking,
+  healthy,
+  stale,
+  unavailable;
+
+  bool get isHealthy => this == TrackHealthStatus.healthy;
+  bool get isStaleOrUnavailable =>
+      this == TrackHealthStatus.stale || this == TrackHealthStatus.unavailable;
+
+  String get label {
+    switch (this) {
+      case TrackHealthStatus.stopped:
+        return 'Off';
+      case TrackHealthStatus.checking:
+        return 'Checking…';
+      case TrackHealthStatus.healthy:
+        return 'Live';
+      case TrackHealthStatus.stale:
+        return 'Stale';
+      case TrackHealthStatus.unavailable:
+        return 'Unavailable';
+    }
+  }
+}
+
+/// Independent capture or viewer health snapshot across Audio and Video.
+///
+/// Child capture health and Parent viewer health remain separate domains and
+/// never infer one from the other.
+class MediaDomainHealth {
+  const MediaDomainHealth({
+    this.audio = TrackHealthStatus.stopped,
+    this.video = TrackHealthStatus.stopped,
+    this.firstVideoFrameRendered = false,
+  });
+
+  final TrackHealthStatus audio;
+  final TrackHealthStatus video;
+  final bool firstVideoFrameRendered;
+
+  TrackHealthStatus statusFor(SessionKind kind) =>
+      kind == SessionKind.video ? video : audio;
+}
+
 enum RemoteSessionStatus {
   requested,
   accepted,
@@ -84,6 +134,8 @@ class RemoteSession {
     required this.requestedAt,
     this.expiresAt,
     this.acceptedAt,
+    this.leaseExpiresAt,
+    this.childHealthExpiresAt,
     this.endedAt,
     this.endedReason,
     this.consentRecorded = false,
@@ -91,6 +143,13 @@ class RemoteSession {
     this.childDisplayName,
     this.deviceName,
   });
+
+  /// Local fallback timeout window between accepted and active states when
+  /// the server has not supplied an explicit accepted expiry timestamp.
+  static const Duration acceptedToActiveTimeout = Duration(minutes: 2);
+
+  /// Expected active session lease window renewed while the session runs.
+  static const Duration activeLeaseWindow = Duration(seconds: 90);
 
   final String id;
   final String familyId;
@@ -101,11 +160,13 @@ class RemoteSession {
   final RemoteSessionStatus status;
   final DateTime requestedAt;
 
-  /// Deadline for the child to answer a *pending* request. The server clears it
-  /// when consent is recorded, so an accepted or active session has none.
+  /// Deadline before the session becomes active (or for an un-migrated
+  /// requested session). Active sessions have no fixed maximum duration.
   final DateTime? expiresAt;
 
   final DateTime? acceptedAt;
+  final DateTime? leaseExpiresAt;
+  final DateTime? childHealthExpiresAt;
   final DateTime? endedAt;
   final String? endedReason;
   final bool consentRecorded;
@@ -113,18 +174,44 @@ class RemoteSession {
   final String? childDisplayName;
   final String? deviceName;
 
-  /// True only for a pending request whose consent deadline has passed.
-  ///
-  /// A consented session has no deadline, so elapsed time alone can never make
-  /// it read as expired: its lifetime is controlled by the parent.
-  bool get isExpired {
-    final deadline = expiresAt;
-    return status == RemoteSessionStatus.requested &&
-        deadline != null &&
-        DateTime.now().isAfter(deadline);
+  /// Authoritative or local-fallback deadline for an `accepted` session to
+  /// become `active` (OD-AV-02.19-02). Used only to halt local waiting/startup.
+  DateTime? get acceptedDeadline {
+    if (status != RemoteSessionStatus.accepted) return null;
+    return expiresAt ?? acceptedAt?.add(acceptedToActiveTimeout);
   }
 
-  /// Accepted/active sessions live until the parent ends them.
+  /// Effective server lease deadline: minimum of Parent and Child lease
+  /// deadlines when both exist; null when absent. Never fabricated locally.
+  DateTime? get effectiveServerLeaseDeadline {
+    final parent = leaseExpiresAt;
+    final child = childHealthExpiresAt;
+    if (parent != null && child != null) {
+      return parent.isBefore(child) ? parent : child;
+    }
+    return parent ?? child;
+  }
+
+  /// True when an `accepted` session exceeded the 2-minute startup window.
+  bool get isAcceptedTimedOut {
+    final deadline = acceptedDeadline;
+    return deadline != null && DateTime.now().isAfter(deadline);
+  }
+
+  /// True when a pre-active session (`requested` or `accepted`) passed its
+  /// waiting/startup deadline. Active sessions have no fixed maximum duration.
+  bool get isExpired {
+    if (status == RemoteSessionStatus.requested) {
+      final deadline = expiresAt;
+      return deadline != null && DateTime.now().isAfter(deadline);
+    }
+    if (status == RemoteSessionStatus.accepted) {
+      return isAcceptedTimedOut;
+    }
+    return false;
+  }
+
+  /// Accepted/active sessions live until ended by Parent, Child Stop, or lease expiry.
   bool get isParentControlled =>
       status == RemoteSessionStatus.accepted ||
       status == RemoteSessionStatus.active;
@@ -141,26 +228,31 @@ class RemoteSession {
   )
   bool get isLive => isServerActive;
 
-  /// Time left to answer a pending request, or null when there is no deadline.
+  /// Time left before a pre-active (`requested` or `accepted`) deadline, or
+  /// null when active or terminal.
   Duration? get remaining {
-    final deadline = expiresAt;
+    final DateTime? deadline;
+    if (status == RemoteSessionStatus.requested) {
+      deadline = expiresAt;
+    } else if (status == RemoteSessionStatus.accepted) {
+      deadline = acceptedDeadline;
+    } else {
+      deadline = null;
+    }
     if (deadline == null) return null;
     final difference = deadline.difference(DateTime.now());
     return difference.isNegative ? Duration.zero : difference;
   }
 
-  /// What this list can honestly say about media for this session.
-  ///
-  /// The session list receives no live track telemetry, so it never claims a
-  /// stream is connected; it only states who still has to act.
+  /// Honest status description for session list rows (no live media claim).
   String get mediaNote {
     switch (status) {
       case RemoteSessionStatus.requested:
-        return 'Off — waiting for the child to accept';
+        return 'Off — waiting for server consent activation';
       case RemoteSessionStatus.accepted:
-        return 'Off — waiting for the child to join';
+        return 'Off — waiting for child device to start';
       case RemoteSessionStatus.active:
-        return 'Started by the child; not verified here';
+        return 'Started on server; not verified here';
       case RemoteSessionStatus.declined:
       case RemoteSessionStatus.expired:
       case RemoteSessionStatus.failed:
@@ -185,6 +277,8 @@ class RemoteSession {
       requestedAt: jsonDateOr(json['requested_at'], DateTime.now()),
       expiresAt: jsonDate(json['expires_at']),
       acceptedAt: jsonDate(json['accepted_at']),
+      leaseExpiresAt: jsonDate(json['lease_expires_at']),
+      childHealthExpiresAt: jsonDate(json['child_health_expires_at']),
       endedAt: jsonDate(json['ended_at']),
       endedReason: jsonString(json['ended_reason']),
       consentRecorded: jsonBoolOr(json['consent_recorded']),
@@ -205,6 +299,11 @@ class RemoteSession {
         'requested_at': requestedAt.toUtc().toIso8601String(),
         'expires_at': expiresAt?.toUtc().toIso8601String(),
         'accepted_at': acceptedAt?.toUtc().toIso8601String(),
+        if (leaseExpiresAt != null)
+          'lease_expires_at': leaseExpiresAt!.toUtc().toIso8601String(),
+        if (childHealthExpiresAt != null)
+          'child_health_expires_at':
+              childHealthExpiresAt!.toUtc().toIso8601String(),
         'ended_at': endedAt?.toUtc().toIso8601String(),
         'ended_reason': endedReason,
         'consent_recorded': consentRecorded,

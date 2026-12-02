@@ -18,6 +18,12 @@ data class SyncConfig(
     val familyId: String
 )
 
+data class PendingChildStop(
+    val sessionId: String,
+    val kind: String,
+    val generation: Long
+)
+
 /**
  * Encrypted local state. Values written here must never be logged: the device
  * secret and the background-sync configuration are credentials.
@@ -40,6 +46,10 @@ class SecureStore private constructor(context: Context) {
         private const val KEY_SUSPENDED = "suspended_packages"
         private const val KEY_QUOTA_ACTIVE_DAY_BUCKET = "quota_active_day_bucket"
         private const val KEY_HANDLED_COMMANDS = "handled_command_ids"
+        private const val KEY_ASSISTANCE_GENERATION = "assistance_generation"
+        private const val KEY_PENDING_STOP_SESSION_ID = "pending_child_stop_session_id"
+        private const val KEY_PENDING_STOP_KIND = "pending_child_stop_kind"
+        private const val KEY_PENDING_STOP_GENERATION = "pending_child_stop_generation"
         private const val MAX_HANDLED_COMMANDS = 100
 
         @Volatile
@@ -138,7 +148,53 @@ class SecureStore private constructor(context: Context) {
             .remove(KEY_SYNC_DEVICE_SECRET)
             .remove(KEY_FAMILY_ID)
             .remove(KEY_SHOULD_RUN)
+            .remove(KEY_PENDING_STOP_SESSION_ID)
+            .remove(KEY_PENDING_STOP_KIND)
+            .remove(KEY_PENDING_STOP_GENERATION)
             .apply()
+    }
+
+    @Synchronized
+    fun nextAssistanceGeneration(): Long {
+        val next = prefs.getLong(KEY_ASSISTANCE_GENERATION, 0L) + 1L
+        prefs.edit().putLong(KEY_ASSISTANCE_GENERATION, next).apply()
+        return next
+    }
+
+    @Synchronized
+    fun savePendingChildStop(sessionId: String, kind: String, generation: Long) {
+        val normalizedId = sessionId.trim()
+        if (normalizedId.isEmpty()) return
+        prefs.edit()
+            .putString(KEY_PENDING_STOP_SESSION_ID, normalizedId)
+            .putString(KEY_PENDING_STOP_KIND, kind.trim())
+            .putLong(KEY_PENDING_STOP_GENERATION, generation)
+            .apply()
+    }
+
+    @Synchronized
+    fun pendingChildStop(): PendingChildStop? {
+        val sessionId = prefs.getString(KEY_PENDING_STOP_SESSION_ID, null)?.trim().orEmpty()
+        if (sessionId.isEmpty()) return null
+        val kind = prefs.getString(KEY_PENDING_STOP_KIND, null)?.trim().orEmpty()
+        val generation = prefs.getLong(KEY_PENDING_STOP_GENERATION, 0L)
+        return PendingChildStop(sessionId = sessionId, kind = kind, generation = generation)
+    }
+
+    @Synchronized
+    fun clearPendingChildStop(sessionId: String? = null, generation: Long? = null): Boolean {
+        val current = pendingChildStop() ?: return false
+        val targetId = sessionId?.trim().orEmpty()
+        if (targetId.isNotEmpty() && current.sessionId != targetId) return false
+        if (generation != null && generation > 0L && current.generation != generation) {
+            return false
+        }
+        prefs.edit()
+            .remove(KEY_PENDING_STOP_SESSION_ID)
+            .remove(KEY_PENDING_STOP_KIND)
+            .remove(KEY_PENDING_STOP_GENERATION)
+            .apply()
+        return true
     }
 
     fun shouldRunGuardian(): Boolean = prefs.getBoolean(KEY_SHOULD_RUN, false)

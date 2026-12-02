@@ -1,4 +1,5 @@
 import '../models/models.dart';
+import '../models/remote_consent.dart';
 
 abstract class AuthRepository {
   String? get currentUserId;
@@ -166,14 +167,34 @@ abstract class RemoteSessionRepository {
     required String deviceId,
     required SessionKind kind,
   });
+  @Deprecated('Legacy per-session approval inbox removed in Package 3.')
   Future<List<RemoteSession>> fetchPendingForChild();
   Future<RemoteSession?> fetchById(String sessionId);
   Future<List<RemoteSession>> fetchForFamily(String familyId, {int limit = 30});
+  @Deprecated('Legacy per-session accept/decline removed in Package 3.')
   Future<RemoteSession> respond({
     required String sessionId,
     required bool accept,
   });
   Future<RemoteSession> markActive(String sessionId);
+
+  /// Parent-side 90-second active lease renewal (Package 6 backend gated).
+  Future<RemoteSession> renew({required String sessionId});
+
+  /// Child-side Stop sharing termination (Package 6 backend gated).
+  Future<RemoteSession> childStopSharing({required String sessionId});
+
+  /// Dedicated Child capture-health heartbeat (gated until D06 addendum &
+  /// Package 6 deployment).
+  Future<RemoteSession> sendChildHeartbeat({
+    required String sessionId,
+    required int sequence,
+    required int generation,
+    required SessionKind kind,
+    required bool audioHealthy,
+    bool? videoHealthy,
+  });
+
   Future<void> end({required String sessionId, String? reason});
   Future<IceConfig> fetchIceConfig(String sessionId);
   Future<void> sendSignal({
@@ -184,6 +205,19 @@ abstract class RemoteSessionRepository {
   Stream<RemoteSession> watchSession(String sessionId);
   Stream<List<WebRtcSignal>> watchSignals(String sessionId);
   Stream<List<RemoteSession>> watchFamilySessions(String familyId);
+}
+
+/// Persistent Audio and Video remote-assistance consent contract.
+///
+/// Parent callers only invoke [fetchForDevice] (read-only); only the authenticated
+/// Child account may mutate consent via [setModalityConsent].
+abstract class RemoteConsentRepository {
+  Future<DeviceRemoteConsents> fetchForDevice(String deviceId);
+  Future<DeviceRemoteConsents> setModalityConsent({
+    required String deviceId,
+    required SessionKind kind,
+    required bool enabled,
+  });
 }
 
 abstract class AuditRepository {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:parent_control/data/models/account.dart';
+import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/data/models/pairing.dart';
 import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
@@ -134,6 +136,56 @@ void main() {
     expect(find.text('Create linking code'), findsNothing);
     expect(find.textContaining('network is unavailable'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
+
+    await disposePage(tester);
+  });
+
+  testWidgets('ready phone shows optional default-OFF consent card with Skip', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    when(() => families.fetchMyMembership()).thenAnswer(
+      (_) async => testMember(
+        role: FamilyMemberRole.child,
+        userId: 'child-1',
+        displayName: 'Mia',
+      ),
+    );
+    when(() => families.fetchFamily('family-1'))
+        .thenAnswer((_) async => testFamily());
+    when(() => devices.fetchMyDevice()).thenAnswer(
+      (_) async => Device(
+        id: 'device-1',
+        familyId: 'family-1',
+        childUserId: 'child-1',
+        displayName: 'Mia phone',
+        status: DeviceStatus.active,
+      ),
+    );
+    when(() => pairing.fetchChildContactId())
+        .thenAnswer((_) async => testChildContactId());
+
+    await pumpPage(tester);
+
+    expect(find.text('Open My phone'), findsOneWidget);
+    expect(find.text('Assistance consent (optional)'), findsOneWidget);
+    expect(find.text('Allow Audio assistance'), findsOneWidget);
+    expect(find.text('Allow Video assistance'), findsOneWidget);
+    expect(find.text('Skip consent setup'), findsOneWidget);
+
+    final switches = tester
+        .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+        .toList();
+    expect(switches, hasLength(2));
+    expect(switches[0].value, isFalse);
+    expect(switches[1].value, isFalse);
+
+    await tester.tap(find.text('Skip consent setup'));
+    await tester.pump();
+    expect(find.text('Assistance consent (optional)'), findsNothing);
+    expect(find.text('Open My phone'), findsOneWidget);
 
     await disposePage(tester);
   });
