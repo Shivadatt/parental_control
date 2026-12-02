@@ -90,7 +90,24 @@ Deno.test("hex, uuid and package validation", () => {
 
   assertEqual(readPackageName("com.example.app", "p"), "com.example.app", "package");
   assertApiError(() => readPackageName("com", "p"), "validation_error", "no dot");
+  assertApiError(() => readPackageName("android", "apps[14].package_name"), "validation_error", "dotless android");
+  assertApiError(() => readPackageName("oplus", "apps[15].package_name"), "validation_error", "dotless oplus");
   assertApiError(() => readPackageName("1com.example", "p"), "validation_error", "digit start");
+  assertApiError(() => readPackageName(`a.${"b".repeat(149)}`, "p"), "validation_error", "over 150 chars");
+
+  const validBatch = [
+    "com.whatsapp",
+    "com.google.android.youtube",
+    ...Array.from({ length: 339 }, (_, i) => `com.example.app${i}`),
+  ];
+  assertEqual(validBatch.length, 341, "341-item valid batch");
+  for (let i = 0; i < validBatch.length; i += 1) {
+    assertEqual(
+      readPackageName(validBatch[i], `apps[${i}].package_name`),
+      validBatch[i],
+      `batch[${i}]`,
+    );
+  }
 
   assertEqual(readInstallationId("install-0001"), "install-0001", "installation id");
   assertApiError(() => readInstallationId("short"), "validation_error", "short install");
