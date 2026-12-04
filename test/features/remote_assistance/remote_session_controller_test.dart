@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -93,6 +95,13 @@ class _FakePeerConnection extends Fake implements RTCPeerConnection {
   ]) async {
     createOfferConstraints = constraints;
     return RTCSessionDescription('dummy-sdp-offer', 'offer');
+  }
+
+  @override
+  Future<RTCSessionDescription> createAnswer([
+    Map<String, dynamic>? constraints,
+  ]) async {
+    return RTCSessionDescription('dummy-sdp-answer', 'answer');
   }
 
   @override
@@ -1642,4 +1651,990 @@ void main() {
       greaterThan(healthyPayloads.last['sequence'] as int),
     );
   });
+
+  group('AV-02.71 Parent network restoration recovery', () {
+    RemoteSessionController buildParentController({
+      required StreamController<List<ConnectivityResult>> connectivity,
+      required AppLifecycleState? Function() lifecycle,
+      required Future<RTCPeerConnection> Function(Map<String, dynamic>) peerFactory,
+      Duration debounce = const Duration(milliseconds: 20),
+      int maxAttempts = 3,
+    }) {
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      return RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+        connectivityStream: connectivity.stream,
+        lifecycleStateProvider: lifecycle,
+        networkRecoveryDebounce: debounce,
+        maxNetworkRecoveryAttempts: maxAttempts,
+        iceDisconnectGrace: const Duration(milliseconds: 10),
+        iceRestartBackoff: const [
+          Duration(milliseconds: 10),
+          Duration(milliseconds: 10),
+        ],
+        iceRestartAttemptCap: const Duration(milliseconds: 30),
+        peerConnectionFactory: peerFactory,
+        remoteRenderer: _FakeRTCVideoRenderer(),
+      );
+    }
+
+    test('network loss followed by restoration rejoins and clears iceError on connect', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      // Exhaust ICE recovery to tear down peer, then simulate network drop & restore.
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.hasActivePeer.value, isFalse);
+      expect(controller.iceError.value, isNotNull);
+
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(peerCount, 2);
+      expect(controller.hasActivePeer.value, isTrue);
+      // Warning clears only after actual media connectivity is confirmed.
+      expect(controller.connectionWarning.value, isNotNull);
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateConnected);
+      expect(controller.iceError.value, isNull);
+      expect(controller.connectionWarning.value, isNull);
+      expect(controller.isConnected.value, isTrue);
+      await connectivity.close();
+    });
+
+    test('parent backgrounded or unknown lifecycle during restoration fails closed', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      var peerCount = 0;
+      AppLifecycleState? currentState = AppLifecycleState.paused;
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(status: RemoteSessionStatus.active),
+      );
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => currentState,
+        peerFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+      );
+      await controller.load();
+
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(peerCount, 0);
+
+      currentState = null;
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(peerCount, 0);
+      await connectivity.close();
+    });
+
+    test('parent foregrounded after restoration resumes via reconcileAfterResume', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      var peerCount = 0;
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(status: RemoteSessionStatus.active),
+      );
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.paused,
+        peerFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+      );
+      await controller.load();
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(peerCount, 0);
+
+      await controller.reconcileAfterResume();
+      expect(peerCount, 1);
+      await connectivity.close();
+    });
+
+    test('terminal, expired, or missing session stops recovery without joining', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      var peerCount = 0;
+      var serverSession = _session(status: RemoteSessionStatus.active);
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => serverSession);
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+      );
+      await controller.load();
+
+      serverSession = _session(status: RemoteSessionStatus.ended);
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(peerCount, 0);
+
+      // Expired accepted session on a fresh controller.
+      controller.onClose();
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.accepted,
+          expiresAt: DateTime.now().subtract(const Duration(seconds: 5)),
+        ),
+      );
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+      );
+      await controller.load();
+      await controller.recoverAfterNetworkRestore();
+      expect(peerCount, 0);
+
+      // Missing session (null) on fetch.
+      controller.onClose();
+      var calls = 0;
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async {
+        calls += 1;
+        return calls == 1 ? _session(status: RemoteSessionStatus.active) : null;
+      });
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+      );
+      await controller.load();
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(peerCount, 0);
+      await connectivity.close();
+    });
+
+    test('connectivity flapping and duplicate events are debounced and deduplicated', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      var peerCount = 0;
+      var fetchCount = 0;
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async {
+        fetchCount += 1;
+        return _session(status: RemoteSessionStatus.active);
+      });
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        debounce: const Duration(milliseconds: 40),
+        peerFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+      );
+      await controller.load();
+      fetchCount = 0;
+
+      // Duplicate wifi events without preceding none -> ignored.
+      connectivity.add([ConnectivityResult.wifi]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 70));
+      expect(fetchCount, 0);
+
+      // Rapid flap -> cancelled by second none, then single recovery on final wifi.
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(fetchCount, 1);
+      expect(peerCount, 1);
+      await connectivity.close();
+    });
+
+    test('concurrent recovery calls are single-flight', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final fetchCompleter = Completer<RemoteSession?>();
+      var fetchCount = 0;
+      when(() => repository.fetchById('session-1')).thenAnswer((_) {
+        fetchCount += 1;
+        if (fetchCount == 1) return Future.value(_session(status: RemoteSessionStatus.active));
+        return fetchCompleter.future;
+      });
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async => _FakePeerConnection(),
+      );
+      await controller.load();
+
+      final f1 = controller.recoverAfterNetworkRestore();
+      final f2 = controller.recoverAfterNetworkRestore();
+      fetchCompleter.complete(_session(status: RemoteSessionStatus.active));
+      await Future.wait([f1, f2]);
+      expect(fetchCount, 2); // 1 initial load + 1 single-flight recovery load
+      await connectivity.close();
+    });
+
+    test('child role does not initiate recovery on connectivity restoration', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      var peerCount = 0;
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(status: RemoteSessionStatus.active),
+      );
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'child',
+        connectivityStream: connectivity.stream,
+        lifecycleStateProvider: () => AppLifecycleState.resumed,
+        networkRecoveryDebounce: const Duration(milliseconds: 10),
+        peerConnectionFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+        userMediaCapture: (_) async => _FakeMediaStream(
+          audioTracks: [_FakeMediaStreamTrack()],
+        ),
+      );
+      await controller.load();
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(peerCount, 0);
+      await connectivity.close();
+    });
+
+    test('controller close during pending recovery cancels timer and skips join', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      var peerCount = 0;
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(status: RemoteSessionStatus.active),
+      );
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        debounce: const Duration(milliseconds: 50),
+        peerFactory: (_) async {
+          peerCount += 1;
+          return _FakePeerConnection();
+        },
+      );
+      await controller.load();
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      controller.onClose();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(peerCount, 0);
+      await connectivity.close();
+    });
+
+    test('recovery budget exhaustion stops attempts and media connect resets budget', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      late _FakePeerConnection latestPeer;
+      var fetchCount = 0;
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async {
+        fetchCount += 1;
+        return _session(status: RemoteSessionStatus.active);
+      });
+      controller.onClose();
+      controller = buildParentController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        maxAttempts: 2,
+        peerFactory: (_) async {
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      fetchCount = 0;
+
+      // Attempt 1 & 2 (without connecting media).
+      await controller.recoverAfterNetworkRestore();
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await controller.recoverAfterNetworkRestore();
+      expect(fetchCount, 2);
+
+      // Attempt 3 blocked by budget exhaustion.
+      await controller.recoverAfterNetworkRestore();
+      expect(fetchCount, 2);
+
+      // Media connect resets attempt budget.
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateConnected);
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await controller.recoverAfterNetworkRestore();
+      expect(fetchCount, 3);
+      await connectivity.close();
+    });
+  });
+
+  group('AV-02.73 Child network restoration recovery', () {
+    RemoteSessionController buildChildController({
+      required StreamController<List<ConnectivityResult>> connectivity,
+      required AppLifecycleState? Function() lifecycle,
+      required Future<RTCPeerConnection> Function(Map<String, dynamic>) peerFactory,
+      Duration debounce = const Duration(milliseconds: 20),
+      int maxAttempts = 3,
+    }) {
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      return RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'child',
+        enableServerChildHeartbeat: false,
+        connectivityStream: connectivity.stream,
+        lifecycleStateProvider: lifecycle,
+        networkRecoveryDebounce: debounce,
+        maxNetworkRecoveryAttempts: maxAttempts,
+        iceDisconnectGrace: const Duration(milliseconds: 10),
+        iceRestartBackoff: const [
+          Duration(milliseconds: 10),
+          Duration(milliseconds: 10),
+        ],
+        iceRestartAttemptCap: const Duration(milliseconds: 30),
+        peerConnectionFactory: peerFactory,
+        userMediaCapture: (_) async => _FakeMediaStream(
+          audioTracks: [_FakeMediaStreamTrack()],
+        ),
+        remoteRenderer: _FakeRTCVideoRenderer(),
+      );
+    }
+
+    WebRtcSignal parentOffer(String id, {int gen = 2}) => WebRtcSignal(
+          id: id,
+          sessionId: 'session-1',
+          fromUserId: 'parent-user-1',
+          kind: SignalKind.offer,
+          payload: {
+            'sdp': 'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n',
+            'type': 'offer',
+            'gen': gen,
+          },
+          sequence: gen,
+          createdAt: DateTime.now(),
+        );
+
+    test('foreground child rebuilds peer and answers when fresh parent offer arrives after ICE exhaustion', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.hasActivePeer.value, isFalse);
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+      expect(controller.sharingStopped.value, isFalse);
+
+      signalController.add([parentOffer('offer-after-outage')]);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(peerCount, 2);
+      expect(controller.hasActivePeer.value, isTrue);
+      expect(controller.pausedForConnectionLoss.value, isFalse);
+      verify(
+        () => repository.sendSignal(
+          sessionId: 'session-1',
+          kind: SignalKind.answer,
+          payload: any(named: 'payload'),
+        ),
+      ).called(1);
+
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('backgrounded child caches offer without starting FGS and rebuilds on reconcileAfterResume', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      var lifecycle = AppLifecycleState.resumed;
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => lifecycle,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+
+      lifecycle = AppLifecycleState.paused;
+      signalController.add([parentOffer('offer-while-bg')]);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(peerCount, 1);
+
+      lifecycle = AppLifecycleState.resumed;
+      await controller.reconcileAfterResume();
+      expect(peerCount, 2);
+      expect(controller.hasActivePeer.value, isTrue);
+      verify(
+        () => repository.sendSignal(
+          sessionId: 'session-1',
+          kind: SignalKind.answer,
+          payload: any(named: 'payload'),
+        ),
+      ).called(1);
+
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('child connectivity restoration rebuilds peer when paused for connection loss', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(peerCount, 2);
+      expect(controller.hasActivePeer.value, isTrue);
+      await connectivity.close();
+    });
+
+    test('withdrawConsent prevents child recovery on incoming offer, resume, and network restore', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      when(() => repository.childStopSharing(sessionId: 'session-1')).thenAnswer(
+        (_) async => _session(status: RemoteSessionStatus.ended),
+      );
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+
+      await controller.withdrawConsent();
+      expect(controller.pausedForConnectionLoss.value, isFalse);
+      expect(controller.sharingStopped.value, isTrue);
+
+      signalController.add([parentOffer('offer-after-withdraw')]);
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await controller.reconcileAfterResume();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(peerCount, 1);
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('terminal or expired session blocks child recovery on incoming offer and network restore', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      var serverSession = _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+      );
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => serverSession);
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+
+      serverSession = _session(status: RemoteSessionStatus.ended);
+      signalController.add([parentOffer('offer-after-end')]);
+      connectivity.add([ConnectivityResult.none]);
+      connectivity.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(peerCount, 1);
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('offer arriving while teardown is in flight awaits teardown before starting new FGS and peer', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+
+      final events = <String>[];
+      final closeCompleter = Completer<void>();
+      var peerCount = 0;
+      late _FakePeerConnection firstPeer;
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'child',
+        enableServerChildHeartbeat: false,
+        connectivityStream: connectivity.stream,
+        lifecycleStateProvider: () => AppLifecycleState.resumed,
+        iceDisconnectGrace: const Duration(milliseconds: 10),
+        iceRestartBackoff: const [
+          Duration(milliseconds: 10),
+          Duration(milliseconds: 10),
+        ],
+        iceRestartAttemptCap: const Duration(milliseconds: 30),
+        peerConnectionFactory: (_) async {
+          peerCount += 1;
+          events.add('peer:$peerCount');
+          if (peerCount == 1) {
+            firstPeer = _DelayedClosePeerConnection(closeCompleter.future, () {
+              events.add('peer1_closed');
+            });
+            return firstPeer;
+          }
+          return _FakePeerConnection();
+        },
+        userMediaCapture: (_) async => _FakeMediaStream(
+          audioTracks: [_FakeMediaStreamTrack()],
+        ),
+        remoteRenderer: _FakeRTCVideoRenderer(),
+      );
+
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      firstPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      // Teardown is now blocked on closeCompleter.future; send fresh offer mid-teardown.
+      signalController.add([parentOffer('offer-mid-teardown')]);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(peerCount, 1);
+
+      closeCompleter.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(peerCount, 2);
+      expect(controller.hasActivePeer.value, isTrue);
+      expect(events.indexOf('peer1_closed'), lessThan(events.indexOf('peer:2')));
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('stale offer older than signal horizon is ignored while paused for connection loss', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+
+      signalController.add([
+        WebRtcSignal(
+          id: 'stale-offer',
+          sessionId: 'session-1',
+          fromUserId: 'parent-user-1',
+          kind: SignalKind.offer,
+          payload: const {'sdp': 'v=0\r\n', 'type': 'offer', 'gen': 9},
+          sequence: 9,
+          createdAt: DateTime.now().subtract(const Duration(minutes: 2)),
+        ),
+      ]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+
+      expect(peerCount, 1);
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('offer recovery budget exhaustion blocks further offer joins until media connects', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        maxAttempts: 1,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+      expect(peerCount, 1);
+
+      // Exhaust ICE #1 -> recover via offer #1 (uses the 1-attempt budget).
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      signalController.add([parentOffer('offer-budget-1', gen: 2)]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(peerCount, 2);
+
+      // Exhaust ICE #2 without connecting -> offer #2 is blocked by budget.
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      signalController.add([parentOffer('offer-budget-2', gen: 3)]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(peerCount, 2);
+
+      // Manual join + media connect resets the offer recovery budget.
+      await controller.join();
+      expect(peerCount, 3);
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateConnected);
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      signalController.add([parentOffer('offer-budget-3', gen: 4)]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(peerCount, 4);
+
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('transient fetchIceConfig failure during recovery preserves pausedForConnectionLoss for retry', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(
+        () => repository.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+
+      controller.iceConfig.value = null;
+      when(() => repository.fetchIceConfig('session-1')).thenThrow(Exception('offline'));
+      signalController.add([parentOffer('offer-transient-fail', gen: 2)]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+
+      expect(peerCount, 1);
+      expect(controller.pausedForConnectionLoss.value, isTrue);
+
+      when(() => repository.fetchIceConfig('session-1')).thenAnswer(
+        (_) async => const IceConfig(
+          iceServers: [
+            IceServerConfig(urls: ['stun:stun.l.google.com:19302']),
+          ],
+        ),
+      );
+      signalController.add([parentOffer('offer-transient-retry', gen: 3)]);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(peerCount, 2);
+      expect(controller.hasActivePeer.value, isTrue);
+
+      await signalController.close();
+      await connectivity.close();
+    });
+
+    test('controller close during pending offer recovery aborts without creating peer', () async {
+      final connectivity = StreamController<List<ConnectivityResult>>.broadcast();
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      final fetchCompleter = Completer<RemoteSession>();
+      var firstLoad = true;
+      when(() => repository.fetchById('session-1')).thenAnswer((_) {
+        if (firstLoad) {
+          firstLoad = false;
+          return Future.value(
+            _session(
+              status: RemoteSessionStatus.active,
+              expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+            ),
+          );
+        }
+        return fetchCompleter.future;
+      });
+      var peerCount = 0;
+      late _FakePeerConnection latestPeer;
+      controller.onClose();
+      controller = buildChildController(
+        connectivity: connectivity,
+        lifecycle: () => AppLifecycleState.resumed,
+        peerFactory: (_) async {
+          peerCount += 1;
+          latestPeer = _FakePeerConnection();
+          return latestPeer;
+        },
+      );
+      await controller.load();
+      await controller.join();
+
+      latestPeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+
+      signalController.add([parentOffer('offer-before-close', gen: 2)]);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      controller.onClose();
+      fetchCompleter.complete(
+        _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 25)),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+
+      expect(peerCount, 1);
+      await signalController.close();
+      await connectivity.close();
+    });
+  });
+}
+
+class _DelayedClosePeerConnection extends _FakePeerConnection {
+  _DelayedClosePeerConnection(this._closeFuture, this._onClosed);
+
+  final Future<void> _closeFuture;
+  final VoidCallback _onClosed;
+
+  @override
+  Future<void> close() async {
+    await _closeFuture;
+    _onClosed();
+    closed = true;
+  }
 }

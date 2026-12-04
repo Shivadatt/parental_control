@@ -2,6 +2,8 @@
 
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get/get.dart' hide navigator;
 
@@ -138,6 +140,10 @@ class RemoteSessionController extends GetxController {
     Duration childReadyCooldown = const Duration(seconds: 3),
     Duration rejoinDebounce = const Duration(seconds: 2),
     bool enableServerChildHeartbeat = false,
+    Stream<List<ConnectivityResult>>? connectivityStream,
+    AppLifecycleState? Function()? lifecycleStateProvider,
+    Duration networkRecoveryDebounce = const Duration(seconds: 1),
+    int maxNetworkRecoveryAttempts = 3,
   }) : _remoteSessionRepository = remoteSessionRepository,
        _remoteConsentRepository = remoteConsentRepository,
        _session = session,
@@ -159,6 +165,10 @@ class RemoteSessionController extends GetxController {
        _childReadyCooldown = childReadyCooldown,
        _rejoinDebounce = rejoinDebounce,
        _enableServerChildHeartbeat = enableServerChildHeartbeat,
+       _connectivityStream = connectivityStream,
+       _lifecycleStateProvider = lifecycleStateProvider ?? _defaultLifecycleState,
+       _networkRecoveryDebounce = networkRecoveryDebounce,
+       _maxNetworkRecoveryAttempts = maxNetworkRecoveryAttempts,
        remoteRenderer = remoteRenderer ?? RTCVideoRenderer() {
     // Subscribe here as well as in [onInit]: tests and route transitions can
     // construct the controller without GetX calling onInit, and the service
@@ -189,6 +199,18 @@ class RemoteSessionController extends GetxController {
   final Duration _leaseRenewInterval;
   final Duration _childReadyCooldown;
   final bool _enableServerChildHeartbeat;
+  final Stream<List<ConnectivityResult>>? _connectivityStream;
+  final AppLifecycleState? Function() _lifecycleStateProvider;
+  final Duration _networkRecoveryDebounce;
+  final int _maxNetworkRecoveryAttempts;
+
+  static AppLifecycleState? _defaultLifecycleState() {
+    try {
+      return WidgetsBinding.instance.lifecycleState;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Minimum spacing between two child rejoin ("this phone is ready") offers.
   /// Recovery retries that are already spaced by [iceRestartBackoff] are
@@ -286,6 +308,12 @@ class RemoteSessionController extends GetxController {
   int _nativeGeneration = 0;
   Timer? _leaseRenewTimer;
   bool _leaseRenewInFlight = false;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  Timer? _networkRecoveryDebounceTimer;
+  bool _hadUsableNetwork = true;
+  bool _networkRecoveryInFlight = false;
+  int _networkRecoveryAttempts = 0;
+  int _childOfferRecoveryAttempts = 0;
 
   /// True between sending an offer and applying its answer. An answer that
   /// arrives while no local offer is pending belongs to a previous negotiation
@@ -392,6 +420,10 @@ class RemoteSessionController extends GetxController {
   /// Consent withdrawn locally: the microphone/camera are off on this phone
   /// while the server session may still be open.
   final RxBool sharingStopped = false.obs;
+
+  /// Transient media pause after ICE recovery exhaustion on an open,
+  /// consented session (distinct from [sharingStopped] consent withdrawal).
+  final RxBool pausedForConnectionLoss = false.obs;
 
   bool get canJoin {
     final current = session.value;
@@ -513,6 +545,7 @@ class RemoteSessionController extends GetxController {
     }
     if (current.status.isTerminal) return current.status.label;
     if (sharingStopped.value) return 'Sharing stopped';
+    if (pausedForConnectionLoss.value) return 'Connection paused';
     if (current.status == RemoteSessionStatus.active) {
       if (isParentRole && isLeaseUnconfirmed.value) {
         return 'Lease unconfirmed';
@@ -882,7 +915,9 @@ class RemoteSessionController extends GetxController {
     if (current == null) return;
     if (current.status.isTerminal) {
       _terminalLocked = true;
+      pausedForConnectionLoss.value = false;
       _stopLeaseRenewTimer();
+      _stopConnectivityWatch();
       _stopSignalWatch();
       _stopTicker();
       _stopPermissionWatch();
@@ -893,7 +928,9 @@ class RemoteSessionController extends GetxController {
     if (current.isExpired) {
       // Pre-active timeout (`requested` or 2-minute `accepted` window). Halts
       // local waiting/startup only; never mutates server status locally.
+      pausedForConnectionLoss.value = false;
       _stopLeaseRenewTimer();
+      _stopConnectivityWatch();
       _stopSignalWatch();
       _stopTicker();
       _stopPermissionWatch();
@@ -911,8 +948,12 @@ class RemoteSessionController extends GetxController {
             current.status == RemoteSessionStatus.active) &&
         !_childStoppedSession) {
       _ensureSignalWatch();
+      if (isParentRole || isChildRole) {
+        _startConnectivityWatch();
+      }
       unawaited(_prefetchIce());
     } else {
+      _stopConnectivityWatch();
       _stopSignalWatch();
     }
   }
@@ -1042,6 +1083,16 @@ class RemoteSessionController extends GetxController {
             jsonStringOr(signal.payload['type'], 'offer'),
           );
           _pendingOfferGeneration = jsonInt(signal.payload['gen']);
+          if (pausedForConnectionLoss.value &&
+              !_childStoppedSession &&
+              !sharingStopped.value &&
+              !_terminalLocked &&
+              !isJoining.value &&
+              !_networkRecoveryInFlight &&
+              _childOfferRecoveryAttempts < _maxNetworkRecoveryAttempts &&
+              _lifecycleStateProvider() == AppLifecycleState.resumed) {
+            unawaited(_recoverChildFromPendingOffer());
+          }
         }
       } else if (signal.kind == SignalKind.ice) {
         // Candidates can arrive before this side has a peer connection.
@@ -1245,10 +1296,11 @@ class RemoteSessionController extends GetxController {
       captureActive: _captureActive,
     );
     if (decision == PeerJoinDecision.noOp) return;
-    if (decision == PeerJoinDecision.replace) {
+    final pendingTeardown = _teardownFuture;
+    if (decision == PeerJoinDecision.replace || pendingTeardown != null) {
       isJoining.value = true;
       try {
-        await _teardownMedia();
+        await (pendingTeardown ?? _teardownMedia());
       } catch (_) {
         isJoining.value = false;
         actionError.value = const AppException(
@@ -1257,16 +1309,22 @@ class RemoteSessionController extends GetxController {
         );
         return;
       }
+      if (_isClosed || _terminalLocked || _childStoppedSession) {
+        isJoining.value = false;
+        return;
+      }
     }
 
     final token = ++_joinToken;
     isJoining.value = true;
     permissionDenied.value = false;
     actionError.value = null;
-    connectionWarning.value = null;
-    // A retry starts a new attempt: the previous attempt's failure banner must
-    // not describe the connection that is being rebuilt.
-    iceError.value = null;
+    if (!_networkRecoveryInFlight) {
+      connectionWarning.value = null;
+      // A manual retry starts a new attempt; automatic network recovery keeps
+      // recovery banners until actual media connectivity is confirmed.
+      iceError.value = null;
+    }
     _fatalCaptureFailure = false;
     _setCaptureActive(false);
     _serviceConfirmed = false;
@@ -1465,6 +1523,7 @@ class RemoteSessionController extends GetxController {
         return;
       }
       hasActivePeer.value = true;
+      pausedForConnectionLoss.value = false;
       if (isChildRole) {
         _startPermissionWatch();
       }
@@ -1485,6 +1544,7 @@ class RemoteSessionController extends GetxController {
         actionError.value = AppException.from(caught);
       } else if (message == _permissionMessage) {
         permissionDenied.value = true;
+        pausedForConnectionLoss.value = false;
       } else {
         actionError.value = AppException('media_failed', message);
       }
@@ -1526,6 +1586,7 @@ class RemoteSessionController extends GetxController {
     if (token != _joinToken || _isClosed) return false;
     if (!permitted) {
       permissionDenied.value = true;
+      pausedForConnectionLoss.value = false;
       actionError.value = const AppException(
         'permission_denied',
         _permissionMessage,
@@ -2049,6 +2110,9 @@ class RemoteSessionController extends GetxController {
 
   void _onMediaConnected() {
     _cancelIceRecovery();
+    _networkRecoveryAttempts = 0;
+    _childOfferRecoveryAttempts = 0;
+    pausedForConnectionLoss.value = false;
     if (!isConnected.value) {
       // A new connection must prove media flow again before the UI claims
       // audio/video is live.
@@ -2222,7 +2286,9 @@ class RemoteSessionController extends GetxController {
   Future<void> _pauseMediaAfterConnectionLoss() async {
     _serviceConfirmed = false;
     _setCaptureActive(false);
-    if (isChildRole) sharingStopped.value = true;
+    if (isChildRole && !_childStoppedSession && !_fatalCaptureFailure) {
+      pausedForConnectionLoss.value = true;
+    }
     try {
       await _teardownMedia();
     } catch (_) {
@@ -2264,6 +2330,138 @@ class RemoteSessionController extends GetxController {
     _iceAttemptTimer?.cancel();
     _iceAttemptTimer = null;
     _iceRestartAttempts = 0;
+  }
+
+  void _startConnectivityWatch() {
+    if ((!isParentRole && !isChildRole) || _isClosed || _terminalLocked) {
+      return;
+    }
+    if (_connectivitySubscription != null) return;
+    try {
+      final stream = _connectivityStream ?? Connectivity().onConnectivityChanged;
+      _connectivitySubscription = stream.listen(
+        _onConnectivityChanged,
+        onError: (_) {},
+      );
+    } catch (_) {
+      // Platform channel unavailable in pure unit tests without injected stream.
+    }
+  }
+
+  void _stopConnectivityWatch() {
+    _networkRecoveryDebounceTimer?.cancel();
+    _networkRecoveryDebounceTimer = null;
+    unawaited(_connectivitySubscription?.cancel());
+    _connectivitySubscription = null;
+  }
+
+  void _onConnectivityChanged(List<ConnectivityResult> results) {
+    if ((!isParentRole && !isChildRole) || _isClosed || _terminalLocked) {
+      return;
+    }
+    final hasUsable = results.any((r) => r != ConnectivityResult.none);
+    if (!hasUsable) {
+      _hadUsableNetwork = false;
+      _networkRecoveryDebounceTimer?.cancel();
+      _networkRecoveryDebounceTimer = null;
+      return;
+    }
+    if (_hadUsableNetwork) return;
+    _hadUsableNetwork = true;
+    if (_lifecycleStateProvider() != AppLifecycleState.resumed) return;
+    if (_networkRecoveryDebounceTimer != null) return;
+    _networkRecoveryDebounceTimer = Timer(_networkRecoveryDebounce, () {
+      _networkRecoveryDebounceTimer = null;
+      unawaited(recoverAfterNetworkRestore());
+    });
+  }
+
+  /// Foreground-only, bounded single-flight recovery after an explicit
+  /// transition from no usable network to a usable network.
+  Future<void> recoverAfterNetworkRestore() async {
+    if ((!isParentRole && !isChildRole) ||
+        _isClosed ||
+        _terminalLocked ||
+        _networkRecoveryInFlight) {
+      return;
+    }
+    if (isChildRole &&
+        (_childStoppedSession ||
+            sharingStopped.value ||
+            (!pausedForConnectionLoss.value &&
+                !(hasActivePeer.value && !isConnected.value)))) {
+      return;
+    }
+    if (_lifecycleStateProvider() != AppLifecycleState.resumed) return;
+    if (_networkRecoveryAttempts >= _maxNetworkRecoveryAttempts) return;
+    if (isConnected.value && hasActivePeer.value) return;
+
+    _networkRecoveryInFlight = true;
+    _networkRecoveryAttempts += 1;
+    try {
+      await load(showLoading: false);
+      if (_isClosed || _terminalLocked || error.value != null) return;
+      if (isChildRole && (_childStoppedSession || sharingStopped.value)) return;
+      final refreshed = session.value;
+      if (refreshed == null ||
+          !refreshed.status.isOpen ||
+          refreshed.isExpired) {
+        return;
+      }
+      if (!hasActivePeer.value && !isJoining.value) {
+        await join();
+      } else if (hasActivePeer.value && !isConnected.value && _peer != null) {
+        if (_iceRetryTimer == null && _iceAttemptTimer == null) {
+          _iceRestartAttempts = 0;
+          _scheduleIceRecovery();
+        }
+      }
+    } finally {
+      _networkRecoveryInFlight = false;
+    }
+  }
+
+  /// Foreground-only, bounded Child recovery when a fresh Parent offer arrives
+  /// after Child ICE exhaustion tore down the peer.
+  Future<void> _recoverChildFromPendingOffer() async {
+    if (!isChildRole ||
+        _isClosed ||
+        _terminalLocked ||
+        _childStoppedSession ||
+        sharingStopped.value ||
+        !pausedForConnectionLoss.value ||
+        _networkRecoveryInFlight ||
+        isJoining.value ||
+        hasActivePeer.value) {
+      return;
+    }
+    if (_lifecycleStateProvider() != AppLifecycleState.resumed) return;
+    if (_childOfferRecoveryAttempts >= _maxNetworkRecoveryAttempts) return;
+
+    _networkRecoveryInFlight = true;
+    _childOfferRecoveryAttempts += 1;
+    try {
+      await load(showLoading: false);
+      if (_isClosed ||
+          _terminalLocked ||
+          _childStoppedSession ||
+          sharingStopped.value ||
+          error.value != null) {
+        return;
+      }
+      if (_lifecycleStateProvider() != AppLifecycleState.resumed) return;
+      final refreshed = session.value;
+      if (refreshed == null ||
+          !refreshed.status.isOpen ||
+          refreshed.isExpired) {
+        return;
+      }
+      if (!hasActivePeer.value && !isJoining.value) {
+        await join();
+      }
+    } finally {
+      _networkRecoveryInFlight = false;
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -2341,6 +2539,7 @@ class RemoteSessionController extends GetxController {
     _fatalCaptureFailure = true;
     _serviceConfirmed = false;
     _setCaptureActive(false);
+    pausedForConnectionLoss.value = false;
     if (isChildRole) sharingStopped.value = true;
     _stopPermissionWatch();
     _stopStatsSampling();
@@ -2378,6 +2577,7 @@ class RemoteSessionController extends GetxController {
     _fatalCaptureFailure = true;
     _serviceConfirmed = false;
     _setCaptureActive(false);
+    pausedForConnectionLoss.value = false;
     sharingStopped.value = true;
     endErrorText.value = null;
     actionError.value = null;
@@ -3209,6 +3409,7 @@ class RemoteSessionController extends GetxController {
   void onClose() {
     _isClosed = true;
     _stopLeaseRenewTimer();
+    _stopConnectivityWatch();
     _cancelIceRecovery();
     _stopPermissionWatch();
     _stopStatsSampling();
@@ -3231,6 +3432,7 @@ class RemoteSessionController extends GetxController {
   /// and the renderer. It never ends the server session: only the parent may.
   Future<void> releaseNativeResources() async {
     _stopLeaseRenewTimer();
+    _stopConnectivityWatch();
     _stopCaptureHeartbeat();
     _stopPermissionWatch();
     _stopStatsSampling();
@@ -3278,9 +3480,13 @@ class RemoteSessionController extends GetxController {
           refreshed.status == RemoteSessionStatus.active;
       if (!canRebuild) return;
       if (isChildRole) {
-        // Only a capture that was already live in this process may be
+        // Only a capture that was already live in this process (or paused
+        // solely due to connection loss without consent withdrawal) may be
         // rebuilt. A closed UI or a previous process needs the visible join.
-        if (_captureActive && _peer == null) {
+        if ((_captureActive || pausedForConnectionLoss.value) &&
+            !_childStoppedSession &&
+            !sharingStopped.value &&
+            _peer == null) {
           await join();
         }
         return;
