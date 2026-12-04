@@ -88,20 +88,101 @@ class AssistanceFgsCoordinatorTest {
     }
 
     @Test
-    fun non4294xxFailClosedImmediately() {
-        for (status in listOf(400, 401, 403, 404, 409)) {
-            val result = AssistanceFgsCoordinator.evaluateWatchdogPoll(
-                state = tracker(),
-                currentGeneration = 10L,
-                running = true,
-                pollStartElapsedMs = 1_015_000L,
-                pollEndElapsedMs = 1_015_100L,
-                httpStatus = status,
-                serverDateEpochMs = null,
-                body = null
-            )
-            assertEquals("Status $status must stop", stop, result.decision)
-        }
+    fun non4294xxAndProtocolErrorsAreClassifiedDistinctly() {
+        val auth401 = AssistanceFgsCoordinator.evaluateWatchdogPoll(
+            state = tracker(),
+            currentGeneration = 10L,
+            running = true,
+            pollStartElapsedMs = 1_015_000L,
+            pollEndElapsedMs = 1_015_100L,
+            httpStatus = 401,
+            serverDateEpochMs = null,
+            body = null
+        )
+        assertEquals(stop, auth401.decision)
+        assertEquals(AssistanceFgsCoordinator.REASON_DEVICE_UNAUTHORIZED, auth401.stopReason)
+
+        val auth403 = AssistanceFgsCoordinator.evaluateWatchdogPoll(
+            state = tracker(),
+            currentGeneration = 10L,
+            running = true,
+            pollStartElapsedMs = 1_015_000L,
+            pollEndElapsedMs = 1_015_100L,
+            httpStatus = 403,
+            serverDateEpochMs = null,
+            body = null
+        )
+        assertEquals(stop, auth403.decision)
+        assertEquals(AssistanceFgsCoordinator.REASON_DEVICE_UNAUTHORIZED, auth403.stopReason)
+
+        val badReq400 = AssistanceFgsCoordinator.evaluateWatchdogPoll(
+            state = tracker(),
+            currentGeneration = 10L,
+            running = true,
+            pollStartElapsedMs = 1_015_000L,
+            pollEndElapsedMs = 1_015_100L,
+            httpStatus = 400,
+            serverDateEpochMs = null,
+            body = null
+        )
+        assertEquals(stop, badReq400.decision)
+        assertEquals(AssistanceFgsCoordinator.REASON_PROTOCOL_ERROR, badReq400.stopReason)
+
+        val missingSession404 = AssistanceFgsCoordinator.evaluateWatchdogPoll(
+            state = tracker(),
+            currentGeneration = 10L,
+            running = true,
+            pollStartElapsedMs = 1_015_000L,
+            pollEndElapsedMs = 1_015_100L,
+            httpStatus = 404,
+            serverDateEpochMs = null,
+            body = null,
+            httpMessage = "The session was not found."
+        )
+        assertEquals(stop, missingSession404.decision)
+        assertEquals(AssistanceFgsCoordinator.REASON_SESSION_NOT_FOUND, missingSession404.stopReason)
+
+        val stateMissingRoute = tracker(1_000_000L)
+        val missingRouteBeforeDeadline = AssistanceFgsCoordinator.evaluateWatchdogPoll(
+            state = stateMissingRoute,
+            currentGeneration = 10L,
+            running = true,
+            pollStartElapsedMs = 1_015_000L,
+            pollEndElapsedMs = 1_015_100L,
+            httpStatus = 404,
+            serverDateEpochMs = null,
+            body = null,
+            httpMessage = "The server returned HTTP 404."
+        )
+        assertEquals(keep, missingRouteBeforeDeadline.decision)
+
+        val missingRouteAtDeadline = AssistanceFgsCoordinator.evaluateWatchdogPoll(
+            state = stateMissingRoute,
+            currentGeneration = 10L,
+            running = true,
+            pollStartElapsedMs = 1_090_000L,
+            pollEndElapsedMs = 1_090_000L,
+            httpStatus = 404,
+            serverDateEpochMs = null,
+            body = null,
+            httpMessage = "The server returned HTTP 404."
+        )
+        assertEquals(stop, missingRouteAtDeadline.decision)
+        assertEquals(AssistanceFgsCoordinator.REASON_ENDPOINT_UNAVAILABLE, missingRouteAtDeadline.stopReason)
+
+        val malformed200 = AssistanceFgsCoordinator.evaluateWatchdogPoll(
+            state = tracker(),
+            currentGeneration = 10L,
+            running = true,
+            pollStartElapsedMs = 1_015_000L,
+            pollEndElapsedMs = 1_015_100L,
+            httpStatus = 200,
+            serverDateEpochMs = null,
+            body = null,
+            httpMessage = "The server returned an unreadable response."
+        )
+        assertEquals(stop, malformed200.decision)
+        assertEquals(AssistanceFgsCoordinator.REASON_PROTOCOL_ERROR, malformed200.stopReason)
     }
 
     @Test

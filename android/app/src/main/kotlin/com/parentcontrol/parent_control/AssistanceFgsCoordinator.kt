@@ -92,6 +92,9 @@ object AssistanceFgsCoordinator {
     const val REASON_SESSION_ENDED_BY_PARENT = "session_ended_by_parent"
     const val REASON_LEASE_EXPIRED = "lease_expired"
     const val REASON_DEVICE_UNAUTHORIZED = "device_unauthorized"
+    const val REASON_SESSION_NOT_FOUND = "session_not_found"
+    const val REASON_ENDPOINT_UNAVAILABLE = "endpoint_unavailable"
+    const val REASON_PROTOCOL_ERROR = "protocol_error"
     const val REASON_CHILD_STOPPED = "child_stopped"
     const val REASON_SERVICE_DESTROYED = "service_destroyed"
 
@@ -357,21 +360,34 @@ object AssistanceFgsCoordinator {
         pollEndElapsedMs: Long,
         httpStatus: Int,
         serverDateEpochMs: Long?,
-        body: JSONObject?
+        body: JSONObject?,
+        httpMessage: String? = null
     ): PollDecision {
         if (!running || state.sessionGeneration != currentGeneration) {
             return PollDecision(WatchdogDecision.KEEP_RUNNING)
         }
         val rttMs = (pollEndElapsedMs - pollStartElapsedMs).coerceAtLeast(0L)
 
-        // All non-429 4xx responses are permanent fail-closed rejections.
+        // All non-429 4xx responses are fail-closed, with distinct reasons for
+        // auth, malformed request, missing session, and missing route (bounded).
         if (httpStatus in 400..499 && httpStatus != 429) {
-            val reason = if (httpStatus == 401 || httpStatus == 403) {
-                REASON_DEVICE_UNAUTHORIZED
-            } else {
-                REASON_SESSION_ENDED_BY_PARENT
+            return when (httpStatus) {
+                401, 403 -> PollDecision(WatchdogDecision.STOP, REASON_DEVICE_UNAUTHORIZED)
+                400 -> PollDecision(WatchdogDecision.STOP, REASON_PROTOCOL_ERROR)
+                404 -> {
+                    val isMissingSession =
+                        httpMessage?.contains("session_not_found", ignoreCase = true) == true ||
+                            httpMessage?.contains("session was not found", ignoreCase = true) == true
+                    if (isMissingSession) {
+                        PollDecision(WatchdogDecision.STOP, REASON_SESSION_NOT_FOUND)
+                    } else if (pollEndElapsedMs >= state.monotonicDeadlineElapsedMs) {
+                        PollDecision(WatchdogDecision.STOP, REASON_ENDPOINT_UNAVAILABLE)
+                    } else {
+                        PollDecision(WatchdogDecision.KEEP_RUNNING)
+                    }
+                }
+                else -> PollDecision(WatchdogDecision.STOP, REASON_SESSION_ENDED_BY_PARENT)
             }
-            return PollDecision(WatchdogDecision.STOP, reason)
         }
 
         // Transient network / 429 / 5xx errors stay strictly within existing deadline.
@@ -381,6 +397,10 @@ object AssistanceFgsCoordinator {
             } else {
                 PollDecision(WatchdogDecision.KEEP_RUNNING)
             }
+        }
+
+        if (httpStatus in 200..299 && body == null) {
+            return PollDecision(WatchdogDecision.STOP, REASON_PROTOCOL_ERROR)
         }
 
         if (httpStatus !in 200..299 || body == null) {
@@ -1092,6 +1112,7 @@ object AssistanceFgsCoordinator {
 
         val pollStart = SystemClock.elapsedRealtime()
         var httpStatus = -1
+        var httpMessage: String? = null
         var serverDate: Long? = null
         var body: JSONObject? = null
         try {
@@ -1104,6 +1125,7 @@ object AssistanceFgsCoordinator {
             body = response.data
         } catch (httpErr: DeviceHttpException) {
             httpStatus = if (httpErr.statusCode > 0) httpErr.statusCode else -1
+            httpMessage = httpErr.message
         } catch (_: Throwable) {
             httpStatus = -1
         }
@@ -1118,7 +1140,8 @@ object AssistanceFgsCoordinator {
                 pollEndElapsedMs = pollEnd,
                 httpStatus = httpStatus,
                 serverDateEpochMs = serverDate,
-                body = body
+                body = body,
+                httpMessage = httpMessage
             )
         }
         if (result.decision != WatchdogDecision.STOP) return
