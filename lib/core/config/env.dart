@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 /// Compile-time configuration.
 ///
 /// Secrets must be supplied with `--dart-define` (or a gitignored
@@ -19,6 +21,16 @@ class Env {
     defaultValue: 'stun:stun.l.google.com:19302',
   );
 
+  static const bool _rawSuppressParentLeaseRenew = bool.fromEnvironment(
+    'HAVEN_TEST_SUPPRESS_PARENT_LEASE_RENEW',
+    defaultValue: false,
+  );
+
+  /// Debug/test-only hook to suppress Parent active-lease renewals for live
+  /// Child `REASON_LEASE_EXPIRED` verification. Compiled out in release/profile.
+  static const bool suppressParentLeaseRenewForTest =
+      kDebugMode && _rawSuppressParentLeaseRenew;
+
   static String? get configurationProblem => backendConfigurationProblem(
         url: supabaseUrl,
         key: supabaseAnonKey,
@@ -31,7 +43,12 @@ class Env {
   static String? backendConfigurationProblem({
     required String url,
     required String key,
+    bool isDebugMode = kDebugMode,
+    bool suppressParentLeaseRenew = _rawSuppressParentLeaseRenew,
   }) {
+    if (!isDebugMode && suppressParentLeaseRenew) {
+      return 'HAVEN_TEST_SUPPRESS_PARENT_LEASE_RENEW is allowed only in debug builds.';
+    }
     if (url.trim().isEmpty) {
       return 'SUPABASE_URL is not set.';
     }

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../../core/config/env.dart';
 import '../../data/repositories/repository_contracts.dart';
 import '../../data/services/device_admin_service.dart';
 import '../../data/services/session_service.dart';
@@ -23,6 +24,7 @@ class RemoteSessionBinding extends Bindings {
         deviceAdmin: Get.find<DeviceAdminService>(),
         sessionId: sessionId,
         role: role,
+        suppressParentLeaseRenewForTest: Env.suppressParentLeaseRenewForTest,
       ),
     );
   }

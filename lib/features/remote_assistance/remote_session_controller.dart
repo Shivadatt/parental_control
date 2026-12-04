@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get/get.dart' hide navigator;
@@ -140,6 +141,7 @@ class RemoteSessionController extends GetxController {
     Duration childReadyCooldown = const Duration(seconds: 3),
     Duration rejoinDebounce = const Duration(seconds: 2),
     bool enableServerChildHeartbeat = false,
+    bool suppressParentLeaseRenewForTest = false,
     Stream<List<ConnectivityResult>>? connectivityStream,
     AppLifecycleState? Function()? lifecycleStateProvider,
     Duration networkRecoveryDebounce = const Duration(seconds: 1),
@@ -165,6 +167,8 @@ class RemoteSessionController extends GetxController {
        _childReadyCooldown = childReadyCooldown,
        _rejoinDebounce = rejoinDebounce,
        _enableServerChildHeartbeat = enableServerChildHeartbeat,
+       _suppressParentLeaseRenewForTest =
+           kDebugMode && suppressParentLeaseRenewForTest,
        _connectivityStream = connectivityStream,
        _lifecycleStateProvider = lifecycleStateProvider ?? _defaultLifecycleState,
        _networkRecoveryDebounce = networkRecoveryDebounce,
@@ -199,6 +203,7 @@ class RemoteSessionController extends GetxController {
   final Duration _leaseRenewInterval;
   final Duration _childReadyCooldown;
   final bool _enableServerChildHeartbeat;
+  final bool _suppressParentLeaseRenewForTest;
   final Stream<List<ConnectivityResult>>? _connectivityStream;
   final AppLifecycleState? Function() _lifecycleStateProvider;
   final Duration _networkRecoveryDebounce;
@@ -273,6 +278,10 @@ class RemoteSessionController extends GetxController {
   /// Package 6 server lifecycle state is unconfirmed.
   final RxBool isLeaseUnconfirmed = false.obs;
   final RxnString leaseWarning = RxnString();
+
+  /// Number of Parent active-lease renewals intentionally suppressed by the
+  /// debug/test-only hook. Never incremented in profile/release builds.
+  final RxInt suppressedLeaseRenewCount = 0.obs;
 
   StreamSubscription<RemoteSession>? _sessionSubscription;
   StreamSubscription<List<WebRtcSignal>>? _signalSubscription;
@@ -2638,6 +2647,14 @@ class RemoteSessionController extends GetxController {
     }
     final current = session.value;
     if (current == null || current.status != RemoteSessionStatus.active) {
+      return false;
+    }
+    if (_suppressParentLeaseRenewForTest) {
+      suppressedLeaseRenewCount.value += 1;
+      debugPrint(
+        '[TEST_HOOK] Parent lease renewal suppressed '
+        '(count=${suppressedLeaseRenewCount.value}).',
+      );
       return false;
     }
     _leaseRenewInFlight = true;

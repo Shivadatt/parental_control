@@ -89,5 +89,33 @@ void main() {
         isNull,
       );
     });
+
+    test('test-only lease renewal suppression defaults to false', () {
+      expect(Env.suppressParentLeaseRenewForTest, isFalse);
+    });
+
+    test('rejects test-only lease renewal suppression outside debug mode', () {
+      expect(
+        Env.backendConfigurationProblem(
+          url: 'https://project.supabase.co',
+          key: 'sb_publishable_abcdef',
+          isDebugMode: false,
+          suppressParentLeaseRenew: true,
+        ),
+        contains('allowed only in debug builds'),
+      );
+    });
+
+    test('allows test-only lease renewal suppression in debug mode', () {
+      expect(
+        Env.backendConfigurationProblem(
+          url: 'https://project.supabase.co',
+          key: 'sb_publishable_abcdef',
+          isDebugMode: true,
+          suppressParentLeaseRenew: true,
+        ),
+        isNull,
+      );
+    });
   });
 }

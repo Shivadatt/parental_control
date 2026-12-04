@@ -2623,6 +2623,287 @@ void main() {
       await connectivity.close();
     });
   });
+
+  group('AV-04.02-G Parent lease-renewal suppression hook', () {
+    test('normal active Parent renewal calls repository.renew when hook is disabled', () async {
+      final active = _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => active);
+      when(() => repository.renew(sessionId: 'session-1')).thenAnswer((_) async => active);
+
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+      );
+      await controller.load();
+
+      final ok = await controller.renewLease();
+      expect(ok, isTrue);
+      expect(controller.suppressedLeaseRenewCount.value, 0);
+      expect(controller.isLeaseUnconfirmed.value, isFalse);
+      verify(() => repository.renew(sessionId: 'session-1')).called(1);
+    });
+
+    test('suppressed active Parent renewal skips repository.renew without warning or terminal state', () async {
+      final active = _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => active);
+
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+        suppressParentLeaseRenewForTest: true,
+      );
+      await controller.load();
+
+      final ok = await controller.renewLease();
+      expect(ok, isFalse);
+      expect(controller.suppressedLeaseRenewCount.value, 1);
+      expect(controller.isLeaseUnconfirmed.value, isFalse);
+      expect(controller.leaseWarning.value, isNull);
+      expect(controller.session.value?.status, RemoteSessionStatus.active);
+      verifyNever(() => repository.renew(sessionId: any(named: 'sessionId')));
+    });
+
+    test('periodic lease timer ticks under suppression and stops on endSession', () async {
+      final active = _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => active);
+      when(() => repository.end(sessionId: 'session-1', reason: any(named: 'reason')))
+          .thenAnswer((_) async {});
+
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+        leaseRenewInterval: const Duration(milliseconds: 25),
+        suppressParentLeaseRenewForTest: true,
+      );
+      await controller.load();
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+
+      final ticksBeforeEnd = controller.suppressedLeaseRenewCount.value;
+      expect(ticksBeforeEnd, greaterThanOrEqualTo(2));
+      verifyNever(() => repository.renew(sessionId: any(named: 'sessionId')));
+
+      final ended = await controller.endSession();
+      expect(ended, isTrue);
+      final countAtEnd = controller.suppressedLeaseRenewCount.value;
+      await Future<void>.delayed(const Duration(milliseconds: 70));
+      expect(controller.suppressedLeaseRenewCount.value, countAtEnd);
+    });
+
+    test('guard ordering prevents child, inactive, terminal, and closed controllers from suppressing', () async {
+      final accepted = _session(
+        status: RemoteSessionStatus.accepted,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+      final ended = _session(
+        status: RemoteSessionStatus.ended,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+
+      // Child controller
+      when(() => repository.fetchById('session-1')).thenAnswer(
+        (_) async => _session(
+          status: RemoteSessionStatus.active,
+          expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        ),
+      );
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'child',
+        suppressParentLeaseRenewForTest: true,
+      );
+      await controller.load();
+      expect(await controller.renewLease(), isFalse);
+      expect(controller.suppressedLeaseRenewCount.value, 0);
+
+      // Inactive (accepted) Parent controller
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => accepted);
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+        suppressParentLeaseRenewForTest: true,
+      );
+      await controller.load();
+      expect(await controller.renewLease(), isFalse);
+      expect(controller.suppressedLeaseRenewCount.value, 0);
+
+      // Terminal (ended) Parent controller
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => ended);
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+        suppressParentLeaseRenewForTest: true,
+      );
+      await controller.load();
+      expect(await controller.renewLease(), isFalse);
+      expect(controller.suppressedLeaseRenewCount.value, 0);
+
+      // Closed Parent controller
+      controller.onClose();
+      expect(await controller.renewLease(), isFalse);
+      expect(controller.suppressedLeaseRenewCount.value, 0);
+    });
+
+    test('endSession, ICE fetch, and signal watching remain operational while renewal is suppressed', () async {
+      final active = _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+      final signalController = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => active);
+      when(() => repository.watchSignals('session-1')).thenAnswer((_) => signalController.stream);
+      when(() => repository.fetchIceConfig('session-1')).thenAnswer(
+        (_) async => const IceConfig(
+          iceServers: [
+            IceServerConfig(urls: ['stun:stun.l.google.com:19302']),
+          ],
+          turnConfigured: true,
+        ),
+      );
+      when(() => repository.end(sessionId: 'session-1', reason: any(named: 'reason')))
+          .thenAnswer((_) async {});
+
+      final fakePeer = _FakePeerConnection();
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+        peerConnectionFactory: (_) async => fakePeer,
+        speakerphoneHandler: (_) async {},
+        iceDisconnectGrace: const Duration(milliseconds: 10),
+        iceRestartBackoff: const [Duration(milliseconds: 10)],
+        suppressParentLeaseRenewForTest: true,
+      );
+      await controller.load();
+      await controller.join();
+
+      expect(await controller.renewLease(), isFalse);
+      expect(controller.suppressedLeaseRenewCount.value, 1);
+
+      fakePeer.onIceConnectionState?.call(RTCIceConnectionState.RTCIceConnectionStateFailed);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      verify(() => repository.fetchIceConfig('session-1')).called(greaterThanOrEqualTo(2));
+      verify(() => repository.watchSignals('session-1')).called(1);
+
+      final ended = await controller.endSession();
+      expect(ended, isTrue);
+      verify(() => repository.end(sessionId: 'session-1', reason: any(named: 'reason'))).called(1);
+      verifyNever(() => repository.renew(sessionId: any(named: 'sessionId')));
+      await signalController.close();
+    });
+
+    test('in-flight renewal guard rejects overlapping renewLease without duplicate call or suppression', () async {
+      final active = _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+      final renewCompleter = Completer<RemoteSession>();
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => active);
+      when(() => repository.renew(sessionId: 'session-1'))
+          .thenAnswer((_) => renewCompleter.future);
+
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+      );
+      await controller.load();
+
+      final firstFuture = controller.renewLease();
+      await pumpEventQueue();
+      verify(() => repository.renew(sessionId: 'session-1')).called(1);
+
+      final secondResult = await controller.renewLease();
+      expect(secondResult, isFalse);
+      verifyNever(() => repository.renew(sessionId: any(named: 'sessionId')));
+      expect(controller.suppressedLeaseRenewCount.value, 0);
+
+      renewCompleter.complete(active);
+      expect(await firstFuture, isTrue);
+
+      when(() => repository.renew(sessionId: 'session-1')).thenAnswer((_) async => active);
+      expect(await controller.renewLease(), isTrue);
+      verify(() => repository.renew(sessionId: 'session-1')).called(1);
+      expect(controller.suppressedLeaseRenewCount.value, 0);
+    });
+
+    testWidgets('onClose stops periodic lease timer on active Parent controller under suppression', (tester) async {
+      final active = _session(
+        status: RemoteSessionStatus.active,
+        expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+        kind: SessionKind.audio,
+      );
+      when(() => repository.fetchById('session-1')).thenAnswer((_) async => active);
+
+      controller.onClose();
+      controller = RemoteSessionController(
+        remoteSessionRepository: repository,
+        session: SessionService(),
+        deviceAdmin: deviceAdmin,
+        sessionId: 'session-1',
+        role: 'parent',
+        suppressParentLeaseRenewForTest: true,
+      );
+      unawaited(controller.load());
+      await tester.pump();
+
+      await tester.pump(const Duration(seconds: 35));
+      final countBeforeClose = controller.suppressedLeaseRenewCount.value;
+      expect(countBeforeClose, 1);
+
+      controller.onClose();
+      await tester.pump(const Duration(minutes: 3));
+
+      expect(controller.suppressedLeaseRenewCount.value, countBeforeClose);
+      verifyNever(() => repository.renew(sessionId: any(named: 'sessionId')));
+    });
+  });
 }
 
 class _DelayedClosePeerConnection extends _FakePeerConnection {
