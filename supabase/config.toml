@@ -89,6 +89,9 @@ verify_jwt = false
 [functions.device-telemetry]
 verify_jwt = false
 
+[functions.device-session-state]
+verify_jwt = false
+
 # Scheduled caller: authenticated with the x-cron-secret header against the
 # CRON_SECRET function secret, not with a user JWT.
 [functions.cron]

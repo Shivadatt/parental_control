@@ -36,6 +36,26 @@ export function mapRequestRpcError(error: RpcErrorLike): ApiError {
       409,
     );
   }
+  if (haystack.includes("consent_required")) {
+    return new ApiError(
+      "consent_required",
+      "Child has not granted persistent consent for this modality.",
+      403,
+    );
+  }
+  if (haystack.includes("session_not_open")) {
+    return new ApiError(
+      "session_not_open",
+      "The session is no longer open.",
+      409,
+    );
+  }
+  if (haystack.includes("session_not_found")) {
+    return new ApiError("session_not_found", "The session was not found.", 404);
+  }
+  if (haystack.includes("forbidden")) {
+    return new ApiError("forbidden", "You are not authorized for this action.", 403);
+  }
   if (haystack.includes("device_not_found")) {
     return new ApiError("device_not_found", "The device was not found.", 404);
   }

@@ -108,6 +108,103 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const db = getServiceClient();
 
     switch (action) {
+      case "device_consents": {
+        const auth = await requireUser(req, db, { requireVerifiedEmail: true });
+        const deviceId = readUuid(body.device_id, "device_id");
+        let resolvedDeviceId = deviceId;
+        if (auth.profile.role === "parent") {
+          const dev = await requireActiveDeviceForParent(db, auth.user.id, deviceId);
+          resolvedDeviceId = dev.id;
+        } else if (auth.profile.role === "child") {
+          const devResult = await db
+            .from("devices")
+            .select("id, child_user_id, status")
+            .eq("id", deviceId)
+            .maybeSingle();
+          ensureNoError(devResult);
+          if (!devResult.data) {
+            throw new ApiError("device_not_found", "The device was not found.", 404);
+          }
+          if (devResult.data.child_user_id !== auth.user.id) {
+            throw new ApiError("forbidden", "You do not own this device.", 403);
+          }
+        } else {
+          throw new ApiError("forbidden", "Unsupported role.", 403);
+        }
+
+        const rowsResult = await db
+          .from("device_remote_consents")
+          .select("kind, enabled, version, updated_at")
+          .eq("device_id", resolvedDeviceId);
+        ensureNoError(rowsResult);
+
+        const rows = (rowsResult.data ?? []) as Array<{
+          kind: string;
+          enabled: boolean;
+          version: number;
+          updated_at: string;
+        }>;
+        const audioRow = rows.find((r) => r.kind === "audio");
+        const videoRow = rows.find((r) => r.kind === "video");
+        return ok({
+          device_id: resolvedDeviceId,
+          audio: audioRow
+            ? {
+                enabled: audioRow.enabled,
+                version: audioRow.version,
+                updated_at: audioRow.updated_at,
+              }
+            : { enabled: false, version: 0, updated_at: null },
+          video: videoRow
+            ? {
+                enabled: videoRow.enabled,
+                version: videoRow.version,
+                updated_at: videoRow.updated_at,
+              }
+            : { enabled: false, version: 0, updated_at: null },
+        });
+      }
+
+      case "set_consent": {
+        const auth = await requireUser(req, db, { requireVerifiedEmail: true });
+        requireRole(auth.profile, "child");
+        const deviceId = readUuid(body.device_id, "device_id");
+        const kind = readEnum(body.kind, "kind", KINDS);
+        const enabled = readBoolean(body.enabled, "enabled");
+
+        const devResult = await db
+          .from("devices")
+          .select("id, family_id, child_user_id, status")
+          .eq("id", deviceId)
+          .maybeSingle();
+        ensureNoError(devResult);
+        if (!devResult.data) {
+          throw new ApiError("device_not_found", "The device was not found.", 404);
+        }
+        if (devResult.data.child_user_id !== auth.user.id) {
+          throw new ApiError("forbidden", "Only the child device owner can change consent.", 403);
+        }
+
+        const rpc = await db.rpc("upsert_device_consent", {
+          p_device_id: deviceId,
+          p_child_user_id: auth.user.id,
+          p_kind: kind,
+          p_enabled: enabled,
+        });
+        if (rpc.error) throw mapRequestRpcError(rpc.error);
+
+        await recordAudit(db, {
+          familyId: devResult.data.family_id,
+          actorUserId: auth.user.id,
+          deviceId,
+          eventType: enabled ? "consent_enabled" : "consent_revoked",
+          targetType: "device_remote_consent",
+          targetId: deviceId,
+          metadata: { kind, enabled },
+        });
+        return ok(rpc.data);
+      }
+
       case "request": {
         const auth = await requireUser(req, db, { requireVerifiedEmail: true });
         requireRole(auth.profile, "parent");
@@ -279,12 +376,23 @@ Deno.serve(async (req: Request): Promise<Response> => {
             409,
           );
         }
+        if (
+          session.expires_at !== null &&
+          new Date(session.expires_at).getTime() <= Date.now()
+        ) {
+          throw new ApiError("session_expired", "This session expired before start.", 410);
+        }
 
-        // No clock check: an accepted session lasts until the parent ends it.
-        const nowIso = new Date().toISOString();
+        const nowMs = Date.now();
+        const nowIso = new Date(nowMs).toISOString();
+        const activeLeaseIso = new Date(nowMs + 30 * 60_000).toISOString();
         const updated = await db
           .from("remote_sessions")
-          .update({ status: "active", started_at: nowIso })
+          .update({
+            status: "active",
+            started_at: nowIso,
+            expires_at: activeLeaseIso,
+          })
           .eq("id", session.id)
           .eq("status", "accepted")
           .select(SESSION_SELECT)
@@ -303,6 +411,39 @@ Deno.serve(async (req: Request): Promise<Response> => {
           targetId: session.id,
         });
         return ok(updated.data);
+      }
+
+      case "renew": {
+        const auth = await requireUser(req, db, { requireVerifiedEmail: true });
+        const sessionId = readUuid(body.session_id, "session_id");
+        const rpc = await db.rpc("renew_remote_session", {
+          p_session_id: sessionId,
+          p_actor_user_id: auth.user.id,
+        });
+        if (rpc.error) throw mapRequestRpcError(rpc.error);
+        const reloaded = await loadSession(db, sessionId);
+        return ok(reloaded);
+      }
+
+      case "child_stop_sharing": {
+        const auth = await requireUser(req, db, { requireVerifiedEmail: true });
+        requireRole(auth.profile, "child");
+        const sessionId = readUuid(body.session_id, "session_id");
+        const rpc = await db.rpc("child_stop_remote_session", {
+          p_session_id: sessionId,
+          p_child_user_id: auth.user.id,
+        });
+        if (rpc.error) throw mapRequestRpcError(rpc.error);
+        const reloaded = await loadSession(db, sessionId);
+        await recordAudit(db, {
+          familyId: reloaded.family_id,
+          actorUserId: auth.user.id,
+          deviceId: reloaded.device_id,
+          eventType: "session_child_stopped",
+          targetType: "remote_session",
+          targetId: reloaded.id,
+        });
+        return ok(reloaded);
       }
 
       case "end": {
