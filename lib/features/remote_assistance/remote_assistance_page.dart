@@ -10,6 +10,9 @@ import '../../data/models/remote_session.dart';
 import '../../data/services/connectivity_service.dart';
 import 'remote_assistance_controller.dart';
 
+/// Feature gate for Parent-initiated Video assistance UI entry points.
+const bool kVideoAssistanceEnabled = false;
+
 /// Title for the session initiation description / confirmation.
 String requestDialogTitle(SessionKind kind) =>
     'Start ${kind == SessionKind.video ? 'video' : 'audio'} assistance?';
@@ -81,13 +84,21 @@ class RemoteAssistancePage extends GetView<RemoteAssistanceController> {
                 child: SectionCard(
                   title: 'Persistent-consent assistance',
                   child: Text(
-                    'Only the child phone can turn Audio or Video consent on '
-                    'or off. When a modality is enabled and the child app is '
-                    'in the foreground, starting a session here uses the '
-                    'child\'s pre-granted consent after live Android OS and '
-                    'notification checks pass. This phone\'s camera and '
-                    'microphone are never opened. Nothing is recorded, and no '
-                    'screenshots or screen capture are taken.',
+                    kVideoAssistanceEnabled
+                        ? 'Only the child phone can turn Audio or Video consent on '
+                              'or off. When a modality is enabled and the child app is '
+                              'in the foreground, starting a session here uses the '
+                              'child\'s pre-granted consent after live Android OS and '
+                              'notification checks pass. This phone\'s camera and '
+                              'microphone are never opened. Nothing is recorded, and no '
+                              'screenshots or screen capture are taken.'
+                        : 'Only the child phone can turn Audio consent on or off. '
+                              'When Audio is enabled and the child app is in the '
+                              'foreground, starting a session here uses the child\'s '
+                              'pre-granted consent after live Android OS and '
+                              'notification checks pass. This phone\'s microphone is '
+                              'never opened. Nothing is recorded, and no screenshots '
+                              'or screen capture are taken.',
                     style: TextStyle(height: 1.45),
                   ),
                 ),
@@ -150,32 +161,37 @@ class RemoteAssistancePage extends GetView<RemoteAssistanceController> {
                                     ),
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: AppButton(
-                              label: 'Start video',
-                              icon: Icons.videocam_outlined,
-                              isLoading:
-                                  controller.requestingKind.value ==
-                                  SessionKind.video,
-                              onPressed: !online || videoBlocked != null
-                                  ? null
-                                  : () => _startSession(
-                                      context,
-                                      SessionKind.video,
-                                    ),
+                          if (kVideoAssistanceEnabled) ...[
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: AppButton(
+                                label: 'Start video',
+                                icon: Icons.videocam_outlined,
+                                isLoading:
+                                    controller.requestingKind.value ==
+                                    SessionKind.video,
+                                onPressed: !online || videoBlocked != null
+                                    ? null
+                                    : () => _startSession(
+                                        context,
+                                        SessionKind.video,
+                                      ),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                       if (online &&
                           openSession == null &&
-                          (audioBlocked != null || videoBlocked != null)) ...[
+                          (audioBlocked != null ||
+                              (kVideoAssistanceEnabled &&
+                                  videoBlocked != null))) ...[
                         const SizedBox(height: 8),
                         Text(
                           [
                             if (audioBlocked != null) 'Audio: $audioBlocked',
-                            if (videoBlocked != null) 'Video: $videoBlocked',
+                            if (kVideoAssistanceEnabled && videoBlocked != null)
+                              'Video: $videoBlocked',
                           ].join('\n'),
                           style: const TextStyle(
                             color: AppColors.muted,
@@ -190,9 +206,13 @@ class RemoteAssistancePage extends GetView<RemoteAssistanceController> {
               ),
               const PageSection(
                 child: Text(
-                  'Audio and video come from the child device only, while this '
-                  'app is open on the child phone and OS permissions pass. '
-                  'This phone\'s camera and microphone are never opened.',
+                  kVideoAssistanceEnabled
+                      ? 'Audio and video come from the child device only, while this '
+                            'app is open on the child phone and OS permissions pass. '
+                            'This phone\'s camera and microphone are never opened.'
+                      : 'Audio comes from the child device only, while this app '
+                            'is open on the child phone and OS permissions pass. '
+                            'This phone\'s microphone is never opened.',
                   style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ),

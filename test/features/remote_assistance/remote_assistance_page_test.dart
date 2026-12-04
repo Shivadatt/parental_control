@@ -105,14 +105,9 @@ void main() {
         matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
       ),
     );
-    final videoBtn = tester.widget<ButtonStyleButton>(
-      find.ancestor(
-        of: find.text('Start video'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-      ),
-    );
+    expect(find.text('Start video'), findsNothing);
+    expect(find.textContaining('Video: '), findsNothing);
     expect(audioBtn.onPressed, isNotNull);
-    expect(videoBtn.onPressed, isNull);
   });
 
   testWidgets(
@@ -164,5 +159,49 @@ void main() {
 
     expect(find.text('Telemetry status unverified'), findsOneWidget);
     expect(find.textContaining('Last reported On (stale)'), findsOneWidget);
+  });
+
+  testWidgets(
+      'audio blocked status remains visible when both audio and video are blocked',
+      (tester) async {
+    tester.view.physicalSize = const Size(600, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    when(() => consentRepo.fetchForDevice('device-1')).thenAnswer(
+      (_) async => const DeviceRemoteConsents(
+        deviceId: 'device-1',
+        audio: ModalityConsent.unconfigured(SessionKind.audio),
+        video: ModalityConsent.unconfigured(SessionKind.video),
+        isServerConfirmed: true,
+      ),
+    );
+
+    final controller = RemoteAssistanceController(
+      remoteSessionRepository: sessionRepo,
+      remoteConsentRepository: consentRepo,
+      deviceRepository: deviceRepo,
+      session: session,
+      deviceId: 'device-1',
+    );
+    Get.put<RemoteAssistanceController>(controller);
+
+    await tester.pumpWidget(
+      const GetMaterialApp(home: RemoteAssistancePage()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Start video'), findsNothing);
+    expect(find.textContaining('Video: '), findsNothing);
+    expect(find.text('Start audio'), findsOneWidget);
+    expect(find.textContaining('Audio: '), findsOneWidget);
+
+    final audioBtn = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Start audio'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    expect(audioBtn.onPressed, isNull);
   });
 }

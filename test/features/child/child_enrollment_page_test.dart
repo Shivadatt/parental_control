@@ -172,15 +172,14 @@ void main() {
     expect(find.text('Open My phone'), findsOneWidget);
     expect(find.text('Assistance consent (optional)'), findsOneWidget);
     expect(find.text('Allow Audio assistance'), findsOneWidget);
-    expect(find.text('Allow Video assistance'), findsOneWidget);
+    expect(find.text('Allow Video assistance'), findsNothing);
     expect(find.text('Skip consent setup'), findsOneWidget);
 
     final switches = tester
         .widgetList<SwitchListTile>(find.byType(SwitchListTile))
         .toList();
-    expect(switches, hasLength(2));
+    expect(switches, hasLength(1));
     expect(switches[0].value, isFalse);
-    expect(switches[1].value, isFalse);
 
     await tester.tap(find.text('Skip consent setup'));
     await tester.pump();

@@ -7,6 +7,8 @@ import 'package:parent_control/core/widgets/widgets.dart';
 import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/features/child/controllers/child_shell_controller.dart';
 import 'package:parent_control/features/child/widgets/media_self_test_sheet.dart';
+import 'package:parent_control/features/remote_assistance/remote_assistance_page.dart'
+    show kVideoAssistanceEnabled;
 
 class ChildSettingsTab extends GetView<ChildShellController> {
   const ChildSettingsTab({super.key});
@@ -217,9 +219,11 @@ class ChildSettingsTab extends GetView<ChildShellController> {
     final failure = controller.consentError.value;
     return SectionCard(
       title: 'Assistance consent',
-      subtitle:
-          'Only you control these switches. Both start off and your guardian '
-          'cannot turn them on.',
+      subtitle: kVideoAssistanceEnabled
+          ? 'Only you control these switches. Both start off and your guardian '
+                'cannot turn them on.'
+          : 'Only you control this switch. It starts off and your guardian '
+                'cannot turn it on.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -246,21 +250,22 @@ class ChildSettingsTab extends GetView<ChildShellController> {
                     enabled: value,
                   ),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Allow Video assistance'),
-            subtitle: const Text(
-              'Lets your guardian start live camera and mic while this app is open.',
+          if (kVideoAssistanceEnabled)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Allow Video assistance'),
+              subtitle: const Text(
+                'Lets your guardian start live camera and mic while this app is open.',
+              ),
+              value: consents.videoConsented,
+              onChanged: controller.isUpdatingVideoConsent.value
+                  ? null
+                  : (value) => _handleConsentToggle(
+                      context,
+                      kind: SessionKind.video,
+                      enabled: value,
+                    ),
             ),
-            value: consents.videoConsented,
-            onChanged: controller.isUpdatingVideoConsent.value
-                ? null
-                : (value) => _handleConsentToggle(
-                    context,
-                    kind: SessionKind.video,
-                    enabled: value,
-                  ),
-          ),
         ],
       ),
     );

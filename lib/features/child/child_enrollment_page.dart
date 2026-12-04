@@ -8,6 +8,8 @@ import 'package:parent_control/core/widgets/widgets.dart';
 import 'package:parent_control/data/models/pairing.dart';
 import 'package:parent_control/data/models/remote_session.dart';
 import 'package:parent_control/features/child/controllers/child_enrollment_controller.dart';
+import 'package:parent_control/features/remote_assistance/remote_assistance_page.dart'
+    show kVideoAssistanceEnabled;
 import 'package:qr_flutter/qr_flutter.dart';
 
 class ChildEnrollmentPage extends StatefulWidget {
@@ -220,20 +222,21 @@ class _ChildEnrollmentPageState extends State<ChildEnrollmentPage> {
                     enabled: value,
                   ),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Allow Video assistance'),
-            subtitle: const Text(
-              'Camera and microphone, when this app is open.',
+          if (kVideoAssistanceEnabled)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Allow Video assistance'),
+              subtitle: const Text(
+                'Camera and microphone, when this app is open.',
+              ),
+              value: current.videoConsented,
+              onChanged: controller.isSavingVideoConsent.value
+                  ? null
+                  : (value) => controller.setModalityConsent(
+                      kind: SessionKind.video,
+                      enabled: value,
+                    ),
             ),
-            value: current.videoConsented,
-            onChanged: controller.isSavingVideoConsent.value
-                ? null
-                : (value) => controller.setModalityConsent(
-                    kind: SessionKind.video,
-                    enabled: value,
-                  ),
-          ),
           const SizedBox(height: 8),
           AppButton(
             label: 'Skip consent setup',
