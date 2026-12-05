@@ -148,27 +148,13 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
           description:
               'Create a family, link a child device with a consent-based '
               'pairing request, and manage that family’s policies.',
-          actions: Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Sign in',
-                  outlined: true,
-                  onPressed: _opening
-                      ? null
-                      : () => _open(ProfileRole.parent, register: false),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppButton(
-                  label: 'Create account',
-                  onPressed: _opening
-                      ? null
-                      : () => _open(ProfileRole.parent, register: true),
-                ),
-              ),
-            ],
+          actions: _RoleActionRow(
+            onSignIn: _opening
+                ? null
+                : () => _open(ProfileRole.parent, register: false),
+            onCreateAccount: _opening
+                ? null
+                : () => _open(ProfileRole.parent, register: true),
           ),
         ),
         const SizedBox(height: 14),
@@ -178,27 +164,13 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
           description:
               'Join a family with a linking code, review what is shared and '
               'approve pairing or assistance requests on the device.',
-          actions: Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Sign in',
-                  outlined: true,
-                  onPressed: _opening
-                      ? null
-                      : () => _open(ProfileRole.child, register: false),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AppButton(
-                  label: 'Create account',
-                  onPressed: _opening
-                      ? null
-                      : () => _open(ProfileRole.child, register: true),
-                ),
-              ),
-            ],
+          actions: _RoleActionRow(
+            onSignIn: _opening
+                ? null
+                : () => _open(ProfileRole.child, register: false),
+            onCreateAccount: _opening
+                ? null
+                : () => _open(ProfileRole.child, register: true),
           ),
         ),
         const SizedBox(height: 18),
@@ -380,6 +352,62 @@ class _RoleOptionCard extends StatelessWidget {
           actions,
         ],
       ),
+    );
+  }
+}
+
+class _RoleActionRow extends StatelessWidget {
+  const _RoleActionRow({
+    required this.onSignIn,
+    required this.onCreateAccount,
+  });
+
+  final VoidCallback? onSignIn;
+  final VoidCallback? onCreateAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 320 || textScale > 1.0) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppButton(
+                label: 'Sign in',
+                outlined: true,
+                onPressed: onSignIn,
+              ),
+              const SizedBox(height: 10),
+              AppButton(
+                label: 'Create account',
+                onPressed: onCreateAccount,
+              ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                label: 'Sign in',
+                outlined: true,
+                onPressed: onSignIn,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 3,
+              child: AppButton(
+                label: 'Create account',
+                onPressed: onCreateAccount,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
