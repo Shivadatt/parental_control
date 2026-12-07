@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -40,7 +41,11 @@ void main() {
 
   tearDown(Get.reset);
 
-  Future<void> pumpAtSize(WidgetTester tester, Size physicalSize) async {
+  Future<void> pumpAtSize(
+    WidgetTester tester,
+    Size physicalSize, {
+    TextScaler textScaler = TextScaler.noScaling,
+  }) async {
     tester.view.physicalSize = physicalSize;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -50,6 +55,15 @@ void main() {
     await tester.pumpWidget(
       GetMaterialApp(
         theme: AppTheme.light(),
+        builder: textScaler == TextScaler.noScaling
+            ? null
+            : (context, child) {
+                final data = MediaQuery.of(context);
+                return MediaQuery(
+                  data: data.copyWith(textScaler: textScaler),
+                  child: child!,
+                );
+              },
         home: const RoleSelectionPage(),
       ),
     );
@@ -107,6 +121,76 @@ void main() {
         tester.getSize(find.widgetWithText(AppButton, 'Create account').first).width,
         greaterThanOrEqualTo(240),
       );
+
+      final signInButtons = find.widgetWithText(AppButton, 'Sign in');
+      final createButtons = find.widgetWithText(AppButton, 'Create account');
+      expect(signInButtons, findsNWidgets(2));
+      expect(createButtons, findsNWidgets(2));
+      for (var i = 0; i < 2; i++) {
+        expect(tester.getSize(signInButtons.at(i)).height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(createButtons.at(i)).height, greaterThanOrEqualTo(48));
+      }
+    },
+  );
+
+  testWidgets(
+    'wide viewport (412x915) at normal text scale keeps role actions side-by-side with flex 2:3',
+    (tester) async {
+      await pumpAtSize(tester, const Size(412, 915));
+
+      expect(find.text('Sign in'), findsNWidgets(2));
+      expect(find.text('Create account'), findsNWidgets(2));
+
+      final signInButtons = find.widgetWithText(AppButton, 'Sign in');
+      final createButtons = find.widgetWithText(AppButton, 'Create account');
+      expect(signInButtons, findsNWidgets(2));
+      expect(createButtons, findsNWidgets(2));
+
+      for (var i = 0; i < 2; i++) {
+        final signInTopLeft = tester.getTopLeft(signInButtons.at(i));
+        final createTopLeft = tester.getTopLeft(createButtons.at(i));
+        final signInSize = tester.getSize(signInButtons.at(i));
+        final createSize = tester.getSize(createButtons.at(i));
+
+        expect(createTopLeft.dy, closeTo(signInTopLeft.dy, 0.5));
+        expect(createTopLeft.dx, greaterThan(signInTopLeft.dx));
+        expect(createSize.width, greaterThan(signInSize.width));
+        expect(signInSize.height, greaterThanOrEqualTo(48));
+        expect(createSize.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'wide viewport (412x915) with TextScaler.linear(1.3) stacks role actions vertically',
+    (tester) async {
+      await pumpAtSize(
+        tester,
+        const Size(412, 915),
+        textScaler: const TextScaler.linear(1.3),
+      );
+
+      expect(find.text('Sign in'), findsNWidgets(2));
+      expect(find.text('Create account'), findsNWidgets(2));
+
+      final signInButtons = find.widgetWithText(AppButton, 'Sign in');
+      final createButtons = find.widgetWithText(AppButton, 'Create account');
+      expect(signInButtons, findsNWidgets(2));
+      expect(createButtons, findsNWidgets(2));
+
+      for (var i = 0; i < 2; i++) {
+        final signInTopLeft = tester.getTopLeft(signInButtons.at(i));
+        final createTopLeft = tester.getTopLeft(createButtons.at(i));
+        final signInSize = tester.getSize(signInButtons.at(i));
+        final createSize = tester.getSize(createButtons.at(i));
+
+        expect(createTopLeft.dy, greaterThan(signInTopLeft.dy));
+        expect(createSize.width, closeTo(signInSize.width, 0.5));
+        expect(signInSize.height, greaterThanOrEqualTo(48));
+        expect(createSize.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
     },
   );
 }
