@@ -7,24 +7,30 @@ import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
 import 'package:parent_control/data/services/local_settings_service.dart';
 import 'package:parent_control/data/services/session_service.dart';
+import 'package:parent_control/features/auth/auth_session_flow.dart';
 
 /// Creates the parent's first family through the Edge Function. A 409 means an
 /// active family already exists; it is reloaded instead of creating a second.
 class FamilySetupController extends GetxController {
   FamilySetupController({
+    required AuthRepository authRepository,
     required FamilyRepository familyRepository,
     required this._session,
     required this._settings,
     required this._connectivity,
-  })  : _family = familyRepository;
+  })  : _auth = authRepository,
+        _family = familyRepository;
 
+  final AuthRepository _auth;
   final FamilyRepository _family;
   final SessionService _session;
   final LocalSettingsService _settings;
   final ConnectivityService _connectivity;
 
   final RxBool isSubmitting = false.obs;
+  final RxBool isSigningOut = false.obs;
   final Rxn<AppException> error = Rxn<AppException>();
+  final RxString errorTitle = 'The family was not created'.obs;
   final Rxn<Family> createdFamily = Rxn<Family>();
 
   bool get isOnline => _connectivity.isOnline.value;
@@ -32,8 +38,9 @@ class FamilySetupController extends GetxController {
   void clearError() => error.value = null;
 
   Future<bool> create(String name) async {
-    if (isSubmitting.value) return false;
+    if (isSubmitting.value || isSigningOut.value) return false;
     error.value = null;
+    errorTitle.value = 'The family was not created';
     final problem = Validators.familyName(name);
     if (problem != null) {
       error.value = AppException(AppErrorCodes.validation, problem);
@@ -97,6 +104,34 @@ class FamilySetupController extends GetxController {
       // preselects it next launch.
     }
     Get.offAllNamed(AppRoutes.parentShell);
+  }
+
+  /// Signs out only the currently authenticated Parent session and routes
+  /// through the standard auth-entry flow.
+  Future<bool> signOut() async {
+    if (isSigningOut.value || isSubmitting.value) return false;
+    isSigningOut.value = true;
+    error.value = null;
+    errorTitle.value = 'Could not sign out';
+    try {
+      await _auth.signOut();
+      _session.clear();
+      try {
+        await _settings.clearOnSignOut();
+      } catch (_) {
+        // Local cleanup is best effort after server sign-out succeeds.
+      }
+      openDestination(SignedInDestination.signedOut);
+      return true;
+    } on AppException catch (exception) {
+      error.value = exception;
+      return false;
+    } catch (exception) {
+      error.value = AppException.from(exception);
+      return false;
+    } finally {
+      isSigningOut.value = false;
+    }
   }
 
   bool _isExistingFamilyConflict(AppException exception) =>

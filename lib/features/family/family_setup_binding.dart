@@ -10,6 +10,7 @@ class FamilySetupBinding extends Bindings {
   void dependencies() {
     Get.lazyPut<FamilySetupController>(
       () => FamilySetupController(
+        authRepository: Get.find<AuthRepository>(),
         familyRepository: Get.find<FamilyRepository>(),
         session: Get.find<SessionService>(),
         settings: Get.find<LocalSettingsService>(),

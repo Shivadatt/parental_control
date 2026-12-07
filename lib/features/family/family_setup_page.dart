@@ -34,7 +34,20 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create your family')),
+      appBar: AppBar(
+        title: const Text('Create your family'),
+        actions: [
+          Obx(
+            () => TextButton(
+              onPressed: _controller.isSigningOut.value ||
+                      _controller.isSubmitting.value
+                  ? null
+                  : _controller.signOut,
+              child: const Text('Sign out'),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -55,7 +68,7 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
                           padding: const EdgeInsets.only(bottom: 16),
                           child: InfoBanner(
                             tone: BannerTone.danger,
-                            title: 'The family was not created',
+                            title: _controller.errorTitle.value,
                             message: error.message,
                             actionLabel: 'Dismiss',
                             onAction: _controller.clearError,

@@ -39,6 +39,8 @@ RemoteSession _session({
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _MockRemoteSessionRepository repository;
   late RemoteSessionController controller;
 

@@ -587,7 +587,8 @@ void main() {
     expect(controller.session.value?.status, RemoteSessionStatus.active);
     expect(controller.session.value?.endedReason, isNull);
     expect(controller.iceError.value?.code, 'media_connection_failed');
-    expect(controller.sharingStopped.value, isTrue);
+    expect(controller.pausedForConnectionLoss.value, isTrue);
+    expect(controller.sharingStopped.value, isFalse);
     expect(controller.hasActivePeer.value, isFalse);
     verifyNever(() => repository.end(sessionId: any(named: 'sessionId')));
   });

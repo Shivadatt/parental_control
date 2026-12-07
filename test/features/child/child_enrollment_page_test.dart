@@ -282,7 +282,7 @@ void main() {
 
     expect(find.text('This phone is set up'), findsOneWidget);
     expect(find.text('Registered'), findsOneWidget);
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Open My phone'), findsOneWidget);
     expect(find.textContaining('This phone is registered.'), findsOneWidget);
 
     await disposePage(tester);
@@ -315,7 +315,10 @@ void main() {
     expect(find.text('Action failed'), findsOneWidget);
     expect(find.text('Registration failed on server'), findsOneWidget);
     expect(find.text('This phone is set up'), findsNothing);
-    expect(find.text('Register this phone'), findsOneWidget);
+    expect(
+      find.widgetWithText(AppButton, 'Register this phone'),
+      findsOneWidget,
+    );
 
     await disposePage(tester);
   });
