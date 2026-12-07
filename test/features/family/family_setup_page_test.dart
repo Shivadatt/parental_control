@@ -128,4 +128,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Role selection target'), findsOneWidget);
   });
+
+  testWidgets(
+      'empty submit shows required error, valid input clears it, and whitespace stays invalid',
+      (tester) async {
+    await pumpSetup(tester);
+
+    await tester.tap(find.text('Create family'));
+    await tester.pumpAndSettle();
+    expect(find.text('Family name is required'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'ValidName');
+    await tester.pumpAndSettle();
+    expect(find.text('Family name is required'), findsNothing);
+
+    await tester.enterText(find.byType(TextFormField), '   ');
+    await tester.pumpAndSettle();
+    expect(find.text('Family name is required'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'Home');
+    await tester.pumpAndSettle();
+    expect(find.text('Family name is required'), findsNothing);
+  });
+
+  testWidgets('footer instructions reference Child ID consistently',
+      (tester) async {
+    await pumpSetup(tester);
+
+    expect(find.textContaining('Child ID'), findsOneWidget);
+    expect(find.textContaining('PC-XXXXXXXX'), findsOneWidget);
+    expect(find.textContaining('8-character code'), findsNothing);
+  });
 }

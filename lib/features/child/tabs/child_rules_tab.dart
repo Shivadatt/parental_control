@@ -123,7 +123,8 @@ class ChildRulesTab extends GetView<ChildShellController> {
               ),
             ),
           ],
-          if (controller.lastLoadedAt.value != null) ...[
+          if ((controller.hasDevice || policy != null) &&
+              controller.lastLoadedAt.value != null) ...[
             const SizedBox(height: 16),
             Text(
               'Rules refreshed ${relativeTime(controller.lastLoadedAt.value)}',

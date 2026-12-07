@@ -240,7 +240,7 @@ class ChildEnrollmentController extends GetxController {
     }
     isCheckingRequests.value = true;
     try {
-      await _loadPending();
+      await _loadPending().timeout(const Duration(seconds: 12));
       lastCheckedAt.value = DateTime.now();
       if (!isLinked &&
           pendingRequests.isNotEmpty &&
@@ -248,6 +248,18 @@ class ChildEnrollmentController extends GetxController {
           actionMessage.value == null) {
         actionMessage.value =
             'A guardian is waiting for approval. Review the request below.';
+      } else if (!silent) {
+        actionMessage.value = pendingRequests.isEmpty
+            ? 'No pending guardian requests found.'
+            : 'Found ${pendingRequests.length} pending guardian '
+                'request${pendingRequests.length == 1 ? '' : 's'} below.';
+      }
+    } on TimeoutException {
+      if (!silent) {
+        actionError.value = const AppException(
+          AppErrorCodes.network,
+          'Checking for requests timed out. Please try again.',
+        );
       }
     } catch (caught) {
       if (!silent) actionError.value = AppException.from(caught);

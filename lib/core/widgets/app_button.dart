@@ -26,10 +26,16 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = destructive ? AppColors.danger : null;
     final child = isLoading
-        ? const SizedBox(
-            height: 20,
-            width: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+        ? Semantics(
+            label: '$label, loading',
+            button: true,
+            enabled: false,
+            excludeSemantics: true,
+            child: const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           )
         : Row(
             mainAxisSize: MainAxisSize.min,

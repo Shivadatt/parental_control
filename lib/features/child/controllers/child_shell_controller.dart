@@ -101,6 +101,8 @@ class ChildShellController extends GetxController {
   final RxBool isSigningOut = false.obs;
   final RxBool isVerifyingEnforcement = false.obs;
   final Rxn<AppException> verificationError = Rxn<AppException>();
+  final Rxn<AppException> backgroundError = Rxn<AppException>();
+  final RxnString backgroundMessage = RxnString();
   final RxList<ChildEnforcedApp> verifiedApps = <ChildEnforcedApp>[].obs;
   final Rxn<DateTime> lastLoadedAt = Rxn<DateTime>();
   final Rx<DeviceRemoteConsents> remoteConsents =
@@ -1086,6 +1088,8 @@ class ChildShellController extends GetxController {
   void clearNotices() {
     actionError.value = null;
     actionMessage.value = null;
+    backgroundError.value = null;
+    backgroundMessage.value = null;
   }
 
   Future<void> refreshCapabilities() async {
@@ -1314,24 +1318,32 @@ class ChildShellController extends GetxController {
     if (isStartingGuardian.value) return;
     actionError.value = null;
     actionMessage.value = null;
+    backgroundError.value = null;
+    backgroundMessage.value = null;
     if (!_connectivity.isOnline.value) {
-      actionError.value = AppException.network();
+      final err = AppException.network();
+      actionError.value = err;
+      backgroundError.value = err;
       return;
     }
     final currentDevice = device.value;
     final currentFamily = family.value;
     if (currentDevice == null || currentFamily == null) {
-      actionError.value = const AppException(
+      const err = AppException(
         AppErrorCodes.validation,
         'Link this phone before starting background protection.',
       );
+      actionError.value = err;
+      backgroundError.value = err;
       return;
     }
     if (!_deviceAdmin.isAvailable) {
-      actionError.value = const AppException(
+      const err = AppException(
         AppErrorCodes.unsupported,
         'Background protection is available only in the Android app.',
       );
+      actionError.value = err;
+      backgroundError.value = err;
       return;
     }
     isStartingGuardian.value = true;
@@ -1343,39 +1355,49 @@ class ChildShellController extends GetxController {
       }
       capabilities.value = caps;
       if (!caps.notificationsGranted) {
-        actionError.value = const AppException(
+        const err = AppException(
           'permission_denied',
           'Android needs notification permission for the visible background '
               'service. Allow notifications, then try again.',
         );
+        actionError.value = err;
+        backgroundError.value = err;
         return;
       }
       if (!_syncConfigured) {
         await _ensureIdentityAndSync(currentDevice, currentFamily);
       }
       if (!_syncConfigured) {
-        actionError.value = AppException(
+        final err = AppException(
           AppErrorCodes.nativeError,
           syncWarning.value ??
               'The background sync configuration is incomplete on this phone.',
         );
+        actionError.value = err;
+        backgroundError.value = err;
         return;
       }
       final started = await _deviceAdmin.startGuardianService();
       guardian.value = await _readGuardianStatus();
       if (!started) {
-        actionError.value = const AppException(
+        const err = AppException(
           AppErrorCodes.nativeError,
           'Android did not start the guardian service. Check battery '
           'restrictions and notifications for this app.',
         );
+        actionError.value = err;
+        backgroundError.value = err;
         return;
       }
-      actionMessage.value =
+      const msg =
           'Background protection started. Android shows a persistent '
           'notification while it runs.';
+      actionMessage.value = msg;
+      backgroundMessage.value = msg;
     } catch (caught) {
-      actionError.value = AppException.from(caught);
+      final err = AppException.from(caught);
+      actionError.value = err;
+      backgroundError.value = err;
     } finally {
       isStartingGuardian.value = false;
     }

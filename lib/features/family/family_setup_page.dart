@@ -18,6 +18,7 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
       Get.find<FamilySetupController>();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _name = TextEditingController();
+  bool _hasAttemptedSubmit = false;
 
   @override
   void dispose() {
@@ -26,6 +27,9 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
   }
 
   Future<void> _submit() async {
+    if (!_hasAttemptedSubmit) {
+      setState(() => _hasAttemptedSubmit = true);
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
     await _controller.create(_name.text);
@@ -59,6 +63,9 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
                 final family = _controller.createdFamily.value;
                 return Form(
                   key: _formKey,
+                  autovalidateMode: _hasAttemptedSubmit
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -115,9 +122,10 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'After this step, open Link a child to redeem the '
-                        '8-character code shown on the child device. The child '
-                        'must approve the request on their own device.',
+                        'After this step, open Link a child and enter the '
+                        'Child ID shown on the child device (for example, '
+                        'PC-XXXXXXXX). The child must approve the request on '
+                        'their own device.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: AppColors.muted,
                               height: 1.45,

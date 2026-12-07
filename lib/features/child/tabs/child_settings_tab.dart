@@ -164,13 +164,25 @@ class ChildSettingsTab extends GetView<ChildShellController> {
                 caps.backgroundLocationGranted ? null : 'Open settings',
             onAction: controller.openBackgroundLocationSettings,
           ),
-          PermissionStatusTile(
-            title: 'Camera',
-            subtitle: 'Only during a video assistance session you accept.',
-            granted: caps.cameraGranted,
-            actionLabel: caps.cameraGranted ? null : 'Allow',
-            onAction: () => controller.requestPermissions(camera: true),
-          ),
+          if (kVideoAssistanceEnabled && controller.isEnrolled)
+            PermissionStatusTile(
+              title: 'Camera',
+              subtitle: 'Only during a video assistance session you accept.',
+              granted: caps.cameraGranted,
+              actionLabel: caps.cameraGranted ? null : 'Allow',
+              onAction: () => controller.requestPermissions(camera: true),
+            )
+          else
+            InfoBanner(
+              tone: BannerTone.info,
+              icon: Icons.videocam_off_outlined,
+              title: 'Camera access',
+              message: kVideoAssistanceEnabled
+                  ? 'Camera access is enabled after this phone is linked to a '
+                      'parent. Finish phone setup first.'
+                  : 'Camera access is disabled because video assistance is '
+                      'not enabled in this build.',
+            ),
           // Microphone access is only offered once this phone is linked to a
           // parent, so an unlinked device never asks for capture permission.
           if (controller.isEnrolled)
@@ -376,13 +388,37 @@ class ChildSettingsTab extends GetView<ChildShellController> {
                 message: status!.lastError!,
               ),
             ),
+          if (controller.backgroundError.value != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: InfoBanner(
+                tone: BannerTone.danger,
+                title: 'Action failed',
+                message: controller.backgroundError.value!.message,
+                actionLabel: 'Dismiss',
+                onAction: controller.clearNotices,
+              ),
+            ),
+          if (controller.backgroundMessage.value != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: InfoBanner(
+                tone: BannerTone.success,
+                title: 'Done',
+                message: controller.backgroundMessage.value!,
+                actionLabel: 'Dismiss',
+                onAction: controller.clearNotices,
+              ),
+            ),
           const SizedBox(height: 10),
           AppButton(
             label: 'Retry background protection',
             icon: Icons.sync,
             outlined: true,
             isLoading: controller.isStartingGuardian.value,
-            onPressed: controller.retryBackgroundSync,
+            onPressed: controller.isStartingGuardian.value
+                ? null
+                : controller.retryBackgroundSync,
           ),
         ],
       ),

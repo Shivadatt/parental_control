@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -454,5 +456,40 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     consentController.onClose();
+  });
+
+  testWidgets(
+      'Check for requests exposes loading semantics, guards repeated taps, and reports completion',
+      (tester) async {
+    when(() => pairing.fetchChildContactId())
+        .thenAnswer((_) async => testChildContactId());
+    await pumpPage(tester);
+
+    final pending = Completer<List<PairingRequest>>();
+    when(() => pairing.fetchPendingForChild())
+        .thenAnswer((_) => pending.future);
+
+    final checkBtn = find.text('Check for requests');
+    await tester.ensureVisible(checkBtn);
+    await tester.tap(checkBtn);
+    await tester.pump();
+
+    expect(
+      find.bySemanticsLabel('Check for requests, loading'),
+      findsOneWidget,
+    );
+
+    // Repeated tap while loading is ignored.
+    await tester.tap(find.byType(AppButton).at(2));
+    await tester.pump();
+    verify(() => pairing.fetchPendingForChild()).called(2); // 1 initial + 1 tap
+
+    pending.complete(const <PairingRequest>[]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('No pending guardian requests found.'), findsOneWidget);
+    expect(find.text('Check for requests'), findsOneWidget);
+
+    await disposePage(tester);
   });
 }

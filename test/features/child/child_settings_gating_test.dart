@@ -158,8 +158,9 @@ void main() {
       find.textContaining('enabled after this phone is linked'),
       findsOneWidget,
     );
-    // Non-capture permissions are still offered.
-    expect(find.text('Camera'), findsOneWidget);
+    // Capture permissions stay gated until linked and enabled.
+    expect(find.text('Camera'), findsNothing);
+    expect(find.text('Camera access'), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
   });
 
@@ -272,6 +273,31 @@ void main() {
         kind: SessionKind.video,
         enabled: any(named: 'enabled'),
       ),
+    );
+  });
+
+  testWidgets('a linked phone keeps Camera gated while video is disabled',
+      (tester) async {
+    enroll();
+    await pumpSettings(tester);
+
+    expect(find.text('Camera'), findsNothing);
+    expect(find.text('Camera access'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Retry background protection shows inline feedback when unlinked',
+      (tester) async {
+    await pumpSettings(tester);
+
+    final retryBtn = find.text('Retry background protection');
+    await tester.ensureVisible(retryBtn);
+    await tester.tap(retryBtn);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Link this phone before starting background protection.'),
+      findsAtLeastNWidgets(1),
     );
   });
 }
