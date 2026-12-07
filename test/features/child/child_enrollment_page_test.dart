@@ -283,7 +283,10 @@ void main() {
     expect(find.text('This phone is set up'), findsOneWidget);
     expect(find.text('Registered'), findsOneWidget);
     expect(find.text('Open My phone'), findsOneWidget);
-    expect(find.textContaining('This phone is registered.'), findsOneWidget);
+    expect(
+      find.textContaining('Rules and requests are available from My phone.'),
+      findsOneWidget,
+    );
 
     await disposePage(tester);
   });

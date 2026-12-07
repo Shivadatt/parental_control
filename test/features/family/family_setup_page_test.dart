@@ -7,9 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:parent_control/app/routes/app_routes.dart';
 import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/core/theme/app_theme.dart';
-import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
-import 'package:parent_control/data/services/local_settings_service.dart';
 import 'package:parent_control/data/services/session_service.dart';
 import 'package:parent_control/features/family/controllers/family_setup_controller.dart';
 import 'package:parent_control/features/family/family_setup_page.dart';
@@ -55,6 +53,7 @@ void main() {
   });
 
   Future<void> pumpSetup(WidgetTester tester) async {
+    Get.put<ConnectivityService>(connectivity);
     Get.put<FamilySetupController>(controller);
     await tester.pumpWidget(
       GetMaterialApp(
