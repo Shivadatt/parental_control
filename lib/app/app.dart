@@ -17,6 +17,7 @@ class ParentControlApp extends StatefulWidget {
 
 class _ParentControlAppState extends State<ParentControlApp> {
   Worker? _recoveryWorker;
+  Worker? _authErrorWorker;
 
   @override
   void initState() {
@@ -30,12 +31,21 @@ class _ParentControlAppState extends State<ParentControlApp> {
           Get.offAllNamed(AppRoutes.resetPassword);
         }
       });
+      _authErrorWorker = ever<dynamic>(supabase.authCallbackError, (
+        dynamic callbackError,
+      ) {
+        if (callbackError != null &&
+            Get.currentRoute != AppRoutes.resetPassword) {
+          Get.offAllNamed(AppRoutes.resetPassword);
+        }
+      });
     }
   }
 
   @override
   void dispose() {
     _recoveryWorker?.dispose();
+    _authErrorWorker?.dispose();
     super.dispose();
   }
 

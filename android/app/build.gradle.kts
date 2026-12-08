@@ -8,8 +8,8 @@ plugins {
 }
 
 // Release signing is opt-in: android/key.properties is gitignored and never
-// committed. When it is absent (or incomplete) the release build keeps the
-// debug keystore so `flutter run --release` and local builds still work.
+// committed. Release builds fail closed when signing properties or the keystore
+// file are absent — release builds must never fall back to the debug keystore.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 val hasKeystoreFile = keystorePropertiesFile.exists()
@@ -19,16 +19,27 @@ if (hasKeystoreFile) {
 val signingPropertyNames = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
 val missingSigningProperties =
     signingPropertyNames.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
-val hasReleaseSigning = hasKeystoreFile && missingSigningProperties.isEmpty()
+val configuredStoreFilePath = keystoreProperties.getProperty("storeFile")?.trim()
+val configuredKeystoreFile =
+    if (!configuredStoreFilePath.isNullOrBlank()) file(configuredStoreFilePath) else null
+val hasReleaseKeystoreFile = configuredKeystoreFile?.exists() == true
+val hasReleaseSigning =
+    hasKeystoreFile && missingSigningProperties.isEmpty() && hasReleaseKeystoreFile
 
-if (!hasReleaseSigning) {
-    val reason = if (hasKeystoreFile) {
-        "android/key.properties is missing ${missingSigningProperties.joinToString(", ")}. "
-    } else {
-        "android/key.properties not found (copy android/key.properties.example). "
-    }
+val releaseSigningFailureReason: String? = when {
+    !hasKeystoreFile ->
+        "android/key.properties not found (copy android/key.properties.example and provision android/app/upload-keystore.jks)."
+    missingSigningProperties.isNotEmpty() ->
+        "android/key.properties is missing ${missingSigningProperties.joinToString(", ")}."
+    !hasReleaseKeystoreFile ->
+        "Configured release keystore file was not found at '$configuredStoreFilePath'."
+    else -> null
+}
+
+if (releaseSigningFailureReason != null) {
     logger.warn(
-        "WARNING: release build signed with DEBUG key - not shippable. $reason"
+        "WARNING: release signing is not configured ($releaseSigningFailureReason) " +
+            "Release builds will fail closed."
     )
 }
 
@@ -66,14 +77,31 @@ android {
 
     buildTypes {
         release {
-            // Real keystore when android/key.properties exists; otherwise the
-            // debug key keeps local release runs possible (not shippable).
+            // Fail closed: never fall back to debug signing for release builds.
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                null
             }
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val requiresReleaseSigning = allTasks.any { task ->
+        task.project == project &&
+            task.name.contains("Release") &&
+            (task.name.startsWith("assemble") ||
+                task.name.startsWith("bundle") ||
+                task.name.startsWith("package") ||
+                task.name.startsWith("sign") ||
+                task.name.startsWith("validateSigning"))
+    }
+    if (requiresReleaseSigning && !hasReleaseSigning) {
+        throw GradleException(
+            "Release signing is not configured and debug-signing fallback is disabled. " +
+                (releaseSigningFailureReason ?: "Provision android/key.properties and keystore.")
+        )
     }
 }
 

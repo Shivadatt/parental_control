@@ -390,7 +390,9 @@ class _AppRestrictionsPageState extends State<AppRestrictionsPage> {
           ],
           if (status == PolicyEnforcementStatus.enforced &&
               !proven &&
-              !controller.enforcementUncorrelated) ...[
+              !controller.enforcementUncorrelated &&
+              !controller.enforcementUnsupported &&
+              controller.deviceCanSuspendApps) ...[
             const SizedBox(height: 10),
             const InfoBanner(
               tone: BannerTone.warning,

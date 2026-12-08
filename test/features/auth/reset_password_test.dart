@@ -7,6 +7,7 @@ import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/core/theme/app_theme.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
 import 'package:parent_control/data/services/session_service.dart';
+import 'package:parent_control/data/services/supabase_service.dart';
 import 'package:parent_control/features/auth/auth_session_flow.dart';
 import 'package:parent_control/features/auth/controllers/reset_password_controller.dart';
 import 'package:parent_control/features/auth/reset_password_page.dart';
@@ -144,5 +145,20 @@ void main() {
 
     expect(find.text('Reset link expired or invalid'), findsOneWidget);
     expect(find.text('Back to Sign in'), findsOneWidget);
+  });
+
+  test('SupabaseService captures auth stream errors and clears on recovery reset',
+      () {
+    final supabase = SupabaseService();
+    supabase.isPasswordRecovery.value = true;
+
+    supabase.handleAuthStateError(Exception('otp_expired'));
+
+    expect(supabase.isPasswordRecovery.value, isFalse);
+    expect(supabase.authCallbackError.value, isNotNull);
+
+    supabase.clearPasswordRecovery();
+
+    expect(supabase.authCallbackError.value, isNull);
   });
 }

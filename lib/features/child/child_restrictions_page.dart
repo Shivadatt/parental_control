@@ -8,6 +8,7 @@ import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/features/child/controllers/child_shell_controller.dart';
 import 'package:parent_control/features/child/models/child_enforcement.dart';
 import 'package:parent_control/features/child/widgets/policy_summary_card.dart';
+import 'package:parent_control/features/devices/device_presentation.dart';
 
 class ChildRestrictionsPage extends GetView<ChildShellController> {
   const ChildRestrictionsPage({super.key});
@@ -264,7 +265,12 @@ class ChildRestrictionsPage extends GetView<ChildShellController> {
           ),
           KeyValueRow(
             label: 'Server status',
-            value: policy?.status.label ?? 'No policy',
+            value: policy == null
+                ? 'No policy'
+                : policyStatusLabel(
+                    policy.status,
+                    enforcementAvailable: caps?.isDeviceOwner ?? false,
+                  ),
           ),
           KeyValueRow(
             label: 'Last device report',

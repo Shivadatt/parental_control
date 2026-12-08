@@ -289,4 +289,40 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets(
+      'unsupported device does not show contradictory enforcement not proven banner',
+      (tester) async {
+    when(() => devices.fetchDevice('device-1'))
+        .thenAnswer((_) async => device(enforcementMode: 'unmanaged'));
+    when(() => policies.fetchLatestPolicy('device-1')).thenAnswer(
+      (_) async => DevicePolicy(
+        id: 'policy-1',
+        deviceId: 'device-1',
+        version: 1,
+        payload: const PolicyPayload(
+          blockedPackages: [],
+        ),
+        createdAt: DateTime(2025, 1, 1),
+        status: PolicyEnforcementStatus.enforced,
+        acknowledgedAt: DateTime(2025, 1, 2),
+      ),
+    );
+    when(() => policies.fetchRecentCommands('device-1', limit: 10)).thenAnswer(
+      (_) async => [
+        applyCommand('policy-1', const {
+          'desired_count': 0,
+          'applied_count': 0,
+          'failed_count': 0,
+          'enforcement_supported': false,
+          'enforcement_mode': 'unmanaged',
+        }),
+      ],
+    );
+
+    await pumpPage(tester);
+
+    expect(find.text('Unsupported on this device'), findsOneWidget);
+    expect(find.text('Enforcement not proven by counts'), findsNothing);
+  });
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,6 +11,7 @@ class SupabaseService extends GetxService {
   bool _initialized = false;
   AppException? _initError;
   final RxBool isPasswordRecovery = false.obs;
+  final Rxn<AppException> authCallbackError = Rxn<AppException>();
   StreamSubscription<AuthState>? _authSub;
 
   bool get isConfigured => Env.isBackendConfigured;
@@ -36,14 +38,24 @@ class SupabaseService extends GetxService {
       _initialized = true;
       _initError = null;
       _authSub?.cancel();
-      _authSub = client.auth.onAuthStateChange.listen((state) {
-        if (state.event == AuthChangeEvent.passwordRecovery) {
-          isPasswordRecovery.value = true;
-        } else if (state.event == AuthChangeEvent.signedOut ||
-            state.event == AuthChangeEvent.userUpdated) {
-          isPasswordRecovery.value = false;
-        }
-      });
+      _authSub = client.auth.onAuthStateChange.listen(
+        (state) {
+          if (state.event == AuthChangeEvent.passwordRecovery) {
+            authCallbackError.value = null;
+            isPasswordRecovery.value = true;
+          } else if (state.event == AuthChangeEvent.signedIn ||
+              state.event == AuthChangeEvent.signedOut ||
+              state.event == AuthChangeEvent.userUpdated) {
+            authCallbackError.value = null;
+            if (state.event != AuthChangeEvent.signedIn) {
+              isPasswordRecovery.value = false;
+            }
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          handleAuthStateError(error);
+        },
+      );
     } catch (error) {
       _initError = const AppException(
         'backend_init_failed',
@@ -68,12 +80,20 @@ class SupabaseService extends GetxService {
     return client.auth.onAuthStateChange;
   }
 
+  @visibleForTesting
+  void handleAuthStateError(Object error) {
+    isPasswordRecovery.value = false;
+    authCallbackError.value = AppException.from(error);
+  }
+
   void clearPasswordRecovery() {
     isPasswordRecovery.value = false;
+    authCallbackError.value = null;
   }
 
   Future<void> signOut() async {
     isPasswordRecovery.value = false;
+    authCallbackError.value = null;
     if (!_initialized) return;
     await client.auth.signOut();
   }

@@ -227,14 +227,21 @@ class DeviceDetailPage extends GetView<DeviceDetailController> {
 
   Widget _buildPolicyCard(BuildContext context) {
     final policy = controller.latestPolicy.value;
+    final enforcementAvailable = !controller.suspensionUnsupported;
     return SectionCard(
       title: 'Policy',
       subtitle: 'Saved policy version and the device acknowledgement',
       trailing: policy == null
           ? null
           : StatusChip(
-              label: policy.status.label,
-              tone: policyTone(policy.status),
+              label: policyStatusLabel(
+                policy.status,
+                enforcementAvailable: enforcementAvailable,
+              ),
+              tone: policyStatusTone(
+                policy.status,
+                enforcementAvailable: enforcementAvailable,
+              ),
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,7 +254,12 @@ class DeviceDetailPage extends GetView<DeviceDetailController> {
           ),
           KeyValueRow(
             label: 'Enforcement status',
-            value: policy?.status.label ?? 'No policy acknowledgement reported',
+            value: policy == null
+                ? 'No policy acknowledgement reported'
+                : policyStatusLabel(
+                    policy.status,
+                    enforcementAvailable: enforcementAvailable,
+                  ),
           ),
           KeyValueRow(
             label: 'Acknowledged',

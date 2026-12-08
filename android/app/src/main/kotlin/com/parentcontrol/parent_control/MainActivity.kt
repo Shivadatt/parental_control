@@ -26,8 +26,8 @@ import io.flutter.embedding.engine.dart.DartExecutor
 class MainActivity : FlutterActivity() {
     companion object {
         const val ENGINE_ID = "parentcontrol_main_engine"
-        const val AUTH_SCHEME = "parentcontrol"
-        const val AUTH_HOST = "auth-callback"
+        const val AUTH_SCHEME = AuthCallbackValidator.AUTH_SCHEME
+        const val AUTH_HOST = AuthCallbackValidator.AUTH_HOST
     }
 
     override fun getCachedEngineId(): String = ENGINE_ID
@@ -54,25 +54,15 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /**
-     * Accepts only `parentcontrol://auth-callback` links that carry a PKCE
-     * `code` query parameter or an implicit-flow `access_token` (query or
-     * fragment). Everything else is not an auth callback.
-     */
     private fun isAuthCallback(intent: Intent?): Boolean {
         if (intent == null || intent.action != Intent.ACTION_VIEW) return false
         val data = intent.data ?: return false
-        if (data.scheme != AUTH_SCHEME || data.host != AUTH_HOST) return false
-        if (!data.getQueryParameter("code").isNullOrEmpty()) return true
-        val token = data.getQueryParameter("access_token")
-            ?: fragmentParameter(data.fragment, "access_token")
-        return !token.isNullOrEmpty()
-    }
-
-    private fun fragmentParameter(fragment: String?, name: String): String? {
-        if (fragment.isNullOrEmpty()) return null
-        // Reuse Uri's query parser so percent-encoding matches query handling.
-        return Uri.parse("$AUTH_SCHEME://$AUTH_HOST?$fragment").getQueryParameter(name)
+        return AuthCallbackValidator.isAuthCallbackUri(
+            scheme = data.scheme,
+            host = data.host,
+            query = data.encodedQuery,
+            fragment = data.encodedFragment,
+        )
     }
 
     private fun ensureEngine() {
