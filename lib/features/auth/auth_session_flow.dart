@@ -8,6 +8,7 @@ import 'package:parent_control/data/services/session_service.dart';
 /// Where a signed-in account has to go next, derived only from server state.
 enum SignedInDestination {
   signedOut,
+  resetPassword,
   verifyEmail,
   chooseRole,
   familySetup,
@@ -49,6 +50,7 @@ class AuthSessionFlow {
     _session.setActiveDevice(null);
     _session.setDeviceIdentity(null);
 
+    if (_auth.isPasswordRecovery) return SignedInDestination.resetPassword;
     if (!verified) return SignedInDestination.verifyEmail;
 
     var profile = await _auth.fetchProfile();
@@ -106,6 +108,8 @@ String routeForDestination(SignedInDestination destination) {
     case SignedInDestination.signedOut:
     case SignedInDestination.chooseRole:
       return AppRoutes.roleSelection;
+    case SignedInDestination.resetPassword:
+      return AppRoutes.resetPassword;
     case SignedInDestination.verifyEmail:
       return AppRoutes.verifyEmail;
     case SignedInDestination.familySetup:
@@ -136,6 +140,7 @@ void openDestination(
       Get.offAllNamed(route, arguments: {'mode': 'lock'});
       return;
     case SignedInDestination.signedOut:
+    case SignedInDestination.resetPassword:
     case SignedInDestination.familySetup:
     case SignedInDestination.parentShell:
     case SignedInDestination.childShell:

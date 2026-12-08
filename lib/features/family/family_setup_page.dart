@@ -35,6 +35,20 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
     await _controller.create(_name.text);
   }
 
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Sign out?',
+      message:
+          'You will return to the role selection screen and can sign in again '
+          'later.',
+      confirmLabel: 'Sign out',
+      destructive: true,
+    );
+    if (!confirmed) return;
+    await _controller.signOut();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,7 +60,7 @@ class _FamilySetupPageState extends State<FamilySetupPage> {
               onPressed: _controller.isSigningOut.value ||
                       _controller.isSubmitting.value
                   ? null
-                  : _controller.signOut,
+                  : () => _confirmSignOut(context),
               child: const Text('Sign out'),
             ),
           ),

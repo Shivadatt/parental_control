@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import 'app/app.dart';
 import 'app/bindings/repository_binding.dart';
+import 'core/theme/app_theme.dart';
 import 'data/services/connectivity_service.dart';
 import 'data/services/device_admin_service.dart';
 import 'data/services/edge_api.dart';
@@ -13,6 +15,7 @@ import 'features/remote_assistance/remote_session_registry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(AppTheme.lightSystemOverlay);
 
   await Get.putAsync<LocalSettingsService>(
     () => LocalSettingsService().init(),

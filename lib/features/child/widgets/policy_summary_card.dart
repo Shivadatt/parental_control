@@ -4,6 +4,7 @@ import 'package:parent_control/core/utils/formatters.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
 import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/features/child/models/child_enforcement.dart';
+import 'package:parent_control/features/devices/device_presentation.dart';
 
 /// Read-only summary of the newest policy downloaded to this phone.
 ///
@@ -15,11 +16,13 @@ class ChildPolicySummaryCard extends StatelessWidget {
     super.key,
     required this.policy,
     this.enforcementApps,
+    this.enforcementAvailable = false,
     this.maxListedApps = 50,
   });
 
   final DevicePolicy policy;
   final List<ChildEnforcedApp>? enforcementApps;
+  final bool enforcementAvailable;
   final int maxListedApps;
 
   bool get _showVerification => enforcementApps != null;
@@ -65,10 +68,15 @@ class ChildPolicySummaryCard extends StatelessWidget {
       trailing: StatusChip(
         label: policy.status == PolicyEnforcementStatus.unsupported
             ? 'Advisory'
-            : policy.status.label,
-        tone: _statusTone(policy.status),
+            : policyStatusLabel(
+                policy.status,
+                enforcementAvailable: enforcementAvailable,
+              ),
+        tone: _statusTone(policy.status, enforcementAvailable),
         icon: policy.status == PolicyEnforcementStatus.enforced
-            ? Icons.shield_outlined
+            ? (enforcementAvailable
+                ? Icons.shield_outlined
+                : Icons.check_circle_outline)
             : (policy.status == PolicyEnforcementStatus.unsupported
                 ? Icons.info_outline
                 : null),
@@ -165,18 +173,11 @@ class ChildPolicySummaryCard extends StatelessWidget {
     );
   }
 
-  static StatusTone _statusTone(PolicyEnforcementStatus status) {
-    switch (status) {
-      case PolicyEnforcementStatus.enforced:
-        return StatusTone.success;
-      case PolicyEnforcementStatus.failed:
-        return StatusTone.danger;
-      case PolicyEnforcementStatus.unsupported:
-        return StatusTone.info;
-      case PolicyEnforcementStatus.pending:
-        return StatusTone.warning;
-    }
-  }
+  static StatusTone _statusTone(
+    PolicyEnforcementStatus status,
+    bool enforcementAvailable,
+  ) =>
+      policyStatusTone(status, enforcementAvailable: enforcementAvailable);
 }
 
 class _AppRow extends StatelessWidget {

@@ -20,9 +20,33 @@ String enforcementModeLabel(String? mode) {
 bool appSuspensionUnsupported(Device device) =>
     device.enforcementMode != 'device_owner';
 
+String policyStatusLabel(
+  PolicyEnforcementStatus status, {
+  required bool enforcementAvailable,
+}) {
+  if (status == PolicyEnforcementStatus.enforced && !enforcementAvailable) {
+    return 'Acknowledged by device';
+  }
+  if (status == PolicyEnforcementStatus.unsupported) {
+    return 'Advisory on this device';
+  }
+  return status.label;
+}
+
+StatusTone policyStatusTone(
+  PolicyEnforcementStatus status, {
+  required bool enforcementAvailable,
+}) {
+  if (status == PolicyEnforcementStatus.enforced && !enforcementAvailable) {
+    return StatusTone.info;
+  }
+  return policyTone(status);
+}
+
 String policySummary({
   required int? devicePolicyVersion,
   required DevicePolicy? policy,
+  bool enforcementAvailable = true,
 }) {
   final version = policy?.version ?? devicePolicyVersion;
   if (version == null || version <= 0) return 'No policy applied yet';
@@ -30,7 +54,11 @@ String policySummary({
   if (policy.status == PolicyEnforcementStatus.unsupported) {
     return 'Policy v$version · Advisory (Unmanaged)';
   }
-  return 'Policy v$version · ${policy.status.label}';
+  final label = policyStatusLabel(
+    policy.status,
+    enforcementAvailable: enforcementAvailable,
+  );
+  return 'Policy v$version · $label';
 }
 
 /// The presence chip every device screen shows, so a device cannot be

@@ -100,6 +100,7 @@ class ChildRestrictionsPage extends GetView<ChildShellController> {
             ChildPolicySummaryCard(
               policy: policy,
               enforcementApps: _enforcementApps(policy),
+              enforcementAvailable: controller.isManaged,
             ),
             const SizedBox(height: 12),
             _permissionsCard(context),

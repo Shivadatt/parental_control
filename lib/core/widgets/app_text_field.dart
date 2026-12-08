@@ -17,6 +17,8 @@ class AppTextField extends StatelessWidget {
     this.helperText,
     this.autofillHints,
     this.onFieldSubmitted,
+    this.onChanged,
+    this.focusNode,
     this.textCapitalization = TextCapitalization.none,
   });
 
@@ -34,12 +36,15 @@ class AppTextField extends StatelessWidget {
   final String? helperText;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onFieldSubmitted;
+  final ValueChanged<String>? onChanged;
+  final FocusNode? focusNode;
   final TextCapitalization textCapitalization;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      focusNode: focusNode,
       keyboardType: keyboardType,
       obscureText: obscureText,
       validator: validator,
@@ -48,6 +53,7 @@ class AppTextField extends StatelessWidget {
       textInputAction: textInputAction,
       autofillHints: autofillHints,
       onFieldSubmitted: onFieldSubmitted,
+      onChanged: onChanged,
       textCapitalization: textCapitalization,
       decoration: InputDecoration(
         labelText: label,

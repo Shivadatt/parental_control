@@ -26,6 +26,7 @@ void main() {
       session: session,
       settings: settings,
     );
+    when(() => auth.isPasswordRecovery).thenReturn(false);
     when(() => settings.activeFamilyId).thenReturn(null);
     when(() => settings.cachedRole).thenReturn(null);
     when(() => settings.setActiveFamilyId(any())).thenAnswer((_) async {});

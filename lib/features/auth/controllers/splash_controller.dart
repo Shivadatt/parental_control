@@ -82,6 +82,11 @@ class SplashController extends GetxController {
         error.value = AppException.network();
         return;
       }
+      if (_auth.isPasswordRecovery) {
+        await _leave();
+        Get.offAllNamed(AppRoutes.resetPassword);
+        return;
+      }
       final destination = await _flow.resolve();
       if (_disposed || _hasNavigated) return;
       final email = _auth.currentEmail ?? '';

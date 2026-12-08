@@ -35,6 +35,7 @@ void main() {
       settings: settings,
       connectivity: connectivity,
     );
+    when(() => auth.isPasswordRecovery).thenReturn(false);
     when(() => settings.activeFamilyId).thenReturn(null);
     when(() => settings.setActiveFamilyId(any())).thenAnswer((_) async {});
     when(() => settings.setCachedRole(any())).thenAnswer((_) async {});

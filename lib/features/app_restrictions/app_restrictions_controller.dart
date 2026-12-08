@@ -728,13 +728,19 @@ class AppRestrictionsController extends GetxController {
               'as proof. Request a sync to get a fresh acknowledgement.';
         }
         final counts = appliedCountsText;
+        final acknowledged = policy.acknowledgedAt == null
+            ? ''
+            : ' (acknowledged ${formatDateTime(policy.acknowledgedAt)})';
+        if (enforcementUnsupported || !deviceCanSuspendApps) {
+          return counts == null
+              ? 'Policy v${policy.version} acknowledged by the device$acknowledged. '
+                  'Enforcement is unavailable because this phone is not set up as a Device Owner.'
+              : 'Policy v${policy.version} acknowledged by the device — $counts$acknowledged.';
+        }
         if (counts == null) {
           return 'Policy v${policy.version} is marked enforced, but the device did not '
               'report how many apps it suspended.';
         }
-        final acknowledged = policy.acknowledgedAt == null
-            ? ''
-            : ' (acknowledged ${formatDateTime(policy.acknowledgedAt)})';
         return 'Policy v${policy.version} enforced on the device — $counts$acknowledged.';
       case PolicyEnforcementStatus.failed:
         final reason = enforcementReasonText(policy.lastError);

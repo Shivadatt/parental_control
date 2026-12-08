@@ -40,6 +40,8 @@ class FamilyController extends GetxController {
   final Rxn<AppException> auxError = Rxn<AppException>();
 
   String _familyId = '';
+  bool _pendingRefresh = false;
+  String? _pendingFamilyId;
 
   String get familyId => _familyId;
   bool get isOnline => _connectivity.isOnline.value;
@@ -76,6 +78,11 @@ class FamilyController extends GetxController {
 
   Future<void> start(String? familyId) async {
     final nextId = familyId?.trim() ?? '';
+    if (isLoading.value || isRefreshing.value) {
+      _pendingFamilyId = nextId;
+      _pendingRefresh = true;
+      return;
+    }
     if (nextId != _familyId) {
       family.value = null;
       members.clear();
@@ -93,7 +100,7 @@ class FamilyController extends GetxController {
       );
       return;
     }
-    await load();
+    await load(refresh: family.value != null);
   }
 
   Future<void> load({bool refresh = false}) async {
@@ -104,7 +111,10 @@ class FamilyController extends GetxController {
       );
       return;
     }
-    if (isLoading.value || isRefreshing.value) return;
+    if (isLoading.value || isRefreshing.value) {
+      if (refresh) _pendingRefresh = true;
+      return;
+    }
     if (!_connectivity.isOnline.value) {
       final offline = AppException.network();
       if (family.value == null) {
@@ -154,6 +164,16 @@ class FamilyController extends GetxController {
     } finally {
       isLoading.value = false;
       isRefreshing.value = false;
+    }
+    if (_pendingRefresh) {
+      _pendingRefresh = false;
+      final nextFamilyId = _pendingFamilyId;
+      _pendingFamilyId = null;
+      if (nextFamilyId != null) {
+        await start(nextFamilyId);
+      } else {
+        await load(refresh: true);
+      }
     }
   }
 

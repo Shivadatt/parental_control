@@ -95,7 +95,10 @@ class ChildRulesTab extends GetView<ChildShellController> {
               ),
             )
           else ...[
-            ChildPolicySummaryCard(policy: policy),
+            ChildPolicySummaryCard(
+              policy: policy,
+              enforcementAvailable: controller.isManaged,
+            ),
             const SizedBox(height: 12),
             SectionCard(
               title: 'Does Android confirm enforcement?',

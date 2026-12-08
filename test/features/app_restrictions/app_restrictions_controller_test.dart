@@ -278,4 +278,92 @@ void main() {
     expect(controller.enforcementProven, isFalse);
     expect(controller.awaitingAcknowledgement, isTrue);
   });
+
+  test(
+      'AV0612-BUG-002: acknowledged policy on unmanaged device never says enforced on the device',
+      () async {
+    when(() => deviceRepository.fetchDevice('device-1'))
+        .thenAnswer((_) async => buildDevice(enforcementMode: 'none'));
+    final policy = DevicePolicy(
+      id: 'policy-1',
+      deviceId: 'device-1',
+      version: 1,
+      payload: const PolicyPayload(dailyScreenTimeLimitMinutes: 105),
+      createdAt: DateTime(2026, 12, 8),
+      status: PolicyEnforcementStatus.enforced,
+      acknowledgedAt: DateTime(2026, 12, 8, 10, 45),
+    );
+    when(() => policyRepository.fetchLatestPolicy('device-1'))
+        .thenAnswer((_) async => policy);
+    when(() => deviceRepository.fetchReportedApps('device-1'))
+        .thenAnswer((_) async => const <InstalledApp>[]);
+    when(() => policyRepository.fetchRecentCommands('device-1', limit: 10))
+        .thenAnswer(
+      (_) async => [
+        applyCommand(
+          policyId: 'policy-1',
+          result: const {
+            'desired_count': 0,
+            'applied_count': 0,
+            'failed_count': 0,
+            'enforcement_supported': false,
+            'enforcement_mode': 'none',
+          },
+        ),
+      ],
+    );
+
+    await controller.load();
+
+    expect(controller.deviceCanSuspendApps, isFalse);
+    expect(controller.enforcementUnsupported, isTrue);
+    expect(controller.appliedCountsText, 'Applied to 0 of 0 apps');
+    expect(
+      controller.policyStateText,
+      contains('Policy v1 acknowledged by the device'),
+    );
+    expect(controller.policyStateText, contains('Applied to 0 of 0 apps'));
+    expect(
+      controller.policyStateText,
+      isNot(contains('enforced on the device')),
+    );
+  });
+
+  test(
+      'AV0612-BUG-002: acknowledged policy on unmanaged device without counts explains enforcement is unavailable',
+      () async {
+    when(() => deviceRepository.fetchDevice('device-1'))
+        .thenAnswer((_) async => buildDevice(enforcementMode: 'none'));
+    final policy = DevicePolicy(
+      id: 'policy-1',
+      deviceId: 'device-1',
+      version: 1,
+      payload: const PolicyPayload(),
+      createdAt: DateTime(2026, 12, 8),
+      status: PolicyEnforcementStatus.enforced,
+      acknowledgedAt: DateTime(2026, 12, 8, 10, 45),
+    );
+    when(() => policyRepository.fetchLatestPolicy('device-1'))
+        .thenAnswer((_) async => policy);
+    when(() => deviceRepository.fetchReportedApps('device-1'))
+        .thenAnswer((_) async => const <InstalledApp>[]);
+    when(() => policyRepository.fetchRecentCommands('device-1', limit: 10))
+        .thenAnswer((_) async => const <DeviceCommand>[]);
+
+    await controller.load();
+
+    expect(controller.appliedCountsText, isNull);
+    expect(
+      controller.policyStateText,
+      contains('Policy v1 acknowledged by the device'),
+    );
+    expect(
+      controller.policyStateText,
+      contains('not set up as a Device Owner'),
+    );
+    expect(
+      controller.policyStateText,
+      isNot(contains('enforced on the device')),
+    );
+  });
 }

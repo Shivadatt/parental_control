@@ -15,7 +15,6 @@ class FamilyBinding extends Bindings {
         session: Get.find<SessionService>(),
         connectivity: Get.find<ConnectivityService>(),
       ),
-      fenix: true,
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:parent_control/data/models/telemetry.dart';
 import 'package:parent_control/data/repositories/repository_contracts.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
 import 'package:parent_control/features/app_restrictions/enforcement_reason.dart';
+import 'package:parent_control/features/devices/device_presentation.dart';
 import 'package:uuid/uuid.dart';
 
 class ScreenTimeController extends GetxController {
@@ -467,8 +468,13 @@ class ScreenTimeController extends GetxController {
         return 'Policy v${policy.version} saved. Pending device acknowledgement — the limit and '
             'bedtime are not active on the child device yet.';
       case PolicyEnforcementStatus.enforced:
-        return 'Policy v${policy.version} acknowledged by the device. Enforcement depends on the '
-            'guardian service running on the child phone.';
+        final enforcementActive =
+            device.value != null && !appSuspensionUnsupported(device.value!);
+        return enforcementActive
+            ? 'Policy v${policy.version} acknowledged by the device. Enforcement depends on the '
+                'guardian service running on the child phone.'
+            : 'Policy v${policy.version} acknowledged by the device. Enforcement is unavailable '
+                'because this phone is not set up as a Device Owner.';
       case PolicyEnforcementStatus.failed:
         final reason = enforcementReasonText(policy.lastError);
         if (reason == null) {

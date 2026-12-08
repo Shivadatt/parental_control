@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
+import 'package:parent_control/data/models/account.dart';
 import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/data/models/pairing.dart';
 import 'package:parent_control/data/services/connectivity_service.dart';
@@ -180,6 +181,69 @@ void main() {
 
     expect(find.text('Could not load devices'), findsNothing);
     expect(find.text('Sam phone'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+      'BUG-001: Reload family updates empty family with newly linked child and device',
+      (tester) async {
+    final families = MockFamilyRepository();
+    final pairing = MockPairingRepository();
+    final devices = MockDeviceRepository();
+    final session = SessionService();
+    session.setAuthenticated(
+      id: 'user-1',
+      address: 'alex@example.com',
+      verified: true,
+    );
+    when(() => families.fetchFamily('family-1'))
+        .thenAnswer((_) async => testFamily());
+    when(() => families.fetchMembers('family-1'))
+        .thenAnswer((_) async => [testMember()]);
+    when(() => devices.fetchDevices('family-1'))
+        .thenAnswer((_) async => const <Device>[]);
+    when(() => pairing.fetchForFamily('family-1'))
+        .thenAnswer((_) async => const <PairingRequest>[]);
+
+    final controller = FamilyController(
+      familyRepository: families,
+      pairingRepository: pairing,
+      deviceRepository: devices,
+      session: session,
+      connectivity: ConnectivityService(),
+    );
+    await controller.start('family-1');
+
+    Get.put(ConnectivityService());
+    Get.put(controller);
+    addTearDown(Get.reset);
+
+    await tester.pumpWidget(const GetMaterialApp(home: FamilyPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No children linked yet'), findsOneWidget);
+
+    when(() => families.fetchMembers('family-1')).thenAnswer(
+      (_) async => [
+        testMember(),
+        testMember(
+          id: 'member-2',
+          userId: 'child-1',
+          role: FamilyMemberRole.child,
+          displayName: 'ChildOne',
+        ),
+      ],
+    );
+    when(() => devices.fetchDevices('family-1'))
+        .thenAnswer((_) async => [testDevice(displayName: 'realme RMX2161')]);
+
+    await tester.tap(find.byTooltip('Reload family'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No children linked yet'), findsNothing);
+    expect(find.text('ChildOne'), findsOneWidget);
+    expect(find.text('realme RMX2161'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

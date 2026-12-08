@@ -202,6 +202,7 @@ class DashboardController extends GetxController {
   String policySummaryFor(Device device) => policySummary(
         devicePolicyVersion: device.policyVersion,
         policy: policies[device.id],
+        enforcementAvailable: !appSuspensionUnsupported(device),
       );
 
   String enforcementLabelFor(Device device) =>

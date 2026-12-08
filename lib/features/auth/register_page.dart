@@ -23,6 +23,11 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
   final TextEditingController _confirmPassword = TextEditingController();
+  final FocusNode _displayNameFocus = FocusNode();
+  final FocusNode _emailFocus = FocusNode();
+  final FocusNode _passwordFocus = FocusNode();
+  final FocusNode _confirmPasswordFocus = FocusNode();
+  bool _hasAttemptedSubmit = false;
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
 
@@ -41,10 +46,17 @@ class _RegisterPageState extends State<RegisterPage> {
     _email.dispose();
     _password.dispose();
     _confirmPassword.dispose();
+    _displayNameFocus.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
+    _confirmPasswordFocus.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    if (!_hasAttemptedSubmit) {
+      setState(() => _hasAttemptedSubmit = true);
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
     await _controller.signUp(
@@ -70,6 +82,9 @@ class _RegisterPageState extends State<RegisterPage> {
                 final intendedRole = _controller.intendedRole.value;
                 return Form(
                   key: _formKey,
+                  autovalidateMode: _hasAttemptedSubmit
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -102,48 +117,58 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                       AppTextField(
                         controller: _displayName,
+                        focusNode: _displayNameFocus,
                         label: 'Display name',
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.name],
                         validator: Validators.displayName,
                         prefixIcon: Icons.person_outline,
+                        onFieldSubmitted: (_) => _emailFocus.requestFocus(),
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
                         controller: _email,
+                        focusNode: _emailFocus,
                         label: 'Email',
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
                         validator: Validators.email,
                         prefixIcon: Icons.alternate_email,
+                        onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
                         controller: _password,
+                        focusNode: _passwordFocus,
                         label: 'Password',
                         obscureText: _obscurePassword,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.newPassword],
                         validator: Validators.password,
                         prefixIcon: Icons.lock_outline,
-                        suffix: IconButton(
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
+                        onFieldSubmitted: (_) =>
+                            _confirmPasswordFocus.requestFocus(),
+                        suffix: ExcludeFocusTraversal(
+                          child: IconButton(
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            tooltip: _obscurePassword
+                                ? 'Show password'
+                                : 'Hide password',
                           ),
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
-                          tooltip: _obscurePassword
-                              ? 'Show password'
-                              : 'Hide password',
                         ),
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
                         controller: _confirmPassword,
+                        focusNode: _confirmPasswordFocus,
                         label: 'Confirm password',
                         obscureText: _obscureConfirm,
                         textInputAction: TextInputAction.done,
@@ -158,18 +183,20 @@ class _RegisterPageState extends State<RegisterPage> {
                           return null;
                         },
                         prefixIcon: Icons.lock_outline,
-                        suffix: IconButton(
-                          onPressed: () => setState(
-                            () => _obscureConfirm = !_obscureConfirm,
+                        suffix: ExcludeFocusTraversal(
+                          child: IconButton(
+                            onPressed: () => setState(
+                              () => _obscureConfirm = !_obscureConfirm,
+                            ),
+                            icon: Icon(
+                              _obscureConfirm
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            tooltip: _obscureConfirm
+                                ? 'Show password'
+                                : 'Hide password',
                           ),
-                          icon: Icon(
-                            _obscureConfirm
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
-                          tooltip: _obscureConfirm
-                              ? 'Show password'
-                              : 'Hide password',
                         ),
                         onFieldSubmitted: (_) => _submit(),
                       ),

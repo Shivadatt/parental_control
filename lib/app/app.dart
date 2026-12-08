@@ -1,13 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../core/config/env.dart';
 import '../core/theme/app_theme.dart';
+import '../data/services/supabase_service.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
 
-class ParentControlApp extends StatelessWidget {
+class ParentControlApp extends StatefulWidget {
   const ParentControlApp({super.key});
+
+  @override
+  State<ParentControlApp> createState() => _ParentControlAppState();
+}
+
+class _ParentControlAppState extends State<ParentControlApp> {
+  Worker? _recoveryWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<SupabaseService>()) {
+      final SupabaseService supabase = Get.find<SupabaseService>();
+      _recoveryWorker = ever<bool>(supabase.isPasswordRecovery, (
+        bool isRecovery,
+      ) {
+        if (isRecovery && Get.currentRoute != AppRoutes.resetPassword) {
+          Get.offAllNamed(AppRoutes.resetPassword);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _recoveryWorker?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +49,12 @@ class ParentControlApp extends StatelessWidget {
       getPages: AppPages.routes,
       defaultTransition: Transition.cupertino,
       transitionDuration: const Duration(milliseconds: 240),
+      builder: (BuildContext context, Widget? child) {
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.lightSystemOverlay,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

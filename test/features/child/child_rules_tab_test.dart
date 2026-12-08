@@ -145,4 +145,73 @@ void main() {
     );
     expect(find.textContaining('Rules refreshed'), findsOneWidget);
   });
+
+  testWidgets(
+      'BUG-002: acknowledged policy on non-Device Owner device shows Acknowledged by device',
+      (tester) async {
+    controller.isLoading.value = false;
+    controller.lastLoadedAt.value = DateTime(2026, 12, 8);
+    controller.capabilities.value = const DeviceCapabilities(
+      available: true,
+      isDeviceOwner: false,
+      canSuspendPackages: false,
+    );
+    controller.device.value = const Device(
+      id: 'dev-1',
+      familyId: 'fam-1',
+      childUserId: 'child-1',
+      displayName: 'realme RMX2161',
+      status: DeviceStatus.active,
+      enforcementMode: 'none',
+    );
+    controller.policy.value = DevicePolicy(
+      id: 'pol-1',
+      deviceId: 'dev-1',
+      version: 1,
+      payload: const PolicyPayload(dailyScreenTimeLimitMinutes: 105),
+      createdAt: DateTime(2026, 12, 8),
+      status: PolicyEnforcementStatus.enforced,
+      acknowledgedAt: DateTime(2026, 12, 8),
+    );
+
+    await pumpRules(tester);
+
+    expect(find.text('Not enforceable on this phone'), findsOneWidget);
+    expect(find.text('Acknowledged by device'), findsOneWidget);
+    expect(find.text('Enforced on device'), findsNothing);
+  });
+
+  testWidgets(
+      'BUG-002: acknowledged policy on Device Owner device shows Enforced on device',
+      (tester) async {
+    controller.isLoading.value = false;
+    controller.lastLoadedAt.value = DateTime(2026, 12, 8);
+    controller.capabilities.value = const DeviceCapabilities(
+      available: true,
+      isDeviceOwner: true,
+      canSuspendPackages: true,
+    );
+    controller.device.value = const Device(
+      id: 'dev-1',
+      familyId: 'fam-1',
+      childUserId: 'child-1',
+      displayName: 'Managed Phone',
+      status: DeviceStatus.active,
+      enforcementMode: 'device_owner',
+    );
+    controller.policy.value = DevicePolicy(
+      id: 'pol-1',
+      deviceId: 'dev-1',
+      version: 1,
+      payload: const PolicyPayload(dailyScreenTimeLimitMinutes: 105),
+      createdAt: DateTime(2026, 12, 8),
+      status: PolicyEnforcementStatus.enforced,
+      acknowledgedAt: DateTime(2026, 12, 8),
+    );
+
+    await pumpRules(tester);
+
+    expect(find.text('Enforced on device'), findsOneWidget);
+    expect(find.text('Acknowledged by device'), findsNothing);
+  });
 }

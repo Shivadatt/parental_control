@@ -38,6 +38,9 @@ class SupabaseAuthRepository implements AuthRepository {
       _supabase.currentUser?.emailConfirmedAt != null;
 
   @override
+  bool get isPasswordRecovery => _supabase.isPasswordRecovery.value;
+
+  @override
   Stream<void> get authChanges =>
       _supabase.authStateChanges.map<void>((_) {});
 
@@ -87,6 +90,35 @@ class SupabaseAuthRepository implements AuthRepository {
     } catch (error) {
       throw _mapError(error);
     }
+  }
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    try {
+      await _supabase.client.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: Env.authRedirectUrl,
+      );
+    } catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async {
+    try {
+      await _supabase.client.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      _supabase.clearPasswordRecovery();
+    } catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  @override
+  void clearPasswordRecovery() {
+    _supabase.clearPasswordRecovery();
   }
 
   @override

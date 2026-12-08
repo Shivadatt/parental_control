@@ -3,10 +3,14 @@ import 'package:parent_control/features/app_restrictions/app_restrictions_bindin
 import 'package:parent_control/features/app_restrictions/app_restrictions_page.dart';
 import 'package:parent_control/features/audit_logs/audit_logs_binding.dart';
 import 'package:parent_control/features/audit_logs/audit_logs_page.dart';
+import 'package:parent_control/features/auth/forgot_password_binding.dart';
+import 'package:parent_control/features/auth/forgot_password_page.dart';
 import 'package:parent_control/features/auth/login_binding.dart';
 import 'package:parent_control/features/auth/login_page.dart';
 import 'package:parent_control/features/auth/register_binding.dart';
 import 'package:parent_control/features/auth/register_page.dart';
+import 'package:parent_control/features/auth/reset_password_binding.dart';
+import 'package:parent_control/features/auth/reset_password_page.dart';
 import 'package:parent_control/features/auth/splash_binding.dart';
 import 'package:parent_control/features/auth/splash_page.dart';
 import 'package:parent_control/features/auth/verify_email_binding.dart';
@@ -82,6 +86,16 @@ abstract final class AppPages {
       name: AppRoutes.verifyEmail,
       page: () => const VerifyEmailPage(),
       binding: VerifyEmailBinding(),
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.forgotPassword,
+      page: () => const ForgotPasswordPage(),
+      binding: ForgotPasswordBinding(),
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.resetPassword,
+      page: () => const ResetPasswordPage(),
+      binding: ResetPasswordBinding(),
     ),
     GetPage<dynamic>(
       name: AppRoutes.parentShell,

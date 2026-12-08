@@ -81,12 +81,35 @@ void main() {
     expect(find.text('Sign out'), findsOneWidget);
   });
 
-  testWidgets('tapping Sign out signs out and navigates to role selection',
+  testWidgets(
+      'tapping Sign out opens confirmation dialog and Cancel keeps session',
+      (tester) async {
+    await pumpSetup(tester);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign out?'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    verifyNever(() => auth.signOut());
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign out?'), findsNothing);
+    verifyNever(() => auth.signOut());
+    expect(session.isAuthenticated, isTrue);
+    expect(find.text('Role selection target'), findsNothing);
+  });
+
+  testWidgets('confirming Sign out signs out and navigates to role selection',
       (tester) async {
     when(() => auth.signOut()).thenAnswer((_) async {});
     await pumpSetup(tester);
 
     await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
     await tester.pumpAndSettle();
 
     verify(() => auth.signOut()).called(1);
@@ -104,6 +127,8 @@ void main() {
 
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
+    await tester.pumpAndSettle();
 
     expect(find.text('Could not sign out'), findsOneWidget);
     expect(find.text('Offline'), findsOneWidget);
@@ -118,8 +143,10 @@ void main() {
     await pumpSetup(tester);
 
     await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
     await tester.pump();
-    await tester.tap(find.text('Sign out'));
+    await tester.tap(find.text('Sign out').first);
     await tester.pump();
 
     verify(() => auth.signOut()).called(1);

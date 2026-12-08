@@ -27,10 +27,10 @@ class _FamilyPageState extends State<FamilyPage> {
   void initState() {
     super.initState();
     final familyId = routeString('familyId');
-    // Keep an already loaded family when the page is reopened without an
-    // argument; otherwise load (or explain why no family was selected).
     if (familyId != null || !_controller.hasFamily) {
       unawaited(_controller.start(familyId));
+    } else {
+      unawaited(_controller.refresh());
     }
   }
 

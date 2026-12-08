@@ -62,6 +62,7 @@ class _LoginPageState extends State<LoginPage> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               child: Obx(() {
                 final error = _controller.error.value;
+                final notice = routeString('notice')?.trim() ?? '';
                 final intendedRole = _controller.intendedRole.value;
                 return Form(
                   key: _formKey,
@@ -78,6 +79,15 @@ class _LoginPageState extends State<LoginPage> {
                                 'This device remembers the flow you picked. '
                                 'Your profile role and permissions are decided '
                                 'by the server after sign-in.',
+                          ),
+                        ),
+                      if (notice.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: InfoBanner(
+                            tone: BannerTone.success,
+                            title: 'Password updated',
+                            message: notice,
                           ),
                         ),
                       if (error != null)
@@ -131,22 +141,46 @@ class _LoginPageState extends State<LoginPage> {
                         autofillHints: const [AutofillHints.password],
                         validator: Validators.password,
                         prefixIcon: Icons.lock_outline,
-                        suffix: IconButton(
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
+                        suffix: ExcludeFocusTraversal(
+                          child: IconButton(
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            tooltip: _obscurePassword
+                                ? 'Show password'
+                                : 'Hide password',
                           ),
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
-                          tooltip: _obscurePassword
-                              ? 'Show password'
-                              : 'Hide password',
                         ),
                         onFieldSubmitted: (_) => _submit(),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 6),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _controller.isSubmitting.value
+                              ? null
+                              : () {
+                                  final role = intendedRole;
+                                  final typedEmail = _email.text.trim();
+                                  Get.toNamed(
+                                    AppRoutes.forgotPassword,
+                                    arguments: {
+                                      if (typedEmail.isNotEmpty)
+                                        'email': typedEmail,
+                                      if (role.isChosen)
+                                        'role': role.wireName,
+                                    },
+                                  );
+                                },
+                          child: const Text('Forgot password?'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       AppButton(
                         label: 'Sign in',
                         icon: Icons.login,

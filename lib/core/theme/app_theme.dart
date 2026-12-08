@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AppColors {
   AppColors._();
@@ -16,6 +17,14 @@ class AppColors {
 
 class AppTheme {
   AppTheme._();
+
+  static const SystemUiOverlayStyle lightSystemOverlay = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: AppColors.background,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  );
 
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
@@ -40,6 +49,7 @@ class AppTheme {
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        systemOverlayStyle: lightSystemOverlay,
         titleTextStyle: TextStyle(
           color: Color(0xFF172033),
           fontSize: 20,

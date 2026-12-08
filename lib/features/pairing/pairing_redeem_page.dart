@@ -82,7 +82,11 @@ class _PairingRedeemPageState extends State<PairingRedeemPage> {
   }
 
   void _openFamily() {
-    Get.toNamed(
+    if (Get.previousRoute == AppRoutes.family) {
+      Get.back<void>();
+      return;
+    }
+    Get.offNamed(
       AppRoutes.family,
       arguments: {'familyId': _controller.familyId},
     );

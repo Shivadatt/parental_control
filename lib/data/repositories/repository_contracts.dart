@@ -5,6 +5,7 @@ abstract class AuthRepository {
   String? get currentUserId;
   String? get currentEmail;
   bool get isEmailVerified;
+  bool get isPasswordRecovery => false;
   Stream<void> get authChanges;
 
   Future<void> signIn({required String email, required String password});
@@ -15,6 +16,9 @@ abstract class AuthRepository {
     ProfileRole? role,
   });
   Future<void> signOut();
+  Future<void> requestPasswordReset({required String email}) async {}
+  Future<void> updatePassword({required String newPassword}) async {}
+  void clearPasswordRecovery() {}
   Future<void> resendVerificationEmail({String? email});
   Future<bool> refreshEmailVerification();
   Future<Profile?> fetchProfile();

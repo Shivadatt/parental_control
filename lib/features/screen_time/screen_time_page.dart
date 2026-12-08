@@ -260,12 +260,24 @@ class ScreenTimePage extends GetView<ScreenTimeController> {
 
   Widget _buildPolicyCard(BuildContext context) {
     final status = controller.currentStatus;
+    final currentDevice = controller.device.value;
+    final enforcementActive =
+        currentDevice != null && !appSuspensionUnsupported(currentDevice);
     return SectionCard(
       title: 'Screen-time policy',
       subtitle: 'Daily limit, bedtime and device acknowledgement',
       trailing: status == null
           ? null
-          : StatusChip(label: status.label, tone: policyTone(status)),
+          : StatusChip(
+              label: policyStatusLabel(
+                status,
+                enforcementAvailable: enforcementActive,
+              ),
+              tone: policyStatusTone(
+                status,
+                enforcementAvailable: enforcementActive,
+              ),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -286,12 +298,16 @@ class ScreenTimePage extends GetView<ScreenTimeController> {
           ],
           if (controller.currentStatus == PolicyEnforcementStatus.enforced) ...[
             const SizedBox(height: 10),
-            const InfoBanner(
-              tone: BannerTone.success,
-              icon: Icons.verified_outlined,
-              message:
-                  'The device acknowledged this policy version. It must keep Usage Access and the '
-                  'guardian service running for limits to be enforced.',
+            InfoBanner(
+              tone: enforcementActive ? BannerTone.success : BannerTone.info,
+              icon: enforcementActive
+                  ? Icons.verified_outlined
+                  : Icons.info_outline,
+              message: enforcementActive
+                  ? 'The device acknowledged this policy version. It must keep Usage Access and the '
+                      'guardian service running for limits to be enforced.'
+                  : 'The device acknowledged this policy version. Enforcement is unavailable '
+                      'because this phone is not set up as a Device Owner.',
             ),
           ],
           if (controller.currentStatus == PolicyEnforcementStatus.failed) ...[

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:parent_control/core/errors/app_exception.dart';
@@ -247,5 +249,118 @@ void main() {
     expect(controller.devices, hasLength(1));
     expect(controller.pairingRequests, isEmpty);
     expect(controller.auxError.value?.message, 'Pairing rows are hidden');
+  });
+
+  test('BUG-001: empty family becomes linked after refresh', () async {
+    when(() => families.fetchFamily('family-1'))
+        .thenAnswer((_) async => testFamily());
+    when(() => families.fetchMembers('family-1'))
+        .thenAnswer((_) async => [testMember()]);
+    when(() => devices.fetchDevices('family-1'))
+        .thenAnswer((_) async => const <Device>[]);
+    when(() => pairing.fetchForFamily('family-1'))
+        .thenAnswer((_) async => [testPairingRequest()]);
+
+    await controller.start('family-1');
+    expect(controller.children, isEmpty);
+    expect(controller.activeDevices, isEmpty);
+    expect(controller.pendingPairingCount, 1);
+
+    when(() => families.fetchMembers('family-1')).thenAnswer(
+      (_) async => [
+        testMember(),
+        testMember(
+          id: 'member-2',
+          userId: 'child-1',
+          role: FamilyMemberRole.child,
+          displayName: 'ChildOne',
+        ),
+      ],
+    );
+    when(() => devices.fetchDevices('family-1')).thenAnswer(
+      (_) async => [testDevice(displayName: 'realme RMX2161')],
+    );
+    when(() => pairing.fetchForFamily('family-1'))
+        .thenAnswer((_) async => const <PairingRequest>[]);
+
+    await controller.refresh();
+
+    expect(controller.children, hasLength(1));
+    expect(controller.children.single.displayName, 'ChildOne');
+    expect(controller.activeDevices, hasLength(1));
+    expect(controller.activeDevices.single.displayName, 'realme RMX2161');
+    expect(controller.pendingPairingCount, 0);
+  });
+
+  test('BUG-001: refresh called while load is in flight queues follow-up',
+      () async {
+    final firstMembers = Completer<List<FamilyMember>>();
+    var callCount = 0;
+    when(() => families.fetchFamily('family-1'))
+        .thenAnswer((_) async => testFamily());
+    when(() => families.fetchMembers('family-1')).thenAnswer((_) {
+      callCount += 1;
+      if (callCount == 1) return firstMembers.future;
+      return Future.value([
+        testMember(),
+        testMember(
+          id: 'member-2',
+          userId: 'child-1',
+          role: FamilyMemberRole.child,
+          displayName: 'ChildOne',
+        ),
+      ]);
+    });
+    when(() => devices.fetchDevices('family-1'))
+        .thenAnswer((_) async => const <Device>[]);
+    when(() => pairing.fetchForFamily('family-1'))
+        .thenAnswer((_) async => const <PairingRequest>[]);
+
+    final initialLoad = controller.start('family-1');
+    await Future<void>.delayed(Duration.zero);
+    // Tapping Reload family while initial load is still in flight must not drop.
+    final queuedRefresh = controller.refresh();
+    firstMembers.complete([testMember()]);
+
+    await Future.wait([initialLoad, queuedRefresh]);
+
+    expect(callCount, 2);
+    expect(controller.children, hasLength(1));
+    expect(controller.children.single.displayName, 'ChildOne');
+  });
+
+  test('BUG-001: failed refresh keeps existing rows and surfaces actionError',
+      () async {
+    when(() => families.fetchFamily('family-1'))
+        .thenAnswer((_) async => testFamily());
+    when(() => families.fetchMembers('family-1')).thenAnswer(
+      (_) async => [
+        testMember(),
+        testMember(
+          id: 'member-2',
+          userId: 'child-1',
+          role: FamilyMemberRole.child,
+          displayName: 'ChildOne',
+        ),
+      ],
+    );
+    when(() => devices.fetchDevices('family-1'))
+        .thenAnswer((_) async => [testDevice(displayName: 'realme RMX2161')]);
+    when(() => pairing.fetchForFamily('family-1'))
+        .thenAnswer((_) async => const <PairingRequest>[]);
+
+    await controller.start('family-1');
+    expect(controller.children, hasLength(1));
+
+    when(() => families.fetchFamily('family-1')).thenThrow(
+      const AppException(AppErrorCodes.network, 'Connection timed out'),
+    );
+
+    await controller.refresh();
+
+    expect(controller.family.value?.name, 'Test Family');
+    expect(controller.children, hasLength(1));
+    expect(controller.activeDevices, hasLength(1));
+    expect(controller.actionError.value?.message, 'Connection timed out');
   });
 }

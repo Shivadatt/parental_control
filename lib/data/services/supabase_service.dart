@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -7,6 +9,8 @@ import '../../core/errors/app_exception.dart';
 class SupabaseService extends GetxService {
   bool _initialized = false;
   AppException? _initError;
+  final RxBool isPasswordRecovery = false.obs;
+  StreamSubscription<AuthState>? _authSub;
 
   bool get isConfigured => Env.isBackendConfigured;
   bool get isReady => _initialized;
@@ -31,6 +35,15 @@ class SupabaseService extends GetxService {
       );
       _initialized = true;
       _initError = null;
+      _authSub?.cancel();
+      _authSub = client.auth.onAuthStateChange.listen((state) {
+        if (state.event == AuthChangeEvent.passwordRecovery) {
+          isPasswordRecovery.value = true;
+        } else if (state.event == AuthChangeEvent.signedOut ||
+            state.event == AuthChangeEvent.userUpdated) {
+          isPasswordRecovery.value = false;
+        }
+      });
     } catch (error) {
       _initError = const AppException(
         'backend_init_failed',
@@ -55,8 +68,20 @@ class SupabaseService extends GetxService {
     return client.auth.onAuthStateChange;
   }
 
+  void clearPasswordRecovery() {
+    isPasswordRecovery.value = false;
+  }
+
   Future<void> signOut() async {
+    isPasswordRecovery.value = false;
     if (!_initialized) return;
     await client.auth.signOut();
+  }
+
+  @override
+  void onClose() {
+    _authSub?.cancel();
+    _authSub = null;
+    super.onClose();
   }
 }

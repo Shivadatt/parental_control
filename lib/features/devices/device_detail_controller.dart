@@ -55,10 +55,15 @@ class DeviceDetailController extends GetxController {
   String get enforcementLabel =>
       enforcementModeLabel(device.value?.enforcementMode);
 
-  String get policySummaryText => policySummary(
-        devicePolicyVersion: device.value?.policyVersion,
-        policy: latestPolicy.value,
-      );
+  String get policySummaryText {
+    final current = device.value;
+    return policySummary(
+      devicePolicyVersion: current?.policyVersion,
+      policy: latestPolicy.value,
+      enforcementAvailable:
+          current != null && !appSuspensionUnsupported(current),
+    );
+  }
 
   Future<void> load() async {
     if (isLoading.value) return;
