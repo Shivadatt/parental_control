@@ -209,8 +209,8 @@ class SupabasePairingRepository implements PairingRepository {
   }) {
     // The caller must be signed in for the Edge Function gateway to attach a
     // user JWT. A missing local user is reported before any request is made.
-    final user = _supabase.currentUser;
-    if (user == null) {
+    final userId = _supabase.currentUserId;
+    if (userId == null) {
       throw const AppException(
         AppErrorCodes.sessionExpired,
         'Sign in again before using pairing.',
@@ -245,8 +245,8 @@ class SupabasePairingRepository implements PairingRepository {
     required String action,
     Map<String, dynamic> body = const {},
   }) {
-    final user = _supabase.currentUser;
-    if (user == null) {
+    final userId = _supabase.currentUserId;
+    if (userId == null) {
       throw const AppException(
         AppErrorCodes.sessionExpired,
         'Sign in again before using pairing.',

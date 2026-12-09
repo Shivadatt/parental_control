@@ -57,7 +57,7 @@ class SupabaseDeviceRepository implements DeviceRepository {
 
   @override
   Future<Device?> fetchMyDevice() => _guard(() async {
-        final userId = _supabase.currentUser?.id;
+        final userId = _supabase.currentUserId;
         if (userId == null || userId.isEmpty) return null;
         final row = await _supabase.client
             .from('devices')

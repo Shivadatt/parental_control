@@ -6,6 +6,7 @@ import {
   type SupabaseClient,
   type User,
 } from "npm:@supabase/supabase-js@2";
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 import { ApiError, ensureNoError } from "./envelope.ts";
 import {
   constantTimeEqualHex,
@@ -76,10 +77,66 @@ function bearerToken(req: Request): string {
   return match[1];
 }
 
+function defaultFirebaseProjectId(): string {
+  try {
+    return Deno.env.get("FIREBASE_PROJECT_ID") ?? "parent-control-prod";
+  } catch {
+    return "parent-control-prod";
+  }
+}
+
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+  ),
+);
+
+export type KeyLookup = Parameters<typeof jwtVerify>[1];
+
+export async function verifyFirebaseUser(
+  token: string,
+  jwks: KeyLookup = FIREBASE_JWKS,
+  projectId: string = defaultFirebaseProjectId(),
+): Promise<User | null> {
+  try {
+    const { payload } = await jwtVerify(token, jwks, {
+      algorithms: ["RS256"],
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId,
+    });
+    const uid = typeof payload.sub === "string" ? payload.sub : "";
+    if (uid.length < 1 || uid.length > 128) return null;
+    if (typeof payload.iat !== "number" || !Number.isFinite(payload.iat)) {
+      return null;
+    }
+    const email = typeof payload.email === "string" ? payload.email : undefined;
+    const emailVerified = payload.email_verified === true;
+    const roleClaim = typeof payload.role === "string" ? payload.role : undefined;
+    return {
+      id: uid,
+      app_metadata: {
+        provider: "firebase",
+        ...(roleClaim ? { firebase_role: roleClaim } : {}),
+      },
+      user_metadata: {
+        display_name: typeof payload.name === "string" ? payload.name : undefined,
+      },
+      aud: "authenticated",
+      role: roleClaim,
+      created_at: new Date().toISOString(),
+      email,
+      email_confirmed_at: emailVerified ? new Date().toISOString() : undefined,
+    } as User;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Validates the caller JWT with Supabase Auth without requiring an application
- * profile row. Used exclusively by lifecycles (such as account deletion retries)
- * that must proceed even if the user profile has already been removed.
+ * Validates the caller JWT with Supabase Auth (or Firebase Third-Party Auth)
+ * without requiring an application profile row. Used exclusively by lifecycles
+ * (such as account deletion retries) that must proceed even if the user
+ * profile has already been removed.
  */
 export async function requireAuthUser(
   req: Request,
@@ -89,13 +146,14 @@ export async function requireAuthUser(
   let user: User | null = null;
   try {
     const { data, error } = await db.auth.getUser(token);
-    if (error) {
-      throw new ApiError("unauthorized", "Your session is not valid. Sign in again.", 401);
+    if (!error && data.user) {
+      user = data.user;
     }
-    user = data.user;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    throw new ApiError("unauthorized", "Your session is not valid. Sign in again.", 401);
+  } catch {
+    user = null;
+  }
+  if (!user) {
+    user = await verifyFirebaseUser(token);
   }
   if (!user) {
     throw new ApiError("unauthorized", "Your session is not valid. Sign in again.", 401);
@@ -111,17 +169,56 @@ export async function requireAuthUser(
 export async function requireUser(
   req: Request,
   db: SupabaseClient,
-  options: { requireVerifiedEmail?: boolean } = {},
+  options: { requireVerifiedEmail?: boolean; allowBootstrapProfile?: boolean } = {},
 ): Promise<AuthContext> {
   const { user, emailVerified, accessToken } = await requireAuthUser(req, db);
+  const isFirebase = user.app_metadata?.provider === "firebase";
 
-  const profileResult = await db
+  if (options.requireVerifiedEmail && !emailVerified) {
+    throw new ApiError(
+      "email_not_verified",
+      "Confirm your email address before continuing.",
+      403,
+    );
+  }
+
+  let profileQuery = db
     .from("profiles")
-    .select("id, role, display_name")
-    .eq("id", user.id)
-    .maybeSingle();
+    .select("id, role, display_name");
+  profileQuery = isFirebase
+    ? profileQuery.eq("firebase_uid", user.id).limit(2)
+    : profileQuery.eq("id", user.id).limit(2);
+
+  const profileResult = await profileQuery;
   ensureNoError(profileResult);
-  const row = profileResult.data as ProfileRow | null;
+  const rows = (profileResult.data ?? []) as ProfileRow[];
+  if (rows.length > 1) {
+    throw new ApiError(
+      "profile_ambiguous",
+      "Multiple profiles matched this identity. Contact support.",
+      409,
+    );
+  }
+  let row: ProfileRow | null = rows[0] ?? null;
+
+  if (!row && isFirebase && options.allowBootstrapProfile) {
+    const rawName = typeof user.user_metadata?.display_name === "string"
+      ? user.user_metadata.display_name.trim()
+      : "";
+    const displayName = rawName.length > 0 ? rawName.slice(0, 60) : "User";
+    const inserted = await db
+      .from("profiles")
+      .insert({
+        firebase_uid: user.id,
+        role: "unset",
+        display_name: displayName,
+      })
+      .select("id, role, display_name")
+      .single();
+    ensureNoError(inserted);
+    row = inserted.data as ProfileRow;
+  }
+
   if (!row) {
     throw new ApiError(
       "profile_missing",
@@ -132,14 +229,10 @@ export async function requireUser(
   if (row.role !== "unset" && row.role !== "parent" && row.role !== "child") {
     throw new ApiError("profile_invalid", "The account profile is invalid.", 403);
   }
-  if (options.requireVerifiedEmail && !emailVerified) {
-    throw new ApiError(
-      "email_not_verified",
-      "Confirm your email address before continuing.",
-      403,
-    );
-  }
-  return { user, profile: row, emailVerified, accessToken };
+  // Normalize user.id to the internal profile UUID so all downstream queries,
+  // foreign keys, and audit logs preserve UUID integrity.
+  const resolvedUser: User = { ...user, id: row.id };
+  return { user: resolvedUser, profile: row, emailVerified, accessToken };
 }
 
 export function requireRole(profile: ProfileRow, role: "parent" | "child"): void {

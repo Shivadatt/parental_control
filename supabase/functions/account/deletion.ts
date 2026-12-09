@@ -398,6 +398,8 @@ export interface DeletionResult {
   memberships_removed: number;
   families_removed: number;
   retry: boolean;
+  auth_deleted?: boolean;
+  external_auth_deletion?: string;
 }
 
 /**
@@ -420,7 +422,8 @@ export async function executeAccountDeletion(
   caller: UserIdentity,
   body: Record<string, unknown>,
 ): Promise<DeletionResult> {
-  const userId = caller.user.id;
+  const rawUserId = caller.user.id;
+  const isFirebase = caller.user.app_metadata?.provider === "firebase";
 
   // 1. Validate confirmation and caller email
   const failure = validateDeleteAccountInput({
@@ -432,14 +435,25 @@ export async function executeAccountDeletion(
     throw new ApiError(failure.code, failure.message, failure.status);
   }
 
-  // 2. Check if application profile exists
-  const profileResult = await db
+  // 2. Check if application profile exists (resolve firebase_uid -> profiles.id for Firebase)
+  let profileQuery = db
     .from("profiles")
-    .select("id, role, display_name")
-    .eq("id", userId)
-    .maybeSingle();
+    .select("id, role, display_name");
+  profileQuery = isFirebase
+    ? profileQuery.eq("firebase_uid", rawUserId).limit(2)
+    : profileQuery.eq("id", rawUserId).limit(2);
+  const profileResult = await profileQuery;
   ensureNoError(profileResult);
-  const profile = profileResult.data as ProfileRow | null;
+  const profileRows = (profileResult.data ?? []) as ProfileRow[];
+  if (profileRows.length > 1) {
+    throw new ApiError(
+      "profile_ambiguous",
+      "Multiple profiles matched this identity. Contact support.",
+      409,
+    );
+  }
+  const profile = profileRows[0] ?? null;
+  const userId = profile ? profile.id : rawUserId;
 
   let membershipsLength = 0;
   let familiesRemoved = 0;
@@ -532,8 +546,8 @@ export async function executeAccountDeletion(
     // Remove application profile
     const profileDelete = await db.from("profiles").delete().eq("id", userId);
     ensureNoError(profileDelete);
-  } else {
-    // ---- Retry path (profile already deleted, resuming auth deletion) ----
+  } else if (!isFirebase) {
+    // ---- Retry path (legacy Supabase Auth only; profile already deleted) ----
     // Defensively ensure no lingering membership records exist
     const lingering = await db
       .from("family_members")
@@ -542,48 +556,56 @@ export async function executeAccountDeletion(
     ensureNoError(lingering);
   }
 
-  // 3. Supabase Auth user deletion via GoTrue admin
-  const authDelete = await db.auth.admin.deleteUser(userId);
-  if (authDelete.error) {
-    const errCode = (authDelete.error.code ?? "").toLowerCase();
-    const errMsg = (authDelete.error.message ?? "").toLowerCase();
-    const isAlreadyDeleted =
-      authDelete.error.status === 404 ||
-      errCode === "user_not_found" ||
-      errMsg.includes("not found") ||
-      errMsg.includes("user not found");
+  // 3. Auth user deletion: GoTrue admin applies only to legacy Supabase Auth users.
+  // Firebase identities must be deleted through a separately authorized Firebase Admin workflow.
+  let authDeleted = false;
+  if (!isFirebase) {
+    const authDelete = await db.auth.admin.deleteUser(userId);
+    if (authDelete.error) {
+      const errCode = (authDelete.error.code ?? "").toLowerCase();
+      const errMsg = (authDelete.error.message ?? "").toLowerCase();
+      const isAlreadyDeleted =
+        authDelete.error.status === 404 ||
+        errCode === "user_not_found" ||
+        errMsg.includes("not found") ||
+        errMsg.includes("user not found");
 
-    if (!isAlreadyDeleted) {
-      console.error(`account_auth_delete_failed:${authDelete.error.code ?? "unknown"}`);
-      await recordAudit(db, {
-        familyId: null,
-        actorUserId: null,
-        eventType: "account_deletion_failed",
-        targetType: "account",
-        targetId: userId,
-        metadata: {
-          user_id: userId,
-          error_code: authDelete.error.code ?? "unknown",
-        },
-      }).catch(() => {});
+      if (!isAlreadyDeleted) {
+        console.error(`account_auth_delete_failed:${authDelete.error.code ?? "unknown"}`);
+        await recordAudit(db, {
+          familyId: null,
+          actorUserId: null,
+          eventType: "account_deletion_failed",
+          targetType: "account",
+          targetId: userId,
+          metadata: {
+            user_id: userId,
+            error_code: authDelete.error.code ?? "unknown",
+          },
+        }).catch(() => {});
 
-      throw new ApiError(
-        "account_delete_incomplete",
-        "The account data was removed, but the sign-in record could not be deleted. Contact the project owner.",
-        500,
-      );
+        throw new ApiError(
+          "account_delete_incomplete",
+          "The account data was removed, but the sign-in record could not be deleted. Contact the project owner.",
+          500,
+        );
+      }
     }
+    authDeleted = true;
   }
 
   // 4. Deletion complete: record final forensic audit log
+  const auditTargetId = profile ? userId : null;
   await recordAudit(db, {
     familyId: null,
     actorUserId: null,
     eventType: "account_deleted",
     targetType: "account",
-    targetId: userId,
+    targetId: auditTargetId,
     metadata: {
       user_id: userId,
+      provider: isFirebase ? "firebase" : "supabase",
+      auth_deleted: authDeleted,
       memberships_removed: membershipsLength,
       families_removed: familiesRemoved,
       retry: isRetry,
@@ -595,6 +617,10 @@ export async function executeAccountDeletion(
     memberships_removed: membershipsLength,
     families_removed: familiesRemoved,
     retry: isRetry,
+    auth_deleted: authDeleted,
+    ...(isFirebase
+      ? { external_auth_deletion: "requires_firebase_admin_workflow" }
+      : {}),
   };
 }
 

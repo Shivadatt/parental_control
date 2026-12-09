@@ -35,7 +35,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     switch (action) {
       case "set_role": {
-        const auth = await requireUser(req, db, { requireVerifiedEmail: true });
+        const auth = await requireUser(req, db, {
+          requireVerifiedEmail: true,
+          allowBootstrapProfile: true,
+        });
         const role = readEnum(body.role, "role", ROLES);
         const displayName = readOptionalString(body.display_name, "display_name", {
           min: 1,

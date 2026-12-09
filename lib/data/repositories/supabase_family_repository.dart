@@ -187,7 +187,7 @@ class SupabaseFamilyRepository implements FamilyRepository {
   }
 
   String _requireUserId() {
-    final userId = _supabase.currentUser?.id;
+    final userId = _supabase.currentUserId;
     if (userId == null || userId.isEmpty) {
       throw const AppException(
         AppErrorCodes.sessionExpired,

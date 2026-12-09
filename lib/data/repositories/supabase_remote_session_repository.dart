@@ -298,7 +298,7 @@ class SupabaseRemoteSessionRepository
     required SignalKind kind,
     required Map<String, dynamic> payload,
   }) async {
-    final userId = _supabase.client.auth.currentUser?.id;
+    final userId = _supabase.currentUserId;
     if (userId == null || userId.isEmpty) {
       throw const AppException(
         AppErrorCodes.unauthorized,

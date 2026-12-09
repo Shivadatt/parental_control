@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 
+import '../../data/repositories/firebase_auth_repository.dart';
 import '../../data/repositories/repository_contracts.dart';
 import '../../data/repositories/supabase_alert_repository.dart';
 import '../../data/repositories/supabase_audit_repository.dart';
-import '../../data/repositories/supabase_auth_repository.dart';
 import '../../data/repositories/supabase_device_repository.dart';
 import '../../data/repositories/supabase_family_repository.dart';
 import '../../data/repositories/supabase_location_repository.dart';
@@ -24,7 +24,7 @@ class RepositoryBinding extends Bindings {
     final edgeApi = Get.find<EdgeApi>();
 
     Get.put<AuthRepository>(
-      SupabaseAuthRepository(supabase: supabase, edgeApi: edgeApi),
+      FirebaseAuthRepository(supabase: supabase, edgeApi: edgeApi),
       permanent: true,
     );
     Get.put<FamilyRepository>(

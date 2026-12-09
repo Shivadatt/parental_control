@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:firebase_core/firebase_core.dart' as fb_core;
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,7 +14,7 @@ class SupabaseService extends GetxService {
   AppException? _initError;
   final RxBool isPasswordRecovery = false.obs;
   final Rxn<AppException> authCallbackError = Rxn<AppException>();
-  StreamSubscription<AuthState>? _authSub;
+  StreamSubscription<fb.User?>? _authSub;
 
   bool get isConfigured => Env.isBackendConfigured;
   bool get isReady => _initialized;
@@ -34,22 +36,20 @@ class SupabaseService extends GetxService {
       await Supabase.initialize(
         url: Env.supabaseUrl,
         publishableKey: Env.supabaseAnonKey,
+        accessToken: () async {
+          final user = fb.FirebaseAuth.instance.currentUser;
+          if (user == null) return null;
+          return await user.getIdToken();
+        },
       );
       _initialized = true;
       _initError = null;
       _authSub?.cancel();
-      _authSub = client.auth.onAuthStateChange.listen(
-        (state) {
-          if (state.event == AuthChangeEvent.passwordRecovery) {
-            authCallbackError.value = null;
-            isPasswordRecovery.value = true;
-          } else if (state.event == AuthChangeEvent.signedIn ||
-              state.event == AuthChangeEvent.signedOut ||
-              state.event == AuthChangeEvent.userUpdated) {
-            authCallbackError.value = null;
-            if (state.event != AuthChangeEvent.signedIn) {
-              isPasswordRecovery.value = false;
-            }
+      _authSub = fb.FirebaseAuth.instance.authStateChanges().listen(
+        (user) {
+          authCallbackError.value = null;
+          if (user == null) {
+            isPasswordRecovery.value = false;
           }
         },
         onError: (Object error, StackTrace stackTrace) {
@@ -73,12 +73,12 @@ class SupabaseService extends GetxService {
     return Supabase.instance.client;
   }
 
-  User? get currentUser => _initialized ? client.auth.currentUser : null;
-  Session? get currentSession => _initialized ? client.auth.currentSession : null;
-  Stream<AuthState> get authStateChanges {
-    if (!_initialized) return const Stream<AuthState>.empty();
-    return client.auth.onAuthStateChange;
-  }
+  String? get currentUserId => fb_core.Firebase.apps.isEmpty
+      ? null
+      : fb.FirebaseAuth.instance.currentUser?.uid;
+  User? get currentUser => null;
+  Session? get currentSession => null;
+  Stream<AuthState> get authStateChanges => const Stream<AuthState>.empty();
 
   @visibleForTesting
   void handleAuthStateError(Object error) {
@@ -94,8 +94,9 @@ class SupabaseService extends GetxService {
   Future<void> signOut() async {
     isPasswordRecovery.value = false;
     authCallbackError.value = null;
-    if (!_initialized) return;
-    await client.auth.signOut();
+    if (fb_core.Firebase.apps.isNotEmpty) {
+      await fb.FirebaseAuth.instance.signOut();
+    }
   }
 
   @override
