@@ -1,7 +1,0 @@
-{
-  "run_id": "BG-02_R1",
-  "attempt": 1,
-  "at_host_utc": "2026-11-27T05:49:30Z",
-  "reason": "Verified rightward swipe executed but the HAVEN task card remained visible; the observation window was not started.",
-  "raw_content_retained": false
-}
