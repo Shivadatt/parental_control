@@ -71,8 +71,6 @@ class ChildRequestsTab extends GetView<ChildShellController> {
                 message:
                     'Family linking requests appear here. Approving a family '
                     'link is always your choice.',
-                actionLabel: 'Open requests',
-                onAction: () => Get.toNamed(AppRoutes.childRequests),
               ),
             ),
           ] else ...[
