@@ -40,9 +40,41 @@ class GuardianService : Service() {
         private const val POLICY_TICK_MS = 60_000L
         private const val HEARTBEAT_MS = 5 * 60_000L
         private const val APPS_UPLOAD_MS = 30 * 60_000L
-        private const val USAGE_UPLOAD_MS = 60 * 60_000L
+        internal const val USAGE_UPLOAD_MS: Long = BuildConfig.USAGE_UPLOAD_INTERVAL_MS
+        internal const val INITIAL_RETRY_MS = 30_000L
+        internal const val MAX_RETRY_MS = 900_000L
+        internal const val JITTER_RATIO = 0.15
         private const val WATCHDOG_INTERVAL_MS = 60_000L
         private const val STALL_FACTOR = 3
+
+        internal data class UsageRetryState(
+            val lastSuccessAtMs: Long = 0L,
+            val lastAttemptAtMs: Long = 0L,
+            val consecutiveFailures: Int = 0,
+            val nextRetryEligibleAtMs: Long = 0L,
+            val authPaused: Boolean = false
+        )
+
+        internal data class CommandUsageOutcome(
+            val nextState: UsageRetryState,
+            val result: UsageUploadResult?,
+            val suppressedByAuthPause: Boolean
+        )
+
+        internal enum class UsageUploadErrorCategory {
+            PERMISSION_DENIED,
+            AUTH_ERROR,
+            CLIENT_ERROR,
+            SERVER_OR_NETWORK_ERROR
+        }
+
+        internal sealed class UsageUploadResult {
+            data class Success(val uploadedCount: Int) : UsageUploadResult()
+            data class Failure(
+                val category: UsageUploadErrorCategory,
+                val statusCode: Int = 0
+            ) : UsageUploadResult()
+        }
 
         @Volatile
         var isRunning: Boolean = false
@@ -73,6 +105,293 @@ class GuardianService : Service() {
         fun stop(context: Context) {
             context.stopService(Intent(context, GuardianService::class.java))
         }
+
+        internal fun isUsageUploadDue(
+            nowMs: Long,
+            lastUploadAtMs: Long,
+            intervalMs: Long = USAGE_UPLOAD_MS
+        ): Boolean = nowMs - lastUploadAtMs >= intervalMs
+
+        internal fun nextUsageUploadTimestamp(
+            uploadedCount: Int,
+            nowMs: Long,
+            previousLastUploadAtMs: Long
+        ): Long = if (uploadedCount > 0) nowMs else previousLastUploadAtMs
+
+        internal fun isUsageUploadEligible(
+            state: UsageRetryState,
+            nowMs: Long,
+            intervalMs: Long = USAGE_UPLOAD_MS
+        ): Boolean {
+            if (state.authPaused) {
+                return false
+            }
+            if (state.consecutiveFailures > 0 && nowMs < state.nextRetryEligibleAtMs) {
+                return false
+            }
+            if (state.lastSuccessAtMs <= 0L) return true
+            if (nowMs <= state.lastSuccessAtMs) return false
+            return (nowMs - state.lastSuccessAtMs) >= intervalMs
+        }
+
+        internal fun calculateRetryDelayMs(
+            consecutiveFailures: Int,
+            jitterFactor: Double = 1.0
+        ): Long {
+            val shift = (consecutiveFailures - 1).coerceIn(0, 30)
+            val multiplier = 1L shl shift
+            val baseDelay = if (multiplier > MAX_RETRY_MS / INITIAL_RETRY_MS) {
+                MAX_RETRY_MS
+            } else {
+                minOf(INITIAL_RETRY_MS * multiplier, MAX_RETRY_MS)
+            }
+            val boundedFactor = jitterFactor.coerceIn(1.0 - JITTER_RATIO, 1.0 + JITTER_RATIO)
+            val jittered = (baseDelay * boundedFactor).toLong()
+            return jittered.coerceIn(INITIAL_RETRY_MS, MAX_RETRY_MS)
+        }
+
+        internal fun nextUsageRetryState(
+            state: UsageRetryState,
+            result: UsageUploadResult,
+            nowMs: Long,
+            jitterFactor: Double = 1.0
+        ): UsageRetryState {
+            return when (result) {
+                is UsageUploadResult.Success -> UsageRetryState(
+                    lastSuccessAtMs = nowMs,
+                    lastAttemptAtMs = nowMs,
+                    consecutiveFailures = 0,
+                    nextRetryEligibleAtMs = 0L,
+                    authPaused = false
+                )
+                is UsageUploadResult.Failure -> {
+                    if (result.category == UsageUploadErrorCategory.AUTH_ERROR) {
+                        return state.copy(
+                            lastAttemptAtMs = nowMs,
+                            authPaused = true,
+                            nextRetryEligibleAtMs = Long.MAX_VALUE
+                        )
+                    }
+                    val failures = if (state.consecutiveFailures == Int.MAX_VALUE) {
+                        Int.MAX_VALUE
+                    } else {
+                        state.consecutiveFailures + 1
+                    }
+                    val delay = calculateRetryDelayMs(failures, jitterFactor)
+                    val nextEligible = if (nowMs > Long.MAX_VALUE - delay) {
+                        Long.MAX_VALUE
+                    } else {
+                        nowMs + delay
+                    }
+                    state.copy(
+                        lastAttemptAtMs = nowMs,
+                        consecutiveFailures = failures,
+                        nextRetryEligibleAtMs = nextEligible
+                    )
+                }
+            }
+        }
+
+        internal fun resetUsageRetryStateOnConfigChange(): UsageRetryState = UsageRetryState()
+
+        internal fun performUsageUpload(
+            hasUsageAccess: Boolean,
+            queryRows: () -> List<UsageRow>,
+            transport: DeviceUsageTransport,
+            onError: (String) -> Unit
+        ): UsageUploadResult {
+            if (!hasUsageAccess) {
+                onError("Usage Access is not granted; usage cannot be uploaded.")
+                return UsageUploadResult.Failure(UsageUploadErrorCategory.PERMISSION_DENIED)
+            }
+            return try {
+                val rows = queryRows()
+                if (rows.isEmpty()) {
+                    return UsageUploadResult.Success(0)
+                }
+                val accepted = transport.postUsage(rows)
+                UsageUploadResult.Success(accepted)
+            } catch (error: UsageAccessDeniedException) {
+                onError("Usage Access is not granted; usage cannot be uploaded.")
+                UsageUploadResult.Failure(UsageUploadErrorCategory.PERMISSION_DENIED)
+            } catch (error: DeviceHttpException) {
+                onError("Usage upload failed: ${error.message?.take(200) ?: "network error"}")
+                val category = when (error.statusCode) {
+                    HttpURLConnection.HTTP_UNAUTHORIZED,
+                    HttpURLConnection.HTTP_FORBIDDEN -> UsageUploadErrorCategory.AUTH_ERROR
+                    in 400..499 -> UsageUploadErrorCategory.CLIENT_ERROR
+                    else -> UsageUploadErrorCategory.SERVER_OR_NETWORK_ERROR
+                }
+                UsageUploadResult.Failure(category, error.statusCode)
+            } catch (error: Exception) {
+                onError("Usage upload failed: ${error.message?.take(200) ?: "network error"}")
+                UsageUploadResult.Failure(UsageUploadErrorCategory.SERVER_OR_NETWORK_ERROR)
+            }
+        }
+
+        internal data class RequestUsageOutcome(
+            val status: String,
+            val uploaded: Int?,
+            val errorMessage: String?,
+            val suppressedByAuthPause: Boolean,
+            val nextState: UsageRetryState
+        )
+
+        internal data class SyncPolicyOutcome(
+            val policyApplied: Boolean,
+            val usageEntriesUploaded: Int,
+            val suppressedByAuthPause: Boolean,
+            val nextState: UsageRetryState
+        )
+
+        internal class UsageSyncCoordinator {
+            var retryState: UsageRetryState = UsageRetryState()
+                private set
+            private var configFingerprint: String? = null
+
+            fun checkAndResetOnConfigChange(config: SyncConfig): Boolean {
+                val fingerprint =
+                    "${config.deviceId}|${config.familyId}|${SecureStore.sha256Hex(config.deviceSecret)}"
+                if (fingerprint == configFingerprint) return false
+                configFingerprint = fingerprint
+                retryState = resetUsageRetryStateOnConfigChange()
+                return true
+            }
+
+            fun runScheduledTick(
+                config: SyncConfig,
+                nowMs: Long,
+                intervalMs: Long = USAGE_UPLOAD_MS,
+                jitterFactor: Double = 1.0,
+                hasUsageAccess: Boolean,
+                queryRows: () -> List<UsageRow>,
+                transportFactory: (SyncConfig) -> DeviceUsageTransport,
+                onError: (String) -> Unit
+            ): UsageRetryState {
+                checkAndResetOnConfigChange(config)
+                val transport = transportFactory(config)
+                retryState = executeScheduledUsageUpload(
+                    retryState,
+                    nowMs,
+                    intervalMs,
+                    jitterFactor
+                ) {
+                    performUsageUpload(hasUsageAccess, queryRows, transport, onError)
+                }
+                return retryState
+            }
+
+            fun runRequestUsage(
+                nowMs: Long,
+                jitterFactor: Double = 1.0,
+                hasUsageAccess: Boolean,
+                queryRows: () -> List<UsageRow>,
+                transport: DeviceUsageTransport,
+                onError: (String) -> Unit
+            ): RequestUsageOutcome {
+                val outcome = executeCommandUsageUpload(retryState, nowMs, jitterFactor) {
+                    performUsageUpload(hasUsageAccess, queryRows, transport, onError)
+                }
+                retryState = outcome.nextState
+                if (outcome.suppressedByAuthPause) {
+                    return RequestUsageOutcome(
+                        status = "failed",
+                        uploaded = null,
+                        errorMessage = "Device authentication is paused until configuration is updated.",
+                        suppressedByAuthPause = true,
+                        nextState = retryState
+                    )
+                }
+                return when (val usageResult = outcome.result) {
+                    is UsageUploadResult.Success -> RequestUsageOutcome(
+                        status = "succeeded",
+                        uploaded = usageResult.uploadedCount,
+                        errorMessage = null,
+                        suppressedByAuthPause = false,
+                        nextState = retryState
+                    )
+                    is UsageUploadResult.Failure -> RequestUsageOutcome(
+                        status = "failed",
+                        uploaded = null,
+                        errorMessage = if (usageResult.category == UsageUploadErrorCategory.PERMISSION_DENIED) {
+                            "No usage data could be uploaded. Check Usage Access on the device."
+                        } else {
+                            "Usage upload failed."
+                        },
+                        suppressedByAuthPause = false,
+                        nextState = retryState
+                    )
+                    null -> RequestUsageOutcome(
+                        status = "failed",
+                        uploaded = null,
+                        errorMessage = "Usage upload failed.",
+                        suppressedByAuthPause = false,
+                        nextState = retryState
+                    )
+                }
+            }
+
+            fun runSyncPolicy(
+                nowMs: Long,
+                jitterFactor: Double = 1.0,
+                applyPolicy: () -> Boolean,
+                hasUsageAccess: Boolean,
+                queryRows: () -> List<UsageRow>,
+                transport: DeviceUsageTransport,
+                onError: (String) -> Unit
+            ): SyncPolicyOutcome {
+                val policyApplied = applyPolicy()
+                val outcome = executeCommandUsageUpload(retryState, nowMs, jitterFactor) {
+                    performUsageUpload(hasUsageAccess, queryRows, transport, onError)
+                }
+                retryState = outcome.nextState
+                val uploaded = (outcome.result as? UsageUploadResult.Success)?.uploadedCount ?: 0
+                return SyncPolicyOutcome(
+                    policyApplied = policyApplied,
+                    usageEntriesUploaded = uploaded,
+                    suppressedByAuthPause = outcome.suppressedByAuthPause,
+                    nextState = retryState
+                )
+            }
+        }
+
+        internal fun executeScheduledUsageUpload(
+            state: UsageRetryState,
+            nowMs: Long,
+            intervalMs: Long = USAGE_UPLOAD_MS,
+            jitterFactor: Double = 1.0,
+            uploader: () -> UsageUploadResult
+        ): UsageRetryState {
+            if (!isUsageUploadEligible(state, nowMs, intervalMs)) {
+                return state
+            }
+            return nextUsageRetryState(state, uploader(), nowMs, jitterFactor)
+        }
+
+        internal fun executeCommandUsageUpload(
+            state: UsageRetryState,
+            nowMs: Long,
+            jitterFactor: Double = 1.0,
+            uploader: () -> UsageUploadResult
+        ): CommandUsageOutcome {
+            if (state.authPaused) {
+                return CommandUsageOutcome(
+                    nextState = state,
+                    result = null,
+                    suppressedByAuthPause = true
+                )
+            }
+            val uploadResult = uploader()
+            val nextState = nextUsageRetryState(state, uploadResult, nowMs, jitterFactor)
+            return CommandUsageOutcome(
+                nextState = nextState,
+                result = uploadResult,
+                suppressedByAuthPause = false
+            )
+        }
+
+        internal fun randomJitterFactor(): Double =
+            (1.0 - JITTER_RATIO) + Math.random() * (2.0 * JITTER_RATIO)
     }
 
     private data class BatteryState(val level: Int?, val charging: Boolean)
@@ -86,7 +405,7 @@ class GuardianService : Service() {
     private var pollBackoffMs = POLL_INTERVAL_MS
     private var lastHeartbeatAt = 0L
     private var lastAppsUploadAt = 0L
-    private var lastUsageUploadAt = 0L
+    private val usageCoordinator = UsageSyncCoordinator()
     private var lastPolicyTickAt = 0L
     private var lastLocationUploadMillis = 0L
     private var lastMockWarningMillis = 0L
@@ -99,9 +418,6 @@ class GuardianService : Service() {
     private var watchdogRunning = false
 
     private var stallRecoveries = 0
-
-    /** Device id/secret actually used by the last tick. A change means relink. */
-    private var configFingerprint: String? = null
 
     /**
      * One tick, isolated so a failure can never kill the scheduled loop.
@@ -241,7 +557,6 @@ class GuardianService : Service() {
             lastPolicyTickAt = 0L
             lastHeartbeatAt = 0L
             lastAppsUploadAt = 0L
-            lastUsageUploadAt = 0L
         }
         val client = DeviceHttpClient(config)
         val now = System.currentTimeMillis()
@@ -282,19 +597,24 @@ class GuardianService : Service() {
         if (now - lastAppsUploadAt >= APPS_UPLOAD_MS) {
             if (uploadApps(client)) lastAppsUploadAt = now
         }
-        if (now - lastUsageUploadAt >= USAGE_UPLOAD_MS) {
-            if (uploadUsage(client) > 0) lastUsageUploadAt = now
-        }
+        usageCoordinator.runScheduledTick(
+            config = config,
+            nowMs = now,
+            intervalMs = USAGE_UPLOAD_MS,
+            jitterFactor = randomJitterFactor(),
+            hasUsageAccess = UsageReporter.hasAccess(this),
+            queryRows = {
+                val start = TimeUtils.addDays(TimeUtils.startOfLocalDay(now), -1)
+                UsageReporter.query(this, start, now).take(500)
+            },
+            transportFactory = { cfg -> if (cfg === config) client else DeviceHttpClient(cfg) },
+            onError = { message -> recordError(message) }
+        )
         uploadPendingLocation(client)
     }
 
-    private fun configChanged(config: SyncConfig): Boolean {
-        val fingerprint =
-            "${config.deviceId}|${config.familyId}|${SecureStore.sha256Hex(config.deviceSecret)}"
-        if (fingerprint == configFingerprint) return false
-        configFingerprint = fingerprint
-        return true
-    }
+    private fun configChanged(config: SyncConfig): Boolean =
+        usageCoordinator.checkAndResetOnConfigChange(config)
 
     /**
      * Watches the scheduler, not the network: the scheduled tick is what keeps
@@ -423,20 +743,41 @@ class GuardianService : Service() {
                     if (appsUploaded) {
                         lastAppsUploadAt = System.currentTimeMillis()
                     }
-                    val usageUploaded = uploadUsage(client)
-                    if (usageUploaded > 0) {
-                        lastUsageUploadAt = System.currentTimeMillis()
-                    }
+                    val syncOutcome = usageCoordinator.runSyncPolicy(
+                        nowMs = System.currentTimeMillis(),
+                        jitterFactor = randomJitterFactor(),
+                        applyPolicy = { success },
+                        hasUsageAccess = UsageReporter.hasAccess(this),
+                        queryRows = {
+                            val now = System.currentTimeMillis()
+                            val start = TimeUtils.addDays(TimeUtils.startOfLocalDay(now), -1)
+                            UsageReporter.query(this, start, now).take(500)
+                        },
+                        transport = client,
+                        onError = { message -> recordError(message) }
+                    )
                     result.put("apps_uploaded", appsUploaded)
-                    result.put("usage_entries_uploaded", usageUploaded)
+                    result.put("usage_entries_uploaded", syncOutcome.usageEntriesUploaded)
                 }
                 "request_usage" -> {
-                    val uploaded = uploadUsage(client)
-                    if (uploaded > 0) {
-                        status = "succeeded"
-                        result = JSONObject().put("uploaded", uploaded)
-                    } else {
-                        errorMessage = "No usage data could be uploaded. Check Usage Access on the device."
+                    val reqOutcome = usageCoordinator.runRequestUsage(
+                        nowMs = System.currentTimeMillis(),
+                        jitterFactor = randomJitterFactor(),
+                        hasUsageAccess = UsageReporter.hasAccess(this),
+                        queryRows = {
+                            val now = System.currentTimeMillis()
+                            val start = TimeUtils.addDays(TimeUtils.startOfLocalDay(now), -1)
+                            UsageReporter.query(this, start, now).take(500)
+                        },
+                        transport = client,
+                        onError = { message -> recordError(message) }
+                    )
+                    status = reqOutcome.status
+                    if (reqOutcome.uploaded != null) {
+                        result = JSONObject().put("uploaded", reqOutcome.uploaded)
+                    }
+                    if (reqOutcome.errorMessage != null) {
+                        errorMessage = reqOutcome.errorMessage
                     }
                 }
                 "request_location" -> {
@@ -555,39 +896,17 @@ class GuardianService : Service() {
         }
     }
 
-    private fun uploadUsage(client: DeviceHttpClient): Int {
-        if (!UsageReporter.hasAccess(this)) {
-            recordError("Usage Access is not granted; usage cannot be uploaded.")
-            return 0
-        }
-        return try {
-            val now = System.currentTimeMillis()
-            val start = TimeUtils.addDays(TimeUtils.startOfLocalDay(now), -1)
-            val rows = UsageReporter.query(this, start, now).take(500)
-            if (rows.isEmpty()) return 0
-            val entries = JSONArray()
-            for (row in rows) {
-                val entry = JSONObject()
-                    .put("day", row.day)
-                    .put("package_name", row.packageName)
-                    .put("app_label", row.label)
-                    .put("total_ms", row.totalMs)
-                val lastUsed = row.lastUsedAtMillis
-                if (lastUsed != null) {
-                    entry.put("last_used_at", TimeUtils.isoFromMillis(lastUsed))
-                }
-                entries.put(entry)
-            }
-            val data = client.post(
-                "device-telemetry",
-                JSONObject().put("action", "usage_upload").put("entries", entries)
-            )
-            data.optInt("accepted", entries.length())
-        } catch (error: Exception) {
-            recordError("Usage upload failed: ${error.message?.take(200) ?: "network error"}")
-            0
-        }
-    }
+    private fun uploadUsageWithResult(client: DeviceUsageTransport): UsageUploadResult =
+        performUsageUpload(
+            hasUsageAccess = UsageReporter.hasAccess(this),
+            queryRows = {
+                val now = System.currentTimeMillis()
+                val start = TimeUtils.addDays(TimeUtils.startOfLocalDay(now), -1)
+                UsageReporter.query(this, start, now).take(500)
+            },
+            transport = client,
+            onError = { message -> recordError(message) }
+        )
 
     private fun uploadPendingLocation(client: DeviceHttpClient) {
         if (!LiveState.tracking) return

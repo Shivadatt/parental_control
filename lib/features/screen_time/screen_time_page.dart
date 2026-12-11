@@ -172,6 +172,14 @@ class ScreenTimePage extends GetView<ScreenTimeController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(controller.lastUploadText),
+          const SizedBox(height: 6),
+          Text(
+            'Usage is uploaded from your child\'s phone approximately every 60 minutes in the background. Refresh screen time reloads the latest usage data already received by HAVEN.',
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: AppColors.muted),
+          ),
           if (controller.isUploadStale) ...[
             const SizedBox(height: 8),
             const InfoBanner(

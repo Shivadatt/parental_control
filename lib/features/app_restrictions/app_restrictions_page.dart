@@ -327,6 +327,26 @@ class _AppRestrictionsPageState extends State<AppRestrictionsPage> {
               label: 'Device reason',
               value: controller.quotaReasonText,
             ),
+            if (controller.isQuotaSnapshotStale) ...[
+              const SizedBox(height: 8),
+              InfoBanner(
+                tone: BannerTone.warning,
+                icon: Icons.history,
+                title:
+                    'Stale device quota snapshot (${controller.quotaReport?.dayBucket ?? ''})',
+                message:
+                    'This snapshot is from a previous device day and does not reflect today. Open Screen time for current-day usage.',
+              ),
+            ] else if (controller.isQuotaSnapshotInvalid) ...[
+              const SizedBox(height: 8),
+              const InfoBanner(
+                tone: BannerTone.warning,
+                icon: Icons.error_outline,
+                title: 'Unavailable quota snapshot',
+                message:
+                    'The device reported a missing, malformed, or future date. Open Screen time for current-day usage.',
+              ),
+            ],
           ],
           const SizedBox(height: 4),
           Text(

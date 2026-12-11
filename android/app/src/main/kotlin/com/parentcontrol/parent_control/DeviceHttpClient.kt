@@ -1,5 +1,6 @@
 package com.parentcontrol.parent_control
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -16,11 +17,36 @@ data class DeviceHttpResponse(
     val data: JSONObject
 )
 
+internal interface DeviceUsageTransport {
+    fun postUsage(rows: List<UsageRow>): Int
+}
+
 /**
  * Minimal device-authenticated Edge Function client for background work.
  * Only HTTPS is accepted. Credentials are sent in headers and never logged.
  */
-class DeviceHttpClient(private val config: SyncConfig) {
+class DeviceHttpClient(private val config: SyncConfig) : DeviceUsageTransport {
+    override fun postUsage(rows: List<UsageRow>): Int {
+        val entries = JSONArray()
+        for (row in rows) {
+            val entry = JSONObject()
+                .put("day", row.day)
+                .put("package_name", row.packageName)
+                .put("app_label", row.label)
+                .put("total_ms", row.totalMs)
+            val lastUsed = row.lastUsedAtMillis
+            if (lastUsed != null) {
+                entry.put("last_used_at", TimeUtils.isoFromMillis(lastUsed))
+            }
+            entries.put(entry)
+        }
+        val data = post(
+            "device-telemetry",
+            JSONObject().put("action", "usage_upload").put("entries", entries)
+        )
+        return data.optInt("accepted", entries.length())
+    }
+
     fun post(function: String, body: JSONObject): JSONObject =
         postDetailed(function, body).data
 

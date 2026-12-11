@@ -16,18 +16,21 @@ class AppRestrictionsController extends GetxController {
     required this._deviceRepository,
     required this._policyRepository,
     required this._connectivity,
-  });
+    DateTime Function()? nowProvider,
+  }) : _nowProvider = nowProvider ?? DateTime.now;
 
   static const instagramPackage = 'com.instagram.android';
   static const _uuid = Uuid();
   static final RegExp _packagePattern =
       RegExp(r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$');
+  static final RegExp _dayBucketPattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
   static const _pickerLimit = 30;
 
   final String deviceId;
   final DeviceRepository _deviceRepository;
   final PolicyRepository _policyRepository;
   final ConnectivityService _connectivity;
+  final DateTime Function() _nowProvider;
 
   final RxBool isLoading = false.obs;
   final Rxn<AppException> error = Rxn<AppException>();
@@ -169,6 +172,46 @@ class AppRestrictionsController extends GetxController {
     return formatMinutes(limit);
   }
 
+  DateTime get _today {
+    final now = _nowProvider();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  DateTime? _parseDayBucket(String? raw) {
+    if (raw == null) return null;
+    final match = _dayBucketPattern.firstMatch(raw.trim());
+    if (match == null) return null;
+    final year = int.parse(match.group(1)!);
+    final month = int.parse(match.group(2)!);
+    final day = int.parse(match.group(3)!);
+    final parsed = DateTime(year, month, day);
+    if (parsed.year != year || parsed.month != month || parsed.day != day) {
+      return null;
+    }
+    return parsed;
+  }
+
+  DateTime? get _parsedQuotaDay => _parseDayBucket(quotaReport?.dayBucket);
+
+  bool get isQuotaSnapshotCurrentDay {
+    final parsed = _parsedQuotaDay;
+    return parsed != null && parsed == _today;
+  }
+
+  bool get isQuotaSnapshotStale {
+    final quota = quotaReport;
+    if (quota == null) return false;
+    final parsed = _parsedQuotaDay;
+    return parsed != null && parsed.isBefore(_today);
+  }
+
+  bool get isQuotaSnapshotInvalid {
+    final quota = quotaReport;
+    if (quota == null) return false;
+    final parsed = _parsedQuotaDay;
+    return parsed == null || parsed.isAfter(_today);
+  }
+
   String get quotaUsageText {
     final quota = quotaReport;
     if (quota == null) return 'Not reported by the device';
@@ -176,24 +219,49 @@ class AppRestrictionsController extends GetxController {
     if (!quota.usageKnown || usage == null) {
       return 'Usage unavailable on the device';
     }
+    if (isQuotaSnapshotStale) {
+      return 'Stale snapshot (${quota.dayBucket}: ${formatMinutes(usage)})';
+    }
+    if (isQuotaSnapshotInvalid) {
+      return 'Unavailable — invalid or future device-day (${quota.dayBucket ?? 'missing'})';
+    }
     final bucket = quota.dayBucket;
     return bucket == null
         ? '${formatMinutes(usage)} today'
         : '${formatMinutes(usage)} ($bucket)';
   }
 
-  /// `max(0, limit - usage)`, or an explicit unknown. Never zero-by-default:
-  /// unknown usage is not the same as a full allowance or an empty one.
+  /// `max(0, limit - usage)` for the current day, or an explicit stale /
+  /// unavailable state. Never presents a previous day's `0 min` as today's.
   String get quotaRemainingText {
-    final remaining = quotaReport?.remainingMinutes;
+    final quota = quotaReport;
+    if (quota == null || !quota.usageKnown || !quota.hasLimit) {
+      return 'Unknown — the device reported no limit or no usage';
+    }
+    if (isQuotaSnapshotStale) {
+      return 'Unavailable — snapshot is from ${quota.dayBucket}; see Screen time for today';
+    }
+    if (isQuotaSnapshotInvalid) {
+      return 'Unavailable — invalid snapshot date';
+    }
+    final remaining = quota.remainingMinutes;
     if (remaining == null) return 'Unknown — the device reported no limit or no usage';
     return formatMinutes(remaining);
   }
 
   String get quotaLimitReachedText {
-    final reached = quotaReport?.isLimitReached;
-    if (reached == null) return 'Not reported';
-    return reached ? 'Reached' : 'Not reached';
+    final quota = quotaReport;
+    if (quota == null) return 'Not reported';
+    if (!quota.usageKnown || quota.limitReached == null) {
+      return 'Unavailable — the device has not reported current usage';
+    }
+    if (isQuotaSnapshotStale) {
+      return 'Stale (from ${quota.dayBucket})';
+    }
+    if (isQuotaSnapshotInvalid) {
+      return 'Unavailable — invalid snapshot date';
+    }
+    return quota.isLimitReached! ? 'Reached' : 'Not reached';
   }
 
   String get quotaActionText {

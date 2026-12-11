@@ -134,6 +134,15 @@ class ChildHomeTab extends GetView<ChildShellController> {
                   .bodySmall
                   ?.copyWith(color: AppColors.muted),
             ),
+            const SizedBox(height: 4),
+            Text(
+              'Refreshes phone and account status from HAVEN. Usage reports upload separately in the background, approximately every 60 minutes.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: AppColors.muted),
+            ),
           ],
         ],
       ),

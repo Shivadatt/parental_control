@@ -75,8 +75,16 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     buildTypes {
+        debug {
+            buildConfigField("long", "USAGE_UPLOAD_INTERVAL_MS", "120000L")
+        }
         release {
+            buildConfigField("long", "USAGE_UPLOAD_INTERVAL_MS", "3600000L")
             // Fail closed: never fall back to debug signing for release builds.
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
