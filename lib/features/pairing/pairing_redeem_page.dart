@@ -7,6 +7,7 @@ import 'package:parent_control/app/routes/app_routes.dart';
 import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/core/theme/app_theme.dart';
 import 'package:parent_control/core/utils/formatters.dart';
+import 'package:parent_control/core/utils/validators.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
 import 'package:parent_control/data/models/pairing.dart';
 import 'package:parent_control/data/services/device_admin_service.dart';
@@ -27,6 +28,7 @@ class _PairingRedeemPageState extends State<PairingRedeemPage> {
       Get.find<PairingRedeemController>();
   final TextEditingController _code = TextEditingController();
   String? _scanMessage;
+  String? _manualError;
   int _scannerEpoch = 0;
 
   @override
@@ -39,6 +41,34 @@ class _PairingRedeemPageState extends State<PairingRedeemPage> {
   void dispose() {
     _code.dispose();
     super.dispose();
+  }
+
+  String? _manualValidationMessage(String input) {
+    final normalized = Validators.normalizePairingCode(input);
+    if (normalized.isEmpty) {
+      return 'Enter a Child ID or linking code.';
+    }
+    if (Validators.pairingCode(normalized) != null) {
+      return 'Invalid Child ID or pairing code. Check the code and try again.';
+    }
+    return null;
+  }
+
+  Future<void> _submitManual() async {
+    final input = _code.text;
+    final validationProblem = _manualValidationMessage(input);
+    if (validationProblem != null) {
+      _controller.clearError();
+      setState(() {
+        _manualError = validationProblem;
+        _scanMessage = null;
+      });
+      return;
+    }
+    if (_manualError != null) {
+      setState(() => _manualError = null);
+    }
+    await _redeem(input);
   }
 
   Future<void> _redeem(String input) async {
@@ -78,7 +108,10 @@ class _PairingRedeemPageState extends State<PairingRedeemPage> {
   void _linkAnother() {
     _controller.reset();
     _code.clear();
-    setState(() => _scanMessage = null);
+    setState(() {
+      _scanMessage = null;
+      _manualError = null;
+    });
   }
 
   void _openFamily() {
@@ -190,8 +223,47 @@ class _PairingRedeemPageState extends State<PairingRedeemPage> {
                 textCapitalization: TextCapitalization.characters,
                 textInputAction: TextInputAction.done,
                 prefixIcon: Icons.badge_outlined,
-                onFieldSubmitted: (_) => _redeem(_code.text),
+                onChanged: (_) {
+                  if (_manualError != null) {
+                    setState(() => _manualError = null);
+                  }
+                  if (_controller.error.value != null) {
+                    _controller.clearError();
+                  }
+                },
+                onFieldSubmitted: (_) => _submitManual(),
               ),
+              if (_manualError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 1),
+                          child: Icon(
+                            Icons.error_outline,
+                            size: 18,
+                            color: AppColors.danger,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _manualError!,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: AppColors.danger,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               const SizedBox(height: 14),
               AppButton(
                 label: 'Send pairing request',
@@ -199,7 +271,7 @@ class _PairingRedeemPageState extends State<PairingRedeemPage> {
                 isLoading: _controller.isRedeeming.value,
                 onPressed: _controller.isRedeeming.value
                     ? null
-                    : () => _redeem(_code.text),
+                    : _submitManual,
               ),
             ],
           ),
