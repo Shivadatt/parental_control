@@ -39,6 +39,15 @@ class _ParentControlAppState extends State<ParentControlApp> {
           Get.offAllNamed(AppRoutes.resetPassword);
         }
       });
+      // Handle recovery/callback-error events emitted before initState ran.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if ((supabase.isPasswordRecovery.value ||
+                supabase.authCallbackError.value != null) &&
+            Get.currentRoute != AppRoutes.resetPassword) {
+          Get.offAllNamed(AppRoutes.resetPassword);
+        }
+      });
     }
   }
 

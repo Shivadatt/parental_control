@@ -84,6 +84,7 @@ void main() {
     when(() => supabase.isConfigured).thenReturn(true);
     when(() => supabase.isReady).thenReturn(true);
     when(() => supabase.initError).thenReturn(null);
+    when(() => supabase.authCallbackError).thenReturn(Rxn<AppException>());
 
     Get.put<ConnectivityService>(connectivity);
     Get.put<SessionService>(session);

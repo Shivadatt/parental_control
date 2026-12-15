@@ -82,7 +82,8 @@ class SplashController extends GetxController {
         error.value = AppException.network();
         return;
       }
-      if (_auth.isPasswordRecovery) {
+      if (_auth.isPasswordRecovery ||
+          _supabase.authCallbackError.value != null) {
         await _leave();
         Get.offAllNamed(AppRoutes.resetPassword);
         return;

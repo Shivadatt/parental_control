@@ -282,6 +282,33 @@ void main() {
       splash.onClose();
     });
 
+    testWidgets('SplashController routes to ResetPasswordPage when authCallbackError is already set', (tester) async {
+      supabase.authCallbackError.value = AppException.from(Exception('expired link'));
+      makeResetController();
+
+      final splash = SplashController(
+        supabase: supabase,
+        authRepository: authRepo,
+        familyRepository: familyRepo,
+        session: session,
+        settings: settings,
+        connectivity: connectivity,
+      );
+
+      await tester.pumpWidget(GetMaterialApp(
+        initialRoute: AppRoutes.splash,
+        getPages: [
+          GetPage(name: AppRoutes.splash, page: () => const Scaffold(body: Text('Splash'))),
+          GetPage(name: AppRoutes.resetPassword, page: () => const ResetPasswordPage()),
+        ],
+      ));
+      await splash.resolve();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose new password'), findsOneWidget);
+      splash.onClose();
+    });
+
     testWidgets('FN02-FP-013: ParentControlApp navigates to ResetPasswordPage when recovery link arrives while running', (tester) async {
       Get.put<AuthRepository>(authRepo);
       Get.put<FamilyRepository>(familyRepo);
