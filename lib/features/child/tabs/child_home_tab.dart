@@ -169,19 +169,18 @@ class ChildHomeTab extends GetView<ChildShellController> {
     final String body;
     if (started) {
       body = video
-          ? 'This session is active using your persistent video consent. Tap '
-              'Stop sharing to turn off camera and microphone and end the '
-              'session.'
-          : 'This session is active using your persistent audio consent. Tap '
-              'Stop sharing to turn off the microphone and end the session.';
+          ? 'This session is active using persistent video consent. Only your '
+              'guardian can end the session. Manage Android camera and '
+              'microphone permissions in Settings.'
+          : 'This session is active using persistent audio consent. Only your '
+              'guardian can end the session. Manage Android microphone '
+              'permission in Settings.';
     } else {
       body = video
           ? 'Persistent video consent is enabled for this request. Capture '
-              'starts automatically while this app is in the foreground, or '
-              'you can tap Stop sharing below.'
+              'starts automatically while this app is in the foreground.'
           : 'Persistent audio consent is enabled for this request. Capture '
-              'starts automatically while this app is in the foreground, or '
-              'you can tap Stop sharing below.';
+              'starts automatically while this app is in the foreground.';
     }
     return SectionCard(
       title: title,
@@ -198,17 +197,6 @@ class ChildHomeTab extends GetView<ChildShellController> {
             label: 'Open session',
             icon: Icons.open_in_new,
             onPressed: controller.openActiveSession,
-          ),
-          const SizedBox(height: 8),
-          AppButton(
-            label: 'Stop sharing',
-            icon: Icons.call_end,
-            outlined: true,
-            destructive: true,
-            isLoading: controller.isStoppingActiveSession.value,
-            onPressed: controller.isStoppingActiveSession.value
-                ? null
-                : controller.stopActiveSession,
           ),
         ],
       ),

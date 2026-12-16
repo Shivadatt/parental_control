@@ -581,7 +581,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
   static String _audioChipLabel(RemoteSessionController controller) {
     if (controller.isLeaseUnconfirmed.value) return 'Audio unconfirmed';
     if (controller.parentViewerHealth.value.audio == TrackHealthStatus.stale) {
-      return 'Audio stale';
+      return 'Audio unavailable';
     }
     if (controller.isMediaFlowing.value) return 'Audio live';
     if (controller.isJoining.value) return 'Audio connecting…';
@@ -592,7 +592,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
   static String _videoChipLabel(RemoteSessionController controller) {
     if (controller.isLeaseUnconfirmed.value) return 'Video unconfirmed';
     if (controller.parentViewerHealth.value.video == TrackHealthStatus.stale) {
-      return 'Video stale';
+      return 'Video unavailable';
     }
     if (controller.isVideoFlowing.value && controller.hasFirstVideoFrame.value) {
       return 'Video live';

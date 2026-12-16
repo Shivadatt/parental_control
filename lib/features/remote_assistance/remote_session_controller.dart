@@ -433,6 +433,8 @@ class RemoteSessionController extends GetxController {
   /// Transient media pause after ICE recovery exhaustion on an open,
   /// consented session (distinct from [sharingStopped] consent withdrawal).
   final RxBool pausedForConnectionLoss = false.obs;
+  final RxBool cameraRevokedInSession = false.obs;
+  final RxBool microphoneRevokedInSession = false.obs;
 
   bool get canJoin {
     final current = session.value;
@@ -440,6 +442,7 @@ class RemoteSessionController extends GetxController {
         isJoining.value ||
         _terminalLocked ||
         _childStoppedSession ||
+        sharingStopped.value ||
         current == null) {
       return false;
     }
@@ -2489,6 +2492,54 @@ class RemoteSessionController extends GetxController {
     _permissionTimer = null;
   }
 
+  Future<void> _stopLocalTracksByKind(String kind) async {
+    final stream = _localStream;
+    final peer = _peer;
+    if (peer != null) {
+      try {
+        final senders = await peer.getSenders();
+        for (final sender in senders) {
+          if (sender.track?.kind == kind) {
+            await sender.replaceTrack(null);
+          }
+        }
+      } catch (_) {}
+    }
+    if (stream != null) {
+      final tracks = kind == 'video'
+          ? stream.getVideoTracks()
+          : stream.getAudioTracks();
+      for (final track in tracks) {
+        try {
+          track.enabled = false;
+          await track.stop();
+          await stream.removeTrack(track);
+        } catch (_) {}
+      }
+    }
+    _refreshDomainHealth();
+  }
+
+  Future<void> revokeAudioConsentInSession() async {
+    if (!isChildRole || _isClosed || !_captureActive) return;
+    if (microphoneRevokedInSession.value) return;
+    microphoneRevokedInSession.value = true;
+    await _stopLocalTracksByKind('audio');
+    actionError.value = const AppException(
+      'consent_revoked',
+      'Audio consent turned off. Microphone stopped and released; video continues.',
+    );
+  }
+
+  @visibleForTesting
+  Future<void> checkPermissionsForTest({MediaStream? localStream}) async {
+    if (localStream != null) {
+      _localStream = localStream;
+      _captureActive = true;
+    }
+    await _checkMicrophoneStillGranted();
+  }
+
   Future<void> _checkMicrophoneStillGranted() async {
     if (_isClosed || !_captureActive || _permissionCheckInFlight) return;
     _permissionCheckInFlight = true;
@@ -2497,17 +2548,51 @@ class RemoteSessionController extends GetxController {
       // An unavailable bridge is not proof of revocation; native service
       // events still cover permission loss.
       if (!capabilities.available) return;
-      if (!capabilities.microphoneGranted && _captureActive && !_isClosed) {
-        unawaited(
-          _terminateForFailure(
-            code: 'permission_revoked',
-            permission: true,
-            message:
-                'Microphone permission is no longer granted, so sharing stopped '
-                'and the microphone was released. It will not be re-opened '
-                'automatically; the session stays open until your guardian ends '
-                'it.',
-          ),
+      final isVideo =
+          (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
+      final micMissing = !capabilities.microphoneGranted;
+      final camMissing = isVideo && !capabilities.cameraGranted;
+
+      if (micMissing && (!isVideo || camMissing)) {
+        if (_captureActive && !_isClosed) {
+          unawaited(
+            _terminateForFailure(
+              code: 'permission_revoked',
+              permission: true,
+              message: isVideo
+                  ? 'Camera and microphone permissions are no longer granted, '
+                        'so sharing stopped and all media resources were '
+                        'released.'
+                  : 'Microphone permission is no longer granted, so sharing '
+                        'stopped and the microphone was released. It will not '
+                        'be re-opened automatically; the session stays open '
+                        'until your guardian ends it.',
+            ),
+          );
+        }
+        return;
+      }
+
+      if (camMissing && !cameraRevokedInSession.value && _captureActive && !_isClosed) {
+        cameraRevokedInSession.value = true;
+        permissionDenied.value = true;
+        await _stopLocalTracksByKind('video');
+        actionError.value = const AppException(
+          'permission_revoked',
+          'Camera permission revoked. Video stopped and camera released; '
+              'audio continues.',
+        );
+        return;
+      }
+
+      if (micMissing && !microphoneRevokedInSession.value && _captureActive && !_isClosed) {
+        microphoneRevokedInSession.value = true;
+        permissionDenied.value = true;
+        await _stopLocalTracksByKind('audio');
+        actionError.value = const AppException(
+          'permission_revoked',
+          'Microphone permission revoked. Audio stopped and microphone '
+              'released; video continues.',
         );
         return;
       }
@@ -2690,19 +2775,26 @@ class RemoteSessionController extends GetxController {
   bool hasLiveLocalCaptureTracks() {
     final stream = _localStream;
     if (stream == null) return false;
-    final audioTracks = stream.getAudioTracks();
-    if (audioTracks.isEmpty) return false;
-    for (final track in audioTracks) {
-      if (!_isLocalTrackActive(track)) return false;
+    final isVideo =
+        (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
+    var hasAnyLive = false;
+    if (!microphoneRevokedInSession.value) {
+      final audioTracks = stream.getAudioTracks();
+      if (audioTracks.isEmpty) return false;
+      for (final track in audioTracks) {
+        if (!_isLocalTrackActive(track)) return false;
+      }
+      hasAnyLive = true;
     }
-    if ((session.value?.kind ?? SessionKind.audio) == SessionKind.video) {
+    if (isVideo && !cameraRevokedInSession.value) {
       final videoTracks = stream.getVideoTracks();
       if (videoTracks.isEmpty) return false;
       for (final track in videoTracks) {
         if (!_isLocalTrackActive(track)) return false;
       }
+      hasAnyLive = true;
     }
-    return true;
+    return hasAnyLive;
   }
 
   bool _isLocalTrackActive(MediaStreamTrack track) {
@@ -2886,6 +2978,17 @@ class RemoteSessionController extends GetxController {
     _statsTimer = null;
   }
 
+  @visibleForTesting
+  Future<void> sampleMediaStatsForTest(RTCPeerConnection peer) async {
+    final prev = _peer;
+    _peer = peer;
+    try {
+      await _sampleMediaStats();
+    } finally {
+      _peer = prev;
+    }
+  }
+
   /// Clears media-flow evidence on disconnect/teardown so a stale sample never
   /// survives onto a rebuilt peer. Uses monotonic elapsed clock only.
   void _resetAudioFlow() {
@@ -2893,6 +2996,8 @@ class RemoteSessionController extends GetxController {
     isAudioFlowing.value = false;
     isVideoFlowing.value = false;
     hasFirstVideoFrame.value = false;
+    cameraRevokedInSession.value = false;
+    microphoneRevokedInSession.value = false;
     remoteRenderer.onFirstFrameRendered = null;
     _connectedAtElapsed = null;
     _lastAudioPacketElapsed = null;
@@ -2995,6 +3100,12 @@ class RemoteSessionController extends GetxController {
         }
 
         if ((session.value?.kind ?? SessionKind.audio) == SessionKind.video) {
+          if (isParentRole &&
+              isRemoteVideoActive.value &&
+              !hasFirstVideoFrame.value &&
+              (videoFramesDecoded > 0 || remoteRenderer.value.renderVideo)) {
+            hasFirstVideoFrame.value = true;
+          }
           if (relevantVideoDelta > 0) {
             _lastVideoPacketElapsed = nowElapsed;
             _videoStale = false;

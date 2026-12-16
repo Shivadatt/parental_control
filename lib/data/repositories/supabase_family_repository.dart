@@ -84,6 +84,7 @@ class SupabaseFamilyRepository implements FamilyRepository {
 
   @override
   Future<Family?> fetchFamily(String familyId) async {
+    _requireUserId();
     final id = familyId.trim();
     if (id.isEmpty) {
       throw const AppException(
@@ -106,6 +107,7 @@ class SupabaseFamilyRepository implements FamilyRepository {
 
   @override
   Future<List<FamilyMember>> fetchMembers(String familyId) async {
+    _requireUserId();
     final id = familyId.trim();
     if (id.isEmpty) {
       throw const AppException(

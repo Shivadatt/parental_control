@@ -47,11 +47,13 @@ class ScreenTimePage extends GetView<ScreenTimeController> {
       );
     }
 
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
     return RefreshIndicator(
       onRefresh: controller.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + bottomInset),
         children: [
           if (controller.isLoading.value) ...[
             const LinearProgressIndicator(minHeight: 2),

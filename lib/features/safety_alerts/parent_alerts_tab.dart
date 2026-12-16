@@ -15,20 +15,23 @@ class ParentAlertsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = Get.find<SessionService>();
     final familyId = session.activeFamily.value?.id ?? '';
-    if (familyId.isEmpty) {
-      return const EmptyState(
-        icon: Icons.family_restroom,
-        title: 'No active family',
-        message: 'Create or join a family to see safety alerts.',
-      );
-    }
-    return GetBuilder<SafetyAlertsController>(
-      tag: 'parent-alerts-tab:$familyId',
-      init: SafetyAlertsController(
-        alertRepository: Get.find<AlertRepository>(),
-        familyId: familyId,
-      ),
-      builder: (controller) => AlertsBody(controller: controller, compact: true),
+    return SafeArea(
+      bottom: false,
+      child: familyId.isEmpty
+          ? const EmptyState(
+              icon: Icons.family_restroom,
+              title: 'No active family',
+              message: 'Create or join a family to see safety alerts.',
+            )
+          : GetBuilder<SafetyAlertsController>(
+              tag: 'parent-alerts-tab:$familyId',
+              init: SafetyAlertsController(
+                alertRepository: Get.find<AlertRepository>(),
+                familyId: familyId,
+              ),
+              builder: (controller) =>
+                  AlertsBody(controller: controller, compact: true),
+            ),
     );
   }
 }

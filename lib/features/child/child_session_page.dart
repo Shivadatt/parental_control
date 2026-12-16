@@ -6,7 +6,6 @@ import 'package:parent_control/core/theme/app_theme.dart';
 import 'package:parent_control/core/utils/formatters.dart';
 import 'package:parent_control/core/widgets/widgets.dart';
 import 'package:parent_control/data/models/remote_session.dart';
-import 'package:parent_control/features/child/controllers/child_shell_controller.dart';
 import 'package:parent_control/features/remote_assistance/remote_session_controller.dart';
 
 /// The child side of a persistent-consent assistance session.
@@ -24,9 +23,6 @@ class ChildSessionPage extends StatefulWidget {
 }
 
 class _ChildSessionPageState extends State<ChildSessionPage> {
-  /// Local capture shutdown is in flight (no server call is made).
-  bool _stopping = false;
-
   RemoteSessionController get _controller =>
       Get.find<RemoteSessionController>();
 
@@ -133,33 +129,12 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
             !session.isExpired &&
             session.status != RemoteSessionStatus.requested)
           PageSection(child: _leaveNote(session, controller)),
-        if (controller.canStopSharing)
-          PageSection(
-            child: AppButton(
-              label: _stopping ? 'Stopping…' : 'Stop sharing',
-              icon: Icons.mic_off,
-              destructive: true,
-              isLoading: _stopping,
-              onPressed: _stopping ? null : () => _requestStop(context),
-            ),
-          ),
-        if (Get.isRegistered<ChildShellController>() &&
-            session.status.isOpen &&
-            !session.isExpired)
-          PageSection(
-            child: AppButton(
-              label: 'Turn off ${session.kind.label.toLowerCase()} consent',
-              icon: Icons.toggle_off_outlined,
-              outlined: true,
-              destructive: true,
-              onPressed: () => _requestRevokeConsent(context, session),
-            ),
-          ),
         if (session.isParentControlled && !session.isExpired)
           const PageSection(
             child: Text(
-              'Tap Stop sharing at any time to stop capture and end this '
-              'session, or turn off persistent consent in This phone settings.',
+              'This device shares media only while this session is active and '
+              'Android camera/microphone permissions remain granted. You can '
+              'manage permissions in Android Settings at any time.',
               style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.45),
             ),
           ),
@@ -625,46 +600,6 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
           : BannerTone.warning,
       title: _terminalTitle(session),
       message: message,
-    );
-  }
-
-  Future<void> _requestStop(BuildContext context) async {
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Stop sharing?',
-      message:
-          'This turns off your camera and microphone on this phone immediately '
-          'and ends the active session.',
-      confirmLabel: 'Stop sharing',
-      destructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-    setState(() => _stopping = true);
-    try {
-      await _controller.withdrawConsent();
-    } finally {
-      if (mounted) setState(() => _stopping = false);
-    }
-  }
-
-  Future<void> _requestRevokeConsent(
-    BuildContext context,
-    RemoteSession session,
-  ) async {
-    if (!Get.isRegistered<ChildShellController>()) return;
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: 'Turn off ${session.kind.label.toLowerCase()}?',
-      message:
-          'Turning this off stops this session and keeps your other setting '
-          'unchanged.',
-      confirmLabel: 'Turn off',
-      destructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-    await Get.find<ChildShellController>().setAssistanceConsent(
-      kind: session.kind,
-      enabled: false,
     );
   }
 

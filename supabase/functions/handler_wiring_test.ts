@@ -223,7 +223,7 @@ Deno.test("family-admin: delete_zone sends the zone id and JWT actor to the atom
 });
 
 Deno.test("remote-session: request sweeps abandoned rows and respond uses the guard patches", async () => {
-  const source = await handler("./remote-session/index.ts");
+  const source = await handler("./remote-session/handler.ts");
 
   assert(
     source.includes(

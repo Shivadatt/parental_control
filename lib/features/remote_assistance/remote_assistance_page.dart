@@ -11,7 +11,7 @@ import '../../data/services/connectivity_service.dart';
 import 'remote_assistance_controller.dart';
 
 /// Feature gate for Parent-initiated Video assistance UI entry points.
-const bool kVideoAssistanceEnabled = false;
+const bool kVideoAssistanceEnabled = true;
 
 /// Title for the session initiation description / confirmation.
 String requestDialogTitle(SessionKind kind) =>

@@ -654,11 +654,31 @@ class ChildShellController extends GetxController {
         matchingSessionId = reg.sessionId;
       }
     }
+    if (Get.isRegistered<RemoteSessionRegistry>()) {
+      final reg = Get.find<RemoteSessionRegistry>();
+      final activeCtrl = reg.active;
+      if (activeCtrl != null &&
+          activeCtrl.session.value?.kind == SessionKind.video &&
+          kind == SessionKind.audio) {
+        await activeCtrl.revokeAudioConsentInSession();
+        return;
+      }
+    }
     if (matchingSessionId != null) {
       _childStoppedSessionIds.add(matchingSessionId);
       pendingChildStopSessionId.value = matchingSessionId;
     }
     await _stopAssistanceServices(sessionId: matchingSessionId, kind: kind);
+    if (Get.isRegistered<RemoteSessionRegistry>()) {
+      final reg = Get.find<RemoteSessionRegistry>();
+      final activeCtrl = reg.active;
+      if (activeCtrl != null &&
+          activeCtrl.session.value?.kind == SessionKind.video &&
+          kind == SessionKind.audio) {
+        await activeCtrl.revokeAudioConsentInSession();
+        return;
+      }
+    }
     if (matchingSessionId != null) {
       await _releaseSessionRegistry(sessionId: matchingSessionId);
       final confirmed = await _confirmChildStopOnServer(matchingSessionId);
@@ -1207,6 +1227,9 @@ class ChildShellController extends GetxController {
 
   /// Updates persistent [kind] consent independently on behalf of the Child.
   ///
+  int _audioConsentGen = 0;
+  int _videoConsentGen = 0;
+
   /// Fails closed when offline, unlinked, missing required OS/notification
   /// permissions, or when the backend consent service is unavailable.
   Future<bool> setAssistanceConsent({
@@ -1217,6 +1240,9 @@ class ChildShellController extends GetxController {
         ? isUpdatingAudioConsent
         : isUpdatingVideoConsent;
     if (busy.value) return false;
+    final gen = kind == SessionKind.audio
+        ? ++_audioConsentGen
+        : ++_videoConsentGen;
     actionError.value = null;
     actionMessage.value = null;
     consentError.value = null;
@@ -1293,13 +1319,19 @@ class ChildShellController extends GetxController {
         kind: kind,
         enabled: enabled,
       );
-      remoteConsents.value = updated;
+      final currentGen = kind == SessionKind.audio
+          ? _audioConsentGen
+          : _videoConsentGen;
+      if (gen != currentGen || device.value?.id != currentDevice.id) {
+        return false;
+      }
       if (updated.error != null) {
         final failure = AppException('consent_error', updated.error!);
         consentError.value = failure;
         actionError.value = failure;
         return false;
       }
+      remoteConsents.value = updated;
       actionMessage.value = enabled
           ? '${kind.label} consent turned on.'
           : '${kind.label} consent turned off.';

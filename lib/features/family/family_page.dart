@@ -20,18 +20,46 @@ class FamilyPage extends StatefulWidget {
   State<FamilyPage> createState() => _FamilyPageState();
 }
 
-class _FamilyPageState extends State<FamilyPage> {
+class _FamilyPageState extends State<FamilyPage> with WidgetsBindingObserver {
   late final FamilyController _controller = Get.find<FamilyController>();
+  bool? _wasRouteCurrent;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final familyId = routeString('familyId');
     if (familyId != null || !_controller.hasFamily) {
       unawaited(_controller.start(familyId));
     } else {
       unawaited(_controller.refresh());
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    final wasCurrent = _wasRouteCurrent;
+    _wasRouteCurrent = isCurrent;
+    if (wasCurrent == false && isCurrent) {
+      unawaited(_controller.refresh());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    if (isCurrent) {
+      unawaited(_controller.refresh());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _openRedeem() async {
@@ -216,26 +244,20 @@ class _FamilyPageState extends State<FamilyPage> {
         );
 
     if (pending.isEmpty) {
-      if (_controller.isAuxLoading.value && !_controller.hasFamily) {
+      if (_controller.isAuxLoading.value) {
         return const LoadingState(label: 'Loading pairing requests…');
       }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_controller.auxError.value != null) ...[
-            InfoBanner(
-              tone: BannerTone.warning,
-              title: 'Pairing requests not loaded',
-              message: _controller.auxError.value!.message,
-              actionLabel: 'Retry',
-              onAction: () => unawaited(_controller.retryAuxiliary()),
-            ),
-            const SizedBox(height: 12),
-          ],
-          Text('No pairing request is waiting for a child to approve.',
-              style: muted),
-        ],
-      );
+      if (_controller.auxError.value != null) {
+        return InfoBanner(
+          tone: BannerTone.warning,
+          title: 'Pairing requests not loaded',
+          message: _controller.auxError.value!.message,
+          actionLabel: 'Retry',
+          onAction: () => unawaited(_controller.retryAuxiliary()),
+        );
+      }
+      return Text('No pairing request is waiting for a child to approve.',
+          style: muted);
     }
 
     return Column(

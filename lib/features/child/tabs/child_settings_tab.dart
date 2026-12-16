@@ -232,10 +232,11 @@ class ChildSettingsTab extends GetView<ChildShellController> {
     return SectionCard(
       title: 'Assistance consent',
       subtitle: kVideoAssistanceEnabled
-          ? 'Only you control these switches. Both start off and your guardian '
-                'cannot turn them on.'
-          : 'Only you control this switch. It starts off and your guardian '
-                'cannot turn it on.',
+          ? 'These switches control whether your guardian can request audio or '
+                'video assistance. You can turn either option on or off at any '
+                'time.'
+          : 'This switch controls whether your guardian can request audio '
+                'assistance. You can turn it on or off at any time.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -293,8 +294,8 @@ class ChildSettingsTab extends GetView<ChildShellController> {
         context,
         title: 'Turn off ${kind.label.toLowerCase()}?',
         message:
-            'Turning this off stops any active ${kind.label.toLowerCase()} '
-            'session and keeps your other setting unchanged.',
+            'Turning this off revokes ${kind.label.toLowerCase()} consent and '
+            'stops that media immediately. You can turn it back on later.',
         confirmLabel: 'Turn off',
         destructive: true,
       );

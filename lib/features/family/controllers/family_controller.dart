@@ -40,8 +40,26 @@ class FamilyController extends GetxController {
   final Rxn<AppException> auxError = Rxn<AppException>();
 
   String _familyId = '';
+  int _generation = 0;
+  bool _isClosed = false;
   bool _pendingRefresh = false;
   String? _pendingFamilyId;
+
+  bool _isSessionValid(String startUserId) =>
+      !_isClosed &&
+      _session.isAuthenticated &&
+      _session.userId.value == startUserId;
+
+  bool _owns(int generation, String familyId, String startUserId) =>
+      generation == _generation &&
+      _familyId == familyId &&
+      _isSessionValid(startUserId);
+
+  @override
+  void onClose() {
+    _isClosed = true;
+    super.onClose();
+  }
 
   String get familyId => _familyId;
   bool get isOnline => _connectivity.isOnline.value;
@@ -79,11 +97,14 @@ class FamilyController extends GetxController {
   Future<void> start(String? familyId) async {
     final nextId = familyId?.trim() ?? '';
     if (isLoading.value || isRefreshing.value) {
-      _pendingFamilyId = nextId;
-      _pendingRefresh = true;
+      if (nextId != _familyId) {
+        _pendingFamilyId = nextId;
+        _pendingRefresh = true;
+      }
       return;
     }
     if (nextId != _familyId) {
+      _generation++;
       family.value = null;
       members.clear();
       devices.clear();
@@ -103,7 +124,7 @@ class FamilyController extends GetxController {
     await load(refresh: family.value != null);
   }
 
-  Future<void> load({bool refresh = false}) async {
+  Future<void> load({bool refresh = false, bool forceQueue = false}) async {
     if (_familyId.isEmpty) {
       error.value = const AppException(
         AppErrorCodes.validation,
@@ -112,7 +133,19 @@ class FamilyController extends GetxController {
       return;
     }
     if (isLoading.value || isRefreshing.value) {
-      if (refresh) _pendingRefresh = true;
+      if (forceQueue) _pendingRefresh = true;
+      return;
+    }
+    if (!_session.isAuthenticated || _session.userId.value.isEmpty) {
+      const expired = AppException(
+        AppErrorCodes.sessionExpired,
+        'Your session expired. Sign in again.',
+      );
+      if (family.value == null) {
+        error.value = expired;
+      } else {
+        actionError.value = expired;
+      }
       return;
     }
     if (!_connectivity.isOnline.value) {
@@ -124,14 +157,20 @@ class FamilyController extends GetxController {
       }
       return;
     }
+    final startUserId = _session.userId.value;
+    final requestedFamilyId = _familyId;
+    final generation = ++_generation;
     if (refresh) {
       isRefreshing.value = true;
     } else {
       isLoading.value = true;
     }
     error.value = null;
+    actionError.value = null;
     try {
-      final loadedFamily = await _familyRepository.fetchFamily(_familyId);
+      final loadedFamily =
+          await _familyRepository.fetchFamily(requestedFamilyId);
+      if (!_owns(generation, requestedFamilyId, startUserId)) return;
       if (loadedFamily == null) {
         family.value = null;
         members.clear();
@@ -143,18 +182,26 @@ class FamilyController extends GetxController {
         );
         return;
       }
-      final loadedMembers = await _familyRepository.fetchMembers(_familyId);
+      final loadedMembers =
+          await _familyRepository.fetchMembers(requestedFamilyId);
+      if (!_owns(generation, requestedFamilyId, startUserId)) return;
       family.value = loadedFamily;
       members.assignAll(loadedMembers);
       _session.setActiveFamily(loadedFamily);
-      await _loadAuxiliary(_familyId);
+      await _loadAuxiliary(
+        requestedFamilyId,
+        generation: generation,
+        startUserId: startUserId,
+      );
     } on AppException catch (exception) {
+      if (!_owns(generation, requestedFamilyId, startUserId)) return;
       if (family.value == null) {
         error.value = exception;
       } else {
         actionError.value = exception;
       }
     } catch (exception) {
+      if (!_owns(generation, requestedFamilyId, startUserId)) return;
       final mapped = AppException.from(exception);
       if (family.value == null) {
         error.value = mapped;
@@ -162,10 +209,12 @@ class FamilyController extends GetxController {
         actionError.value = mapped;
       }
     } finally {
-      isLoading.value = false;
-      isRefreshing.value = false;
+      if (!_isClosed) {
+        isLoading.value = false;
+        isRefreshing.value = false;
+      }
     }
-    if (_pendingRefresh) {
+    if (_pendingRefresh && _isSessionValid(startUserId)) {
       _pendingRefresh = false;
       final nextFamilyId = _pendingFamilyId;
       _pendingFamilyId = null;
@@ -174,6 +223,9 @@ class FamilyController extends GetxController {
       } else {
         await load(refresh: true);
       }
+    } else if (_pendingRefresh) {
+      _pendingRefresh = false;
+      _pendingFamilyId = null;
     }
   }
 
@@ -194,27 +246,41 @@ class FamilyController extends GetxController {
     }
   }
 
-  Future<void> _loadAuxiliary(String familyId) async {
-    if (!_connectivity.isOnline.value) return;
+  Future<void> _loadAuxiliary(
+    String familyId, {
+    int? generation,
+    String? startUserId,
+  }) async {
+    if (!_connectivity.isOnline.value || _isClosed || !_session.isAuthenticated) {
+      return;
+    }
+    final activeUserId = startUserId ?? _session.userId.value;
+    final activeGeneration = generation ?? _generation;
     isAuxLoading.value = true;
     _auxFailure = null;
     auxError.value = null;
     try {
       final loadedDevices =
           await _guarded(() => _deviceRepository.fetchDevices(familyId));
-      if (loadedDevices != null && _familyId == familyId) {
+      if (!_owns(activeGeneration, familyId, activeUserId)) return;
+      if (loadedDevices != null) {
         devices.assignAll(loadedDevices);
       }
 
       final loadedRequests =
           await _guarded(() => _pairingRepository.fetchForFamily(familyId));
-      if (loadedRequests != null && _familyId == familyId) {
+      if (!_owns(activeGeneration, familyId, activeUserId)) return;
+      if (loadedRequests != null) {
         pairingRequests
             .assignAll(loadedRequests.where((request) => request.isPending));
       }
     } finally {
-      auxError.value = _familyId == familyId ? _auxFailure : null;
-      isAuxLoading.value = false;
+      if (!_isClosed) {
+        auxError.value = _owns(activeGeneration, familyId, activeUserId)
+            ? _auxFailure
+            : null;
+        isAuxLoading.value = false;
+      }
     }
   }
 
@@ -254,7 +320,7 @@ class FamilyController extends GetxController {
         childUserId: member.userId,
       );
       // Only the reloaded rows are presented; no optimistic removal.
-      await load(refresh: true);
+      await load(refresh: true, forceQueue: true);
       return true;
     } on AppException catch (exception) {
       actionError.value = exception;
