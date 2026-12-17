@@ -369,7 +369,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
                   ),
                   StatusChip(
                     label: _audioChipLabel(controller),
-                    tone: (controller.isMediaFlowing.value &&
+                    tone: (controller.isAudioFlowing.value &&
                             !controller.isLeaseUnconfirmed.value)
                         ? StatusTone.success
                         : StatusTone.warning,
@@ -583,7 +583,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
     if (controller.parentViewerHealth.value.audio == TrackHealthStatus.stale) {
       return 'Audio unavailable';
     }
-    if (controller.isMediaFlowing.value) return 'Audio live';
+    if (controller.isAudioFlowing.value) return 'Audio live';
     if (controller.isJoining.value) return 'Audio connecting…';
     if (controller.isCheckingAudio) return 'Audio checking…';
     return 'Audio not live';

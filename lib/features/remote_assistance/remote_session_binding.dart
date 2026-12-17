@@ -20,6 +20,9 @@ class RemoteSessionBinding extends Bindings {
       role: role,
       create: () => RemoteSessionController(
         remoteSessionRepository: Get.find<RemoteSessionRepository>(),
+        remoteConsentRepository: Get.isRegistered<RemoteConsentRepository>()
+            ? Get.find<RemoteConsentRepository>()
+            : null,
         session: Get.find<SessionService>(),
         deviceAdmin: Get.find<DeviceAdminService>(),
         sessionId: sessionId,

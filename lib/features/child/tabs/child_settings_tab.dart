@@ -234,9 +234,11 @@ class ChildSettingsTab extends GetView<ChildShellController> {
       subtitle: kVideoAssistanceEnabled
           ? 'These switches control whether your guardian can request audio or '
                 'video assistance. You can turn either option on or off at any '
-                'time.'
+                'time. Android camera and microphone permissions are managed '
+                'separately.'
           : 'This switch controls whether your guardian can request audio '
-                'assistance. You can turn it on or off at any time.',
+                'assistance. You can turn it on or off at any time. Android '
+                'microphone permission is managed separately.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -294,8 +296,9 @@ class ChildSettingsTab extends GetView<ChildShellController> {
         context,
         title: 'Turn off ${kind.label.toLowerCase()}?',
         message:
-            'Turning this off revokes ${kind.label.toLowerCase()} consent and '
-            'stops that media immediately. You can turn it back on later.',
+            'Turning this off stops ${kind == SessionKind.audio ? 'audio' : 'video'} '
+            'assistance and prevents new ${kind == SessionKind.audio ? 'audio' : 'video'} '
+            'sessions until you turn it back on.',
         confirmLabel: 'Turn off',
         destructive: true,
       );

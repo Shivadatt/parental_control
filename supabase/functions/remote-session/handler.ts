@@ -191,11 +191,14 @@ export async function handler(
             throw new ApiError("device_not_found", "The device was not found.", 404);
           }
           if (devResult.data.child_user_id !== auth.user.id) {
-            throw new ApiError("forbidden", "Only the child device owner can change consent.", 403);
+            throw new ApiError("forbidden", "Only the child device owner can manage consent.", 403);
           }
           familyId = devResult.data.family_id;
           childUserId = devResult.data.child_user_id;
         } else if (auth.profile.role === "parent") {
+          if (enabled) {
+            throw new ApiError("forbidden", "Only the child device can enable assistance consent.", 403);
+          }
           const dev = await requireActiveDeviceForParent(db, auth.user.id, deviceId);
           familyId = dev.family_id;
           childUserId = dev.child_user_id;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:parent_control/app/routes/app_routes.dart';
 import 'package:parent_control/core/config/env.dart';
@@ -643,7 +644,25 @@ class ChildShellController extends GetxController {
     await _loadActiveSession();
   }
 
-  Future<void> _stopMatchingActiveModality(SessionKind kind) async {
+  Future<void> _stopMatchingActiveModality(
+    SessionKind kind, {
+    required bool otherConsentEnabled,
+  }) async {
+    if (Get.isRegistered<RemoteSessionRegistry>()) {
+      final reg = Get.find<RemoteSessionRegistry>();
+      final activeCtrl = reg.active;
+      final activeSessionKind = activeCtrl?.session.value?.kind;
+      if (activeCtrl != null &&
+          (activeSessionKind == kind ||
+              activeSessionKind == SessionKind.video)) {
+        await activeCtrl.revokeModalityConsent(kind);
+        if (activeSessionKind == SessionKind.video &&
+            otherConsentEnabled &&
+            !activeCtrl.sharingStopped.value) {
+          return;
+        }
+      }
+    }
     final active = activeSession.value;
     String? matchingSessionId;
     if (active != null && active.kind == kind) {
@@ -654,42 +673,11 @@ class ChildShellController extends GetxController {
         matchingSessionId = reg.sessionId;
       }
     }
-    if (Get.isRegistered<RemoteSessionRegistry>()) {
-      final reg = Get.find<RemoteSessionRegistry>();
-      final activeCtrl = reg.active;
-      if (activeCtrl != null &&
-          activeCtrl.session.value?.kind == SessionKind.video &&
-          kind == SessionKind.audio) {
-        await activeCtrl.revokeAudioConsentInSession();
-        return;
-      }
-    }
     if (matchingSessionId != null) {
-      _childStoppedSessionIds.add(matchingSessionId);
-      pendingChildStopSessionId.value = matchingSessionId;
-    }
-    await _stopAssistanceServices(sessionId: matchingSessionId, kind: kind);
-    if (Get.isRegistered<RemoteSessionRegistry>()) {
-      final reg = Get.find<RemoteSessionRegistry>();
-      final activeCtrl = reg.active;
-      if (activeCtrl != null &&
-          activeCtrl.session.value?.kind == SessionKind.video &&
-          kind == SessionKind.audio) {
-        await activeCtrl.revokeAudioConsentInSession();
-        return;
-      }
-    }
-    if (matchingSessionId != null) {
+      await _stopAssistanceServices(sessionId: matchingSessionId, kind: kind);
       await _releaseSessionRegistry(sessionId: matchingSessionId);
-      final confirmed = await _confirmChildStopOnServer(matchingSessionId);
-      if (confirmed) {
-        _terminalSessionIds.add(matchingSessionId);
-        if (pendingChildStopSessionId.value == matchingSessionId) {
-          pendingChildStopSessionId.value = null;
-        }
-        if (activeSession.value?.id == matchingSessionId) {
-          activeSession.value = null;
-        }
+      if (activeSession.value?.id == matchingSessionId) {
+        activeSession.value = null;
       }
     }
   }
@@ -1227,8 +1215,8 @@ class ChildShellController extends GetxController {
 
   /// Updates persistent [kind] consent independently on behalf of the Child.
   ///
-  int _audioConsentGen = 0;
-  int _videoConsentGen = 0;
+  int _audioConsentGeneration = 0;
+  int _videoConsentGeneration = 0;
 
   /// Fails closed when offline, unlinked, missing required OS/notification
   /// permissions, or when the backend consent service is unavailable.
@@ -1240,9 +1228,9 @@ class ChildShellController extends GetxController {
         ? isUpdatingAudioConsent
         : isUpdatingVideoConsent;
     if (busy.value) return false;
-    final gen = kind == SessionKind.audio
-        ? ++_audioConsentGen
-        : ++_videoConsentGen;
+    final generation = kind == SessionKind.audio
+        ? ++_audioConsentGeneration
+        : ++_videoConsentGeneration;
     actionError.value = null;
     actionMessage.value = null;
     consentError.value = null;
@@ -1268,8 +1256,20 @@ class ChildShellController extends GetxController {
     }
     busy.value = true;
     try {
+      if (!_connectivity.isOnline.value) {
+        final offline = AppException.network();
+        consentError.value = offline;
+        actionError.value = offline;
+        return false;
+      }
       if (!enabled) {
-        await _stopMatchingActiveModality(kind);
+        final otherEnabled = kind == SessionKind.audio
+            ? remoteConsents.value.videoConsented
+            : remoteConsents.value.audioConsented;
+        await _stopMatchingActiveModality(
+          kind,
+          otherConsentEnabled: otherEnabled,
+        );
       }
       if (enabled) {
         if (_deviceAdmin.isAvailable && _connectivity.isOnline.value) {
@@ -1307,11 +1307,6 @@ class ChildShellController extends GetxController {
           actionError.value = failure;
           return false;
         }
-      } else if (!_connectivity.isOnline.value) {
-        final offline = AppException.network();
-        consentError.value = offline;
-        actionError.value = offline;
-        return false;
       }
 
       final updated = await repo.setModalityConsent(
@@ -1319,24 +1314,23 @@ class ChildShellController extends GetxController {
         kind: kind,
         enabled: enabled,
       );
-      final currentGen = kind == SessionKind.audio
-          ? _audioConsentGen
-          : _videoConsentGen;
-      if (gen != currentGen || device.value?.id != currentDevice.id) {
-        return false;
-      }
+      final latestGen = kind == SessionKind.audio
+          ? _audioConsentGeneration
+          : _videoConsentGeneration;
+      if (generation != latestGen) return false;
+      remoteConsents.value = updated;
       if (updated.error != null) {
         final failure = AppException('consent_error', updated.error!);
         consentError.value = failure;
         actionError.value = failure;
         return false;
       }
-      remoteConsents.value = updated;
       actionMessage.value = enabled
           ? '${kind.label} consent turned on.'
           : '${kind.label} consent turned off.';
       return true;
-    } catch (caught) {
+    } catch (caught, stack) {
+      debugPrint('setAssistanceConsent($kind, $enabled) failed: $caught\n$stack');
       final failure = AppException.from(caught);
       consentError.value = failure;
       actionError.value = failure;
