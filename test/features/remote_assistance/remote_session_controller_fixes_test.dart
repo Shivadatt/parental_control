@@ -418,4 +418,114 @@ void main() {
       );
     },
   );
+
+  test(
+    'FN06.07-IssueB: Parent stays Active with Video unavailable + Audio live when Child revokes Video consent',
+    () async {
+      final consentRepo = _MockRemoteConsentRepository();
+      when(() => consentRepo.fetchForDevice('dev-1')).thenAnswer(
+        (_) async => const DeviceRemoteConsents(
+          deviceId: 'dev-1',
+          audio: ModalityConsent(
+            kind: SessionKind.audio,
+            status: ModalityConsentStatus.enabled,
+            enabled: true,
+            version: 2,
+          ),
+          video: ModalityConsent(
+            kind: SessionKind.video,
+            status: ModalityConsentStatus.disabled,
+            enabled: false,
+            version: 2,
+          ),
+          isServerConfirmed: true,
+        ),
+      );
+      final peer = _MockRTCPeerConnection();
+      var sampleCall = 0;
+      when(() => peer.getStats()).thenAnswer((_) async {
+        sampleCall++;
+        final videoPkts = sampleCall <= 2 ? sampleCall * 100 : 200;
+        final videoBytes = sampleCall <= 2 ? sampleCall * 25000 : 50000;
+        final videoFrames = sampleCall <= 2 ? sampleCall * 30 : 60;
+        return [
+          StatsReport('audio-1', 'inbound-rtp', 0, {
+            'kind': 'audio',
+            'packetsReceived': sampleCall * 100,
+            'bytesReceived': sampleCall * 5000,
+          }),
+          StatsReport('video-1', 'inbound-rtp', 0, {
+            'kind': 'video',
+            'packetsReceived': videoPkts,
+            'bytesReceived': videoBytes,
+            'framesDecoded': videoFrames,
+          }),
+        ];
+      });
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        remoteConsentRepository: consentRepo,
+        session: SessionService()..userId.value = 'u-parent',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        audioIdleTimeout: const Duration(milliseconds: 50),
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+      controller.isConnected.value = true;
+      controller.isRemoteVideoActive.value = true;
+      controller.hasFirstVideoFrame.value = true;
+
+      await controller.sampleMediaStatsForTest(peer);
+      await controller.sampleMediaStatsForTest(peer);
+      expect(controller.isAudioFlowing.value, isTrue);
+      expect(controller.isVideoFlowing.value, isTrue);
+      expect(controller.statusLabel, 'Active');
+
+      await Future<void>.delayed(const Duration(milliseconds: 70));
+      await controller.sampleMediaStatsForTest(peer);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(controller.isAudioFlowing.value, isTrue);
+      expect(controller.isVideoFlowing.value, isFalse);
+      expect(controller.isMediaFlowing.value, isTrue);
+      expect(controller.statusLabel, 'Active');
+      expect(controller.cameraRevokedInSession.value, isTrue);
+      expect(controller.microphoneRevokedInSession.value, isFalse);
+      expect(controller.connectionWarning.value, isNull);
+    },
+  );
+
+  test(
+    'FN06.07-ConsentRepoError: Consent repository error fails closed to Reconnecting on disconnect',
+    () async {
+      final consentRepo = _MockRemoteConsentRepository();
+      when(() => consentRepo.fetchForDevice('dev-1'))
+          .thenThrow(Exception('network timeout'));
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        remoteConsentRepository: consentRepo,
+        session: SessionService()..userId.value = 'u-parent',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+      controller.isConnected.value = true;
+
+      controller.onMediaDisconnectedForTest();
+      await controller.reconcileDisconnectWithConsentForTest();
+
+      expect(controller.isConnected.value, isFalse);
+      expect(controller.statusLabel, 'Reconnecting');
+      expect(
+        controller.connectionWarning.value,
+        'Network connection interrupted. Attempting to reconnect...',
+      );
+    },
+  );
 }
