@@ -363,8 +363,47 @@ class RemoteSessionController extends GetxController {
   bool _consentCheckInFlight = false;
   bool _checkedStaleAudioConsent = false;
   bool _checkedStaleVideoConsent = false;
+  int? _lastRemoteOfferGen;
+  Future<void>? _renegotiationChain;
+  final RxBool isRenegotiating = false.obs;
+  final RxnString renegotiationError = RxnString();
   static const String _networkInterruptedWarning =
       'Network connection interrupted. Attempting to reconnect...';
+
+  @visibleForTesting
+  int get negotiationGenerationForTest => _negotiationGeneration;
+
+  @visibleForTesting
+  int? get pendingOfferGenerationForTest => _pendingOfferGeneration;
+
+  @visibleForTesting
+  bool get localOfferPendingForTest => _localOfferPending;
+
+  @visibleForTesting
+  void setLocalOfferPendingForTest(bool value) => _localOfferPending = value;
+
+  @visibleForTesting
+  Future<void> applySignalForTest(
+    RTCPeerConnection peer,
+    WebRtcSignal signal,
+  ) {
+    _peer ??= peer;
+    return _applySignal(peer, signal);
+  }
+
+  @visibleForTesting
+  Future<void> revokeModalityConsentForTest(
+    SessionKind kind, {
+    RTCPeerConnection? peer,
+    MediaStream? localStream,
+  }) async {
+    if (peer != null) _peer = peer;
+    if (localStream != null) {
+      _localStream = localStream;
+      _captureActive = true;
+    }
+    await revokeModalityConsent(kind);
+  }
   int _serverHeartbeatSequence = 0;
   int _nativeHeartbeatSequence = 0;
   bool _nativeInvalidationSent = false;
@@ -1166,22 +1205,60 @@ class RemoteSessionController extends GetxController {
         case SignalKind.offer:
           final sdp = jsonString(signal.payload['sdp']);
           if (sdp == null || sdp.isEmpty) return;
-          if (isParentRole && _localOfferPending) {
-            // The parent is the sole offerer. libwebrtc refuses a remote offer
-            // while it holds a local one, so answering would only fail; the
-            // child answers our pending offer instead.
+          final generation = jsonInt(signal.payload['gen']);
+          final isRenegotiate = signal.payload['renegotiate'] == true;
+          if (generation != null &&
+              _lastRemoteOfferGen != null &&
+              generation <= _lastRemoteOfferGen!) {
             return;
           }
-          // Either role may renegotiate (ICE restart), so both sides answer an
-          // inbound offer. If this side was also restarting, the remote offer
-          // wins and our pending restart is abandoned.
+          // A healthy child ignores a replayed initial offer; renegotiation
+          // with `renegotiate: true` is still accepted. Check before rollback
+          // so an in-flight child offer is not clobbered.
+          if (isChildRole &&
+              !isRenegotiate &&
+              _remoteDescriptionSet &&
+              isConnected.value) {
+            return;
+          }
+          if (_localOfferPending) {
+            if (isParentRole && !isRenegotiate) {
+              // The parent is the sole initial offerer. libwebrtc refuses a
+              // remote offer while it holds a local one.
+              return;
+            }
+            try {
+              await peer.setLocalDescription(
+                RTCSessionDescription('', 'rollback'),
+              );
+            } catch (_) {}
+            _localOfferPending = false;
+            _localOfferSentAt = null;
+            _pendingOfferGeneration = null;
+          }
+          // Either role may renegotiate (ICE restart or modality revocation),
+          // so both sides answer an inbound offer.
           _cancelIceRecovery();
           _localOfferPending = false;
           _localOfferSentAt = null;
-          // A healthy child ignores a replayed offer; renegotiation is only
-          // meaningful while the connection is down.
-          if (isChildRole && _remoteDescriptionSet && isConnected.value) {
-            return;
+          _pendingOfferGeneration = null;
+          if (generation != null) {
+            _lastRemoteOfferGen = generation;
+          }
+          if (isRenegotiate && isParentRole) {
+            final revokedKind = jsonString(signal.payload['revoked_kind']);
+            if (revokedKind == 'audio') {
+              microphoneRevokedInSession.value = true;
+              isAudioFlowing.value = false;
+              _audioStale = true;
+            } else if (revokedKind == 'video') {
+              cameraRevokedInSession.value = true;
+              isVideoFlowing.value = false;
+              _videoStale = true;
+            }
+            if (connectionWarning.value == _networkInterruptedWarning) {
+              connectionWarning.value = null;
+            }
           }
           await _answerOffer(
             peer,
@@ -1189,7 +1266,7 @@ class RemoteSessionController extends GetxController {
               sdp,
               jsonStringOr(signal.payload['type'], 'offer'),
             ),
-            jsonInt(signal.payload['gen']),
+            generation,
           );
           break;
       }
@@ -2512,43 +2589,26 @@ class RemoteSessionController extends GetxController {
     final stream = _localStream;
     final peer = _peer;
     if (peer != null) {
-      final matchingSenderIds = <String>{};
       try {
         final senders = await peer.getSenders();
         for (final sender in senders) {
           if (sender.track?.kind == kind) {
-            if (sender.senderId.isNotEmpty) {
-              matchingSenderIds.add(sender.senderId);
-            }
             try {
-              final params = sender.parameters;
-              final encodings = params.encodings;
-              if (encodings != null && encodings.isNotEmpty) {
-                for (final encoding in encodings) {
-                  encoding.active = false;
-                }
-                await sender.setParameters(params);
+              await peer.removeTrack(sender);
+            } catch (_) {
+              try {
+                await sender.replaceTrack(null);
+              } catch (e, st) {
+                debugPrint(
+                  '_stopLocalTracksByKind($kind) sender.replaceTrack(null) error: $e\n$st',
+                );
               }
-            } catch (_) {}
-            await sender.replaceTrack(null);
+            }
           }
         }
       } catch (e, st) {
-        debugPrint('_stopLocalTracksByKind($kind) peer.replaceTrack error: $e\n$st');
+        debugPrint('_stopLocalTracksByKind($kind) peer.removeTrack error: $e\n$st');
       }
-      try {
-        final transceivers = await peer.getTransceivers();
-        for (final transceiver in transceivers) {
-          final sender = transceiver.sender;
-          final matchesSender = matchingSenderIds.contains(sender.senderId) ||
-              sender.track?.kind == kind;
-          if (matchesSender) {
-            try {
-              await transceiver.setDirection(TransceiverDirection.Inactive);
-            } catch (_) {}
-          }
-        }
-      } catch (_) {}
     }
     if (stream != null) {
       final tracks = List<MediaStreamTrack>.of(
@@ -2574,8 +2634,74 @@ class RemoteSessionController extends GetxController {
     _refreshDomainHealth();
   }
 
+  Future<void> _renegotiateModalityRevocation(SessionKind kind) {
+    final prev = _renegotiationChain ?? Future<void>.value();
+    final next = prev.catchError((_) {}).then((_) async {
+      final peer = _peer;
+      final current = session.value;
+      if (_isClosed ||
+          peer == null ||
+          !identical(_peer, peer) ||
+          current == null ||
+          !current.status.isOpen ||
+          sharingStopped.value) {
+        return;
+      }
+      isRenegotiating.value = true;
+      renegotiationError.value = null;
+      try {
+        final generation = ++_negotiationGeneration;
+        _localOfferPending = true;
+        _localOfferSentAt = DateTime.now();
+        _pendingOfferGeneration = generation;
+        final offer = await peer.createOffer();
+        if (_isClosed || !identical(_peer, peer)) {
+          if (_pendingOfferGeneration == generation) {
+            _localOfferPending = false;
+            _localOfferSentAt = null;
+            _pendingOfferGeneration = null;
+          }
+          return;
+        }
+        await peer.setLocalDescription(offer);
+        if (_isClosed || !identical(_peer, peer)) {
+          if (_pendingOfferGeneration == generation) {
+            _localOfferPending = false;
+            _localOfferSentAt = null;
+            _pendingOfferGeneration = null;
+          }
+          return;
+        }
+        await _remoteSessionRepository.sendSignal(
+          sessionId: sessionId,
+          kind: SignalKind.offer,
+          payload: {
+            'sdp': offer.sdp,
+            'type': offer.type ?? 'offer',
+            'gen': generation,
+            'renegotiate': true,
+            'revoked_kind': kind.wireName,
+          },
+        );
+      } catch (e) {
+        _localOfferPending = false;
+        _localOfferSentAt = null;
+        _pendingOfferGeneration = null;
+        renegotiationError.value = 'Media renegotiation failed: $e';
+      } finally {
+        isRenegotiating.value = false;
+      }
+    });
+    _renegotiationChain = next;
+    return next;
+  }
+
   @visibleForTesting
-  Future<void> checkPermissionsForTest({MediaStream? localStream}) async {
+  Future<void> checkPermissionsForTest({
+    RTCPeerConnection? peer,
+    MediaStream? localStream,
+  }) async {
+    if (peer != null) _peer = peer;
     if (localStream != null) {
       _localStream = localStream;
       _captureActive = true;
@@ -2607,6 +2733,7 @@ class RemoteSessionController extends GetxController {
       }
       cameraRevokedInSession.value = true;
       await _stopLocalTracksByKind('video');
+      await _renegotiateModalityRevocation(SessionKind.video);
       actionError.value = const AppException(
         'consent_revoked',
         'Video assistance consent turned off. Camera released; audio continues.',
@@ -2624,6 +2751,7 @@ class RemoteSessionController extends GetxController {
       }
       microphoneRevokedInSession.value = true;
       await _stopLocalTracksByKind('audio');
+      await _renegotiateModalityRevocation(SessionKind.audio);
       actionError.value = const AppException(
         'consent_revoked',
         'Audio assistance consent turned off. Microphone released; video continues.',
@@ -2668,6 +2796,7 @@ class RemoteSessionController extends GetxController {
         cameraRevokedInSession.value = true;
         permissionDenied.value = true;
         await _stopLocalTracksByKind('video');
+        await _renegotiateModalityRevocation(SessionKind.video);
         actionError.value = const AppException(
           'permission_revoked',
           'Camera permission revoked. Video stopped and camera released; '
@@ -2680,6 +2809,7 @@ class RemoteSessionController extends GetxController {
         microphoneRevokedInSession.value = true;
         permissionDenied.value = true;
         await _stopLocalTracksByKind('audio');
+        await _renegotiateModalityRevocation(SessionKind.audio);
         actionError.value = const AppException(
           'permission_revoked',
           'Microphone permission revoked. Audio stopped and microphone '
@@ -2687,20 +2817,22 @@ class RemoteSessionController extends GetxController {
         );
         return;
       }
-      final serviceRunning = await _deviceAdmin
-          .probeAudioAssistanceServiceRunning();
-      // A null probe means the bridge could not be read. Only an explicit
-      // "not running" may terminate local capture.
-      if (serviceRunning == false && _captureActive && !_isClosed) {
-        unawaited(
-          _terminateForFailure(
-            code: 'microphone_service_failed',
-            message:
-                'The microphone foreground service is no longer running, so '
-                'sharing stopped on this phone. The session stays open until '
-                'your guardian ends it.',
-          ),
-        );
+      if (!microphoneRevokedInSession.value) {
+        final serviceRunning = await _deviceAdmin
+            .probeAudioAssistanceServiceRunning();
+        // A null probe means the bridge could not be read. Only an explicit
+        // "not running" may terminate local capture.
+        if (serviceRunning == false && _captureActive && !_isClosed) {
+          unawaited(
+            _terminateForFailure(
+              code: 'microphone_service_failed',
+              message:
+                  'The microphone foreground service is no longer running, so '
+                  'sharing stopped on this phone. The session stays open until '
+                  'your guardian ends it.',
+            ),
+          );
+        }
       }
     } catch (_) {
       // A failed probe is not proof of revocation.
@@ -3553,6 +3685,10 @@ class RemoteSessionController extends GetxController {
     microphoneRevokedInSession.value = false;
     _checkedStaleAudioConsent = false;
     _checkedStaleVideoConsent = false;
+    _lastRemoteOfferGen = null;
+    _renegotiationChain = null;
+    isRenegotiating.value = false;
+    renegotiationError.value = null;
     final waiter = _serviceStartCompleter;
     if (waiter != null && !waiter.isCompleted) waiter.complete(false);
     _serviceStartCompleter = null;

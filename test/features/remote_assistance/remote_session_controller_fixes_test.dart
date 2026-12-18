@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get/get.dart';
@@ -22,6 +24,10 @@ class _MockDeviceAdminService extends Mock implements DeviceAdminService {}
 class _MockRTCVideoRenderer extends Mock implements RTCVideoRenderer {}
 
 class _MockRTCPeerConnection extends Mock implements RTCPeerConnection {}
+
+class _MockRTCRtpSender extends Mock implements RTCRtpSender {}
+
+class _FakeRTCSessionDescription extends Fake implements RTCSessionDescription {}
 
 class _FakeMediaStreamTrack extends Fake implements MediaStreamTrack {
   _FakeMediaStreamTrack(this.kind);
@@ -55,10 +61,16 @@ class _FakeMediaStream extends Fake implements MediaStream {
   List<MediaStreamTrack> getVideoTracks() => List.unmodifiable(_videoTracks);
 
   @override
+  List<MediaStreamTrack> getTracks() => [..._audioTracks, ..._videoTracks];
+
+  @override
   Future<void> removeTrack(MediaStreamTrack track, {bool removeFromNative = true}) async {
     _audioTracks.remove(track);
     _videoTracks.remove(track);
   }
+
+  @override
+  Future<void> dispose() async {}
 }
 
 class _LiveMutableMediaStream extends Fake implements MediaStream {
@@ -73,10 +85,16 @@ class _LiveMutableMediaStream extends Fake implements MediaStream {
   List<MediaStreamTrack> getVideoTracks() => _videoTracks;
 
   @override
+  List<MediaStreamTrack> getTracks() => [..._audioTracks, ..._videoTracks];
+
+  @override
   Future<void> removeTrack(MediaStreamTrack track, {bool removeFromNative = true}) async {
     _audioTracks.remove(track);
     _videoTracks.remove(track);
   }
+
+  @override
+  Future<void> dispose() async {}
 }
 
 RemoteSession _videoSession({String status = 'active'}) {
@@ -96,6 +114,14 @@ RemoteSession _videoSession({String status = 'active'}) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    registerFallbackValue(SignalKind.offer);
+    registerFallbackValue(_FakeRTCSessionDescription());
+    registerFallbackValue(_MockRTCRtpSender());
+  });
+
   late _MockRemoteSessionRepository repo;
   late _MockDeviceAdminService deviceAdmin;
   late _MockRTCVideoRenderer renderer;
@@ -525,6 +551,1024 @@ void main() {
       expect(
         controller.connectionWarning.value,
         'Network connection interrupted. Attempting to reconnect...',
+      );
+    },
+  );
+
+  test(
+    'FN06.12-ApproachA: Revoking Video during combined session stops only video track and leaves audio track live',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
+          .thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      await controller.revokeModalityConsent(SessionKind.video);
+
+      expect(controller.cameraRevokedInSession.value, isTrue);
+      expect(controller.microphoneRevokedInSession.value, isFalse);
+      expect(videoTrack.stopped, isTrue);
+      expect(audioTrack.stopped, isFalse);
+      expect(controller.hasLiveLocalCaptureTracks(), isTrue);
+      expect(controller.sharingStopped.value, isFalse);
+
+      // Revoking remaining Audio stops all media without duplicate errors.
+      await controller.revokeModalityConsent(SessionKind.audio);
+      expect(controller.sharingStopped.value, isTrue);
+    },
+  );
+
+  test(
+    'FN06.12-ServiceGuard: probeAudioAssistanceServiceRunning() == false does not terminate video after Audio consent revocation',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      var serviceRunning = true;
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
+          .thenAnswer((_) async => serviceRunning);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      await controller.revokeModalityConsent(SessionKind.audio);
+      serviceRunning = false;
+      await controller.checkPermissionsForTest();
+
+      expect(controller.microphoneRevokedInSession.value, isTrue);
+      expect(controller.cameraRevokedInSession.value, isFalse);
+      expect(videoTrack.stopped, isFalse);
+      expect(controller.sharingStopped.value, isFalse);
+    },
+  );
+
+  test(
+    'FN06.13-1: Audio revocation initiates single renegotiate=true offer (revoked_kind=audio) and preserves video track',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      final videoSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => videoSender.track).thenReturn(videoTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+      );
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      await controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+
+      expect(controller.microphoneRevokedInSession.value, isTrue);
+      expect(controller.cameraRevokedInSession.value, isFalse);
+      expect(audioTrack.stopped, isTrue);
+      expect(videoTrack.stopped, isFalse);
+      expect(controller.sharingStopped.value, isFalse);
+      expect(controller.negotiationGenerationForTest, 1);
+      expect(controller.pendingOfferGenerationForTest, 1);
+      expect(controller.localOfferPendingForTest, isTrue);
+
+      final captured = verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.offer,
+          payload: captureAny(named: 'payload'),
+        ),
+      ).captured;
+      expect(captured, hasLength(1));
+      final payload = Map<String, dynamic>.from(captured.single as Map);
+      expect(payload['renegotiate'], isTrue);
+      expect(payload['revoked_kind'], 'audio');
+      expect(payload['gen'], 1);
+      verify(() => peer.removeTrack(audioSender)).called(1);
+      verifyNever(() => peer.removeTrack(videoSender));
+    },
+  );
+
+  test(
+    'FN06.13-2: Video revocation initiates single renegotiate=true offer (revoked_kind=video) and preserves audio track',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      final videoSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => videoSender.track).thenReturn(videoTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(() => peer.removeTrack(videoSender)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+      );
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      await controller.revokeModalityConsentForTest(SessionKind.video, peer: peer);
+
+      expect(controller.cameraRevokedInSession.value, isTrue);
+      expect(controller.microphoneRevokedInSession.value, isFalse);
+      expect(videoTrack.stopped, isTrue);
+      expect(audioTrack.stopped, isFalse);
+      expect(controller.sharingStopped.value, isFalse);
+      expect(controller.negotiationGenerationForTest, 1);
+
+      final captured = verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.offer,
+          payload: captureAny(named: 'payload'),
+        ),
+      ).captured;
+      expect(captured, hasLength(1));
+      final payload = Map<String, dynamic>.from(captured.single as Map);
+      expect(payload['renegotiate'], isTrue);
+      expect(payload['revoked_kind'], 'video');
+      expect(payload['gen'], 1);
+      verify(() => peer.removeTrack(videoSender)).called(1);
+      verifyNever(() => peer.removeTrack(audioSender));
+    },
+  );
+
+  test(
+    'FN06.13-3: Concurrent Audio + Video revocations serialize cleanly and terminate capture once both are revoked',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      final videoSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => videoSender.track).thenReturn(videoTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(() => peer.removeTrack(any())).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer');
+      });
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => peer.close()).thenAnswer((_) async {});
+      when(() => peer.dispose()).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      await Future.wait([
+        controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer),
+        controller.revokeModalityConsentForTest(SessionKind.video, peer: peer),
+      ]);
+
+      expect(audioTrack.stopped, isTrue);
+      expect(videoTrack.stopped, isTrue);
+      expect(controller.sharingStopped.value, isTrue);
+      expect(controller.canJoin, isFalse);
+      expect(controller.isRenegotiating.value, isFalse);
+      verifyNever(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.offer,
+          payload: any(named: 'payload'),
+        ),
+      );
+    },
+  );
+
+  test(
+    'FN06.13-4: Rejects duplicate/stale offers (gen <= lastRemoteOfferGen) and stale answers (gen != pendingOfferGeneration)',
+    () async {
+      final peer = _MockRTCPeerConnection();
+      when(() => peer.setRemoteDescription(any())).thenAnswer((_) async {});
+      when(() => peer.createAnswer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\nanswer\r\n', 'answer'),
+      );
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final parentController = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        suppressParentLeaseRenewForTest: true,
+      );
+      parentController.session.value = _videoSession();
+      parentController.isConnected.value = true;
+
+      // Apply gen=2 renegotiate offer -> accepted & answered.
+      await parentController.applySignalForTest(
+        peer,
+        WebRtcSignal(
+          id: 'sig-2',
+          sessionId: 'sess-1',
+          fromUserId: 'u-child',
+          kind: SignalKind.offer,
+          payload: {
+            'sdp': 'v=0\r\noffer2\r\n',
+            'type': 'offer',
+            'renegotiate': true,
+            'revoked_kind': 'audio',
+            'gen': 2,
+          },
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+      // Duplicate gen=2 and stale gen=1 -> both ignored.
+      await parentController.applySignalForTest(
+        peer,
+        WebRtcSignal(
+          id: 'sig-2-dup',
+          sessionId: 'sess-1',
+          fromUserId: 'u-child',
+          kind: SignalKind.offer,
+          payload: {
+            'sdp': 'v=0\r\noffer2\r\n',
+            'type': 'offer',
+            'renegotiate': true,
+            'revoked_kind': 'audio',
+            'gen': 2,
+          },
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+      await parentController.applySignalForTest(
+        peer,
+        WebRtcSignal(
+          id: 'sig-1-stale',
+          sessionId: 'sess-1',
+          fromUserId: 'u-child',
+          kind: SignalKind.offer,
+          payload: {
+            'sdp': 'v=0\r\noffer1\r\n',
+            'type': 'offer',
+            'renegotiate': true,
+            'revoked_kind': 'video',
+            'gen': 1,
+          },
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+
+      verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.answer,
+          payload: any(named: 'payload'),
+        ),
+      ).called(1);
+      expect(parentController.microphoneRevokedInSession.value, isTrue);
+      expect(parentController.cameraRevokedInSession.value, isFalse);
+
+      // Child side: stale answer with gen=0 while pendingOfferGeneration==1 is ignored.
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final childPeer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => childPeer.getSenders()).thenAnswer((_) async => [audioSender]);
+      when(() => childPeer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(() => childPeer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\noffer\r\n', 'offer'),
+      );
+      when(() => childPeer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => childPeer.setRemoteDescription(any())).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final childController = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      childController.session.value = _videoSession();
+      await childController.checkPermissionsForTest(localStream: stream);
+      await childController.revokeModalityConsentForTest(SessionKind.audio, peer: childPeer);
+      expect(childController.pendingOfferGenerationForTest, 1);
+
+      await childController.applySignalForTest(
+        childPeer,
+        WebRtcSignal(
+          id: 'ans-stale',
+          sessionId: 'sess-1',
+          fromUserId: 'u-parent',
+          kind: SignalKind.answer,
+          payload: {'sdp': 'v=0\r\nans\r\n', 'type': 'answer', 'gen': 0},
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+      verifyNever(() => childPeer.setRemoteDescription(any()));
+      expect(childController.localOfferPendingForTest, isTrue);
+
+      await childController.applySignalForTest(
+        childPeer,
+        WebRtcSignal(
+          id: 'ans-1',
+          sessionId: 'sess-1',
+          fromUserId: 'u-parent',
+          kind: SignalKind.answer,
+          payload: {'sdp': 'v=0\r\nans\r\n', 'type': 'answer', 'gen': 1},
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+      verify(() => childPeer.setRemoteDescription(any())).called(1);
+      expect(childController.localOfferPendingForTest, isFalse);
+    },
+  );
+
+  test(
+    'FN06.13-5: Parent glare (localOfferPending=true when renegotiate=true arrives) rolls back and sends answer',
+    () async {
+      final peer = _MockRTCPeerConnection();
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => peer.setRemoteDescription(any())).thenAnswer((_) async {});
+      when(() => peer.createAnswer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\nans-glare\r\n', 'answer'),
+      );
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.isConnected.value = true;
+      controller.setLocalOfferPendingForTest(true);
+
+      await controller.applySignalForTest(
+        peer,
+        WebRtcSignal(
+          id: 'sig-glare',
+          sessionId: 'sess-1',
+          fromUserId: 'u-child',
+          kind: SignalKind.offer,
+          payload: {
+            'sdp': 'v=0\r\noffer-glare\r\n',
+            'type': 'offer',
+            'renegotiate': true,
+            'revoked_kind': 'video',
+            'gen': 1,
+          },
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+
+      expect(controller.localOfferPendingForTest, isFalse);
+      expect(controller.cameraRevokedInSession.value, isTrue);
+      final localDescs = verify(() => peer.setLocalDescription(captureAny())).captured;
+      expect(localDescs.map((d) => (d as RTCSessionDescription).type), containsAll(['rollback', 'answer']));
+      verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.answer,
+          payload: any(named: 'payload'),
+        ),
+      ).called(1);
+    },
+  );
+
+  test(
+    'FN06.13-6: Renegotiation failure sets renegotiationError and clears localOfferPending without throwing',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender]);
+      when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenThrow(Exception('SDP createOffer failed'));
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      await controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+
+      expect(controller.renegotiationError.value, isNotNull);
+      expect(controller.isRenegotiating.value, isFalse);
+      expect(controller.localOfferPendingForTest, isFalse);
+      expect(audioTrack.stopped, isTrue);
+      expect(videoTrack.stopped, isFalse);
+    },
+  );
+
+  test(
+    'FN06.15-1: Replayed initial Parent offer does not clear Child pending renegotiation offer before answer arrives',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final childPeer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => childPeer.getSenders()).thenAnswer((_) async => [audioSender]);
+      when(() => childPeer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(() => childPeer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\nreneg-offer\r\n', 'offer'),
+      );
+      when(() => childPeer.createAnswer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\ninit-answer\r\n', 'answer'),
+      );
+      when(() => childPeer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => childPeer.setRemoteDescription(any())).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
+          .thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final childController = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      childController.session.value = _videoSession();
+
+      final initialOffer = WebRtcSignal(
+        id: 'offer-init',
+        sessionId: 'sess-1',
+        fromUserId: 'u-parent',
+        kind: SignalKind.offer,
+        payload: {'sdp': 'v=0\r\ninit-offer\r\n', 'type': 'offer'},
+        createdAt: DateTime.utc(2026, 12, 18),
+      );
+      await childController.applySignalForTest(childPeer, initialOffer);
+      childController.isConnected.value = true;
+
+      await childController.checkPermissionsForTest(localStream: stream);
+      await childController.revokeModalityConsentForTest(
+        SessionKind.audio,
+        peer: childPeer,
+      );
+      expect(childController.localOfferPendingForTest, isTrue);
+      expect(childController.pendingOfferGenerationForTest, 1);
+
+      clearInteractions(childPeer);
+
+      await childController.applySignalForTest(childPeer, initialOffer);
+      expect(childController.localOfferPendingForTest, isTrue);
+      verifyNever(() => childPeer.setRemoteDescription(any()));
+      verifyNever(() => childPeer.createAnswer(any()));
+
+      await childController.applySignalForTest(
+        childPeer,
+        WebRtcSignal(
+          id: 'ans-1',
+          sessionId: 'sess-1',
+          fromUserId: 'u-parent',
+          kind: SignalKind.answer,
+          payload: {'sdp': 'v=0\r\nans-1\r\n', 'type': 'answer', 'gen': 1},
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+      verify(() => childPeer.setRemoteDescription(any())).called(1);
+      expect(childController.localOfferPendingForTest, isFalse);
+    },
+  );
+
+  test(
+    'FN06.15-2: Child glare (!isConnected, localOfferPending=true) rolls back local offer and answers Parent offer with inbound gen',
+    () async {
+      final peer = _MockRTCPeerConnection();
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => peer.setRemoteDescription(any())).thenAnswer((_) async {});
+      when(() => peer.createAnswer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\nchild-ans\r\n', 'answer'),
+      );
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final childController = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      childController.session.value = _videoSession();
+      childController.isConnected.value = false;
+      childController.setLocalOfferPendingForTest(true);
+
+      await childController.applySignalForTest(
+        peer,
+        WebRtcSignal(
+          id: 'sig-parent-offer-glare',
+          sessionId: 'sess-1',
+          fromUserId: 'u-parent',
+          kind: SignalKind.offer,
+          payload: {
+            'sdp': 'v=0\r\nparent-offer\r\n',
+            'type': 'offer',
+            'gen': 3,
+          },
+          createdAt: DateTime.utc(2026, 12, 18),
+        ),
+      );
+
+      expect(childController.localOfferPendingForTest, isFalse);
+      expect(childController.pendingOfferGenerationForTest, isNull);
+      expect(childController.connectionWarning.value, isNull);
+      final localDescs = verify(() => peer.setLocalDescription(captureAny())).captured;
+      expect(
+        localDescs.map((d) => (d as RTCSessionDescription).type).toList(),
+        ['rollback', 'answer'],
+      );
+      verify(() => peer.setRemoteDescription(any())).called(1);
+      final sentPayload = verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.answer,
+          payload: captureAny(named: 'payload'),
+        ),
+      ).captured.single as Map<String, dynamic>;
+      expect(sentPayload['gen'], 3);
+      expect(sentPayload['type'], 'answer');
+    },
+  );
+
+  test(
+    'FN06.15-3: OS camera permission revocation during combined video session stops video track and renegotiates with revoked_kind=video',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      final videoSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => videoSender.track).thenReturn(videoTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(() => peer.removeTrack(videoSender)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\noffer-cam-revoked\r\n', 'offer'),
+      );
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
+          .thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: false,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+
+      await controller.checkPermissionsForTest(peer: peer, localStream: stream);
+
+      expect(controller.cameraRevokedInSession.value, isTrue);
+      expect(controller.microphoneRevokedInSession.value, isFalse);
+      expect(controller.permissionDenied.value, isTrue);
+      expect(controller.actionError.value?.code, 'permission_revoked');
+      expect(controller.sharingStopped.value, isFalse);
+      expect(videoTrack.stopped, isTrue);
+      expect(audioTrack.stopped, isFalse);
+      expect(controller.hasLiveLocalCaptureTracks(), isTrue);
+
+      verify(() => peer.removeTrack(videoSender)).called(1);
+      verifyNever(() => peer.removeTrack(audioSender));
+      final payload = verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.offer,
+          payload: captureAny(named: 'payload'),
+        ),
+      ).captured.single as Map<String, dynamic>;
+      expect(payload['renegotiate'], isTrue);
+      expect(payload['revoked_kind'], 'video');
+      expect(payload['gen'], 1);
+    },
+  );
+
+  test(
+    'FN06.15-4: OS microphone permission revocation during combined video session stops audio track and renegotiates with revoked_kind=audio',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      final videoSender = _MockRTCRtpSender();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => videoSender.track).thenReturn(videoTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\noffer-mic-revoked\r\n', 'offer'),
+      );
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
+          .thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: false,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+
+      await controller.checkPermissionsForTest(peer: peer, localStream: stream);
+
+      expect(controller.microphoneRevokedInSession.value, isTrue);
+      expect(controller.cameraRevokedInSession.value, isFalse);
+      expect(controller.permissionDenied.value, isTrue);
+      expect(controller.actionError.value?.code, 'permission_revoked');
+      expect(controller.sharingStopped.value, isFalse);
+      expect(audioTrack.stopped, isTrue);
+      expect(videoTrack.stopped, isFalse);
+      expect(controller.hasLiveLocalCaptureTracks(), isTrue);
+
+      verify(() => peer.removeTrack(audioSender)).called(1);
+      verifyNever(() => peer.removeTrack(videoSender));
+      final payload = verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.offer,
+          payload: captureAny(named: 'payload'),
+        ),
+      ).captured.single as Map<String, dynamic>;
+      expect(payload['renegotiate'], isTrue);
+      expect(payload['revoked_kind'], 'audio');
+      expect(payload['gen'], 1);
+    },
+  );
+
+  test(
+    'FN06.15-5: _stopLocalTracksByKind continues remaining senders when both removeTrack and replaceTrack(null) throw',
+    () async {
+      final audioTrack1 = _FakeMediaStreamTrack('audio');
+      final audioTrack2 = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack1, audioTrack2], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender1 = _MockRTCRtpSender();
+      final audioSender2 = _MockRTCRtpSender();
+      when(() => audioSender1.track).thenReturn(audioTrack1);
+      when(() => audioSender2.track).thenReturn(audioTrack2);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender1, audioSender2]);
+      when(() => peer.removeTrack(audioSender1)).thenThrow(Exception('removeTrack failed'));
+      when(() => audioSender1.replaceTrack(null)).thenThrow(Exception('replaceTrack failed'));
+      when(() => peer.removeTrack(audioSender2)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+      );
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      await controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+
+      verify(() => audioSender1.replaceTrack(null)).called(1);
+      verify(() => peer.removeTrack(audioSender2)).called(1);
+      expect(audioTrack1.stopped, isTrue);
+      expect(audioTrack2.stopped, isTrue);
+      expect(videoTrack.stopped, isFalse);
+      expect(controller.isRenegotiating.value, isFalse);
+    },
+  );
+
+  test(
+    'FN06.15-6: Early return after createOffer when controller closes clears pending offer state',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      final offerCompleter = Completer<RTCSessionDescription>();
+      final offerStarted = Completer<void>();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender]);
+      when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer((_) {
+        if (!offerStarted.isCompleted) offerStarted.complete();
+        return offerCompleter.future;
+      });
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      final future = controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+      await offerStarted.future;
+      expect(controller.localOfferPendingForTest, isTrue);
+      expect(controller.pendingOfferGenerationForTest, isNotNull);
+
+      controller.onClose();
+      offerCompleter.complete(RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'));
+      await future;
+
+      expect(controller.localOfferPendingForTest, isFalse);
+      expect(controller.pendingOfferGenerationForTest, isNull);
+      expect(controller.isRenegotiating.value, isFalse);
+      verifyNever(() => peer.setLocalDescription(any()));
+    },
+  );
+
+  test(
+    'FN06.15-7: Early return after setLocalDescription when controller closes clears pending offer state',
+    () async {
+      final audioTrack = _FakeMediaStreamTrack('audio');
+      final videoTrack = _FakeMediaStreamTrack('video');
+      final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
+      final peer = _MockRTCPeerConnection();
+      final audioSender = _MockRTCRtpSender();
+      final setLocalCompleter = Completer<void>();
+      final setLocalStarted = Completer<void>();
+      when(() => audioSender.track).thenReturn(audioTrack);
+      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender]);
+      when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(() => peer.createOffer(any())).thenAnswer(
+        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+      );
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) {
+        if (!setLocalStarted.isCompleted) setLocalStarted.complete();
+        return setLocalCompleter.future;
+      });
+      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(() => deviceAdmin.getCapabilities()).thenAnswer(
+        (_) async => const DeviceCapabilities(
+          available: true,
+          microphoneGranted: true,
+          cameraGranted: true,
+        ),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      controller.session.value = _videoSession();
+      await controller.checkPermissionsForTest(localStream: stream);
+
+      final future = controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+      await setLocalStarted.future;
+      expect(controller.localOfferPendingForTest, isTrue);
+      expect(controller.pendingOfferGenerationForTest, isNotNull);
+
+      controller.onClose();
+      setLocalCompleter.complete();
+      await future;
+
+      expect(controller.localOfferPendingForTest, isFalse);
+      expect(controller.pendingOfferGenerationForTest, isNull);
+      expect(controller.isRenegotiating.value, isFalse);
+      verifyNever(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
       );
     },
   );
