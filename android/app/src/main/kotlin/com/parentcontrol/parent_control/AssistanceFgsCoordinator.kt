@@ -1,5 +1,7 @@
 package com.parentcontrol.parent_control
 
+import android.app.ActivityManager
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -84,6 +86,7 @@ object AssistanceFgsCoordinator {
     const val EXTRA_SESSION_ID = "sessionId"
     const val REASON_PERMISSION_DENIED = "permission_denied"
     const val REASON_NOTIFICATION_PERMISSION_REQUIRED = "notification_permission_required"
+    const val REASON_BACKGROUND_RESTRICTED = "background_restricted"
     const val REASON_START_FOREGROUND_FAILED = "start_foreground_failed"
     const val REASON_START_FOREGROUND_SERVICE_FAILED = "start_foreground_service_failed"
     const val REASON_SESSION_MISMATCH = "session_mismatch"
@@ -561,6 +564,17 @@ object AssistanceFgsCoordinator {
             return false
         }
 
+        if (isBackgroundStartRestricted(context)) {
+            lastError = REASON_BACKGROUND_RESTRICTED
+            NativeEventBus.emitAssistanceStartFailed(
+                reason = REASON_BACKGROUND_RESTRICTED,
+                kind = spec.kind.wireName,
+                sessionId = sessionId,
+                generation = currentGen
+            )
+            return false
+        }
+
         return try {
             stopRequested = false
             val intent = Intent(context, spec.serviceClass).apply {
@@ -568,8 +582,33 @@ object AssistanceFgsCoordinator {
             }
             ContextCompat.startForegroundService(context, intent)
             true
+        } catch (error: Exception) {
+            lastError = if (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                error is ForegroundServiceStartNotAllowedException
+            ) {
+                REASON_BACKGROUND_RESTRICTED
+            } else {
+                REASON_START_FOREGROUND_SERVICE_FAILED
+            }
+            false
+        }
+    }
+
+    fun isBackgroundStartRestricted(
+        sdkInt: Int,
+        appProcessImportance: Int
+    ): Boolean =
+        sdkInt >= Build.VERSION_CODES.S &&
+            appProcessImportance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+
+    private fun isBackgroundStartRestricted(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        return try {
+            val info = ActivityManager.RunningAppProcessInfo()
+            ActivityManager.getMyMemoryState(info)
+            isBackgroundStartRestricted(Build.VERSION.SDK_INT, info.importance)
         } catch (_: Exception) {
-            lastError = REASON_START_FOREGROUND_SERVICE_FAILED
             false
         }
     }

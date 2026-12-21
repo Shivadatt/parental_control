@@ -152,7 +152,17 @@ class NativeBridge private constructor(
                         AssistanceFgsCoordinator.ModalityKind.VIDEO -> VideoAssistanceService.start(context, sessionId)
                         null -> false
                     }
-                    result.success(started)
+                    if (!started &&
+                        AssistanceFgsCoordinator.lastError == AssistanceFgsCoordinator.REASON_BACKGROUND_RESTRICTED
+                    ) {
+                        result.error(
+                            AssistanceFgsCoordinator.REASON_BACKGROUND_RESTRICTED,
+                            "Child app must be in the foreground to start camera/microphone.",
+                            null
+                        )
+                    } else {
+                        result.success(started)
+                    }
                 }
                 "stopAssistanceService" -> {
                     val kind = AssistanceFgsCoordinator.ModalityKind.fromWire(stringArgument(call, "kind"))
@@ -198,7 +208,18 @@ class NativeBridge private constructor(
                 }
                 "startAudioAssistanceService" -> {
                     val sessionId = stringArgument(call, "sessionId")
-                    result.success(AudioAssistanceService.start(context, sessionId))
+                    val started = AudioAssistanceService.start(context, sessionId)
+                    if (!started &&
+                        AssistanceFgsCoordinator.lastError == AssistanceFgsCoordinator.REASON_BACKGROUND_RESTRICTED
+                    ) {
+                        result.error(
+                            AssistanceFgsCoordinator.REASON_BACKGROUND_RESTRICTED,
+                            "Child app must be in the foreground to start camera/microphone.",
+                            null
+                        )
+                    } else {
+                        result.success(started)
+                    }
                 }
                 "stopAudioAssistanceService" -> {
                     AssistanceFgsCoordinator.stopAll(context)

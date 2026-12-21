@@ -60,11 +60,10 @@ class AssistanceNativeEvent {
     final generation = jsonIntOr(raw['generation'], 0);
     if (generation < 0) return null;
 
-    final requiresServerTermination =
-        raw['requiresServerTermination'] is bool
-            ? raw['requiresServerTermination'] as bool
-            : (type == AssistanceNativeEventType.stopped &&
-                  reason == 'child_stopped');
+    final requiresServerTermination = raw['requiresServerTermination'] is bool
+        ? raw['requiresServerTermination'] as bool
+        : (type == AssistanceNativeEventType.stopped &&
+              reason == 'child_stopped');
 
     // Canonical Stop requiring server termination must always name a sessionId.
     if (requiresServerTermination && (sessionId == null || sessionId.isEmpty)) {
@@ -113,7 +112,9 @@ class AssistanceServiceStatus {
 
   factory AssistanceServiceStatus.fromJson(Map<String, dynamic> map) {
     final activeKindRaw = jsonString(map['activeKind'])?.toLowerCase();
-    final pendingKindRaw = jsonString(map['pendingChildStopKind'])?.toLowerCase();
+    final pendingKindRaw = jsonString(
+      map['pendingChildStopKind'],
+    )?.toLowerCase();
     return AssistanceServiceStatus(
       isRunning: jsonBoolOr(map['isRunning']),
       activeSessionId: _nonEmptyOrNull(jsonString(map['activeSessionId'])),
@@ -152,10 +153,12 @@ class AssistanceServiceStatus {
 /// Every method reports honestly when the bridge is unavailable or a native
 /// operation is unsupported; no method fabricates a successful enforcement.
 class DeviceAdminService extends GetxService {
-  static const MethodChannel _channel =
-      MethodChannel('com.parentcontrol/native');
-  static const EventChannel _events =
-      EventChannel('com.parentcontrol/native_events');
+  static const MethodChannel _channel = MethodChannel(
+    'com.parentcontrol/native',
+  );
+  static const EventChannel _events = EventChannel(
+    'com.parentcontrol/native_events',
+  );
 
   /// One native subscription shared by every listener.
   ///
@@ -170,8 +173,9 @@ class DeviceAdminService extends GetxService {
 
   Stream<Map<String, dynamic>> get events {
     if (!isAvailable) return const Stream<Map<String, dynamic>>.empty();
-    return _eventStream ??=
-        _events.receiveBroadcastStream().map((event) => jsonMap(event));
+    return _eventStream ??= _events.receiveBroadcastStream().map(
+      (event) => jsonMap(event),
+    );
   }
 
   Stream<AssistanceNativeEvent> get assistanceEvents => events
@@ -211,7 +215,9 @@ class DeviceAdminService extends GetxService {
 
   Future<BatteryStatus> getBatteryStatus() async {
     final result = await _invokeMap('getBatteryStatus');
-    return result == null ? BatteryStatus.unknown() : BatteryStatus.fromJson(result);
+    return result == null
+        ? BatteryStatus.unknown()
+        : BatteryStatus.fromJson(result);
   }
 
   Future<List<InstalledApp>> getInstalledApps() async {
@@ -223,12 +229,16 @@ class DeviceAdminService extends GetxService {
   }
 
   Future<bool> isPackageSuspended(String packageName) async {
-    final result = await _invoke<bool>('isPackageSuspended', {'packageName': packageName});
+    final result = await _invoke<bool>('isPackageSuspended', {
+      'packageName': packageName,
+    });
     return result ?? false;
   }
 
   Future<NativePolicyApplyResult> applyPolicy(PolicyPayload policy) async {
-    final result = await _invoke<dynamic>('applyPolicy', {'policy': policy.toJson()});
+    final result = await _invoke<dynamic>('applyPolicy', {
+      'policy': policy.toJson(),
+    });
     if (result is! Map) {
       throw AppException(
         AppErrorCodes.unsupported,
@@ -262,10 +272,10 @@ class DeviceAdminService extends GetxService {
       return false;
     }
     try {
-      final result = await _channel.invokeMethod<bool>('startAssistanceService', {
-        'sessionId': sessionId,
-        'kind': kind.wireName,
-      });
+      final result = await _channel.invokeMethod<bool>(
+        'startAssistanceService',
+        {'sessionId': sessionId, 'kind': kind.wireName},
+      );
       return result ?? false;
     } on MissingPluginException {
       if (kind == SessionKind.audio) {
@@ -273,6 +283,14 @@ class DeviceAdminService extends GetxService {
       }
       return false;
     } on PlatformException catch (error) {
+      if (error.code == 'background_restricted') {
+        throw AppException(
+          'background_restricted',
+          error.message ??
+              'Child app must be in the foreground to start camera/microphone.',
+          cause: error,
+        );
+      }
       throw AppException.native(
         error.message ?? 'The device could not complete this operation.',
         error,
@@ -288,14 +306,22 @@ class DeviceAdminService extends GetxService {
       return stopAudioAssistanceService();
     }
     try {
-      final result = await _channel.invokeMethod<bool>('stopAssistanceService', {
-        'sessionId': ?sessionId,
-        'kind': ?kind?.wireName,
-      });
+      final result = await _channel.invokeMethod<bool>(
+        'stopAssistanceService',
+        {'sessionId': ?sessionId, 'kind': ?kind?.wireName},
+      );
       return result ?? false;
     } on MissingPluginException {
       return stopAudioAssistanceService();
     } on PlatformException catch (error) {
+      if (error.code == 'background_restricted') {
+        throw AppException(
+          'background_restricted',
+          error.message ??
+              'Child app must be in the foreground to start camera/microphone.',
+          cause: error,
+        );
+      }
       throw AppException.native(
         error.message ?? 'The device could not complete this operation.',
         error,
@@ -384,7 +410,9 @@ class DeviceAdminService extends GetxService {
       false;
 
   Future<bool> startAudioAssistanceService({required String sessionId}) async =>
-      await _invoke<bool>('startAudioAssistanceService', {'sessionId': sessionId}) ??
+      await _invoke<bool>('startAudioAssistanceService', {
+        'sessionId': sessionId,
+      }) ??
       false;
 
   Future<bool> stopAudioAssistanceService() async =>
@@ -412,10 +440,9 @@ class DeviceAdminService extends GetxService {
   Future<bool> notifyAudioCaptureHeartbeat({required String sessionId}) async {
     if (!isAvailable) return false;
     try {
-      return await _channel.invokeMethod<bool>(
-            'notifyAudioCaptureHeartbeat',
-            {'sessionId': sessionId},
-          ) ??
+      return await _channel.invokeMethod<bool>('notifyAudioCaptureHeartbeat', {
+            'sessionId': sessionId,
+          }) ??
           false;
     } catch (_) {
       return false;
@@ -526,20 +553,24 @@ class DeviceAdminService extends GetxService {
       'endMillis': to.millisecondsSinceEpoch,
     });
     if (result == null) return const [];
-    return result.map((value) {
-      final map = jsonMap(value);
-      return UsageDaily(
-        deviceId: deviceId,
-        day: jsonDateOr(map['day'], DateTime.now()),
-        packageName: jsonStringOr(map['packageName'] ?? map['package_name']),
-        appLabel: jsonStringOr(
-          map['label'] ?? map['appLabel'],
-          jsonStringOr(map['packageName']),
-        ),
-        totalMs: jsonIntOr(map['totalMs'] ?? map['total_ms']),
-        lastUsedAt: jsonDateFromMillis(map['lastUsedAtMillis']),
-      );
-    }).toList(growable: false);
+    return result
+        .map((value) {
+          final map = jsonMap(value);
+          return UsageDaily(
+            deviceId: deviceId,
+            day: jsonDateOr(map['day'], DateTime.now()),
+            packageName: jsonStringOr(
+              map['packageName'] ?? map['package_name'],
+            ),
+            appLabel: jsonStringOr(
+              map['label'] ?? map['appLabel'],
+              jsonStringOr(map['packageName']),
+            ),
+            totalMs: jsonIntOr(map['totalMs'] ?? map['total_ms']),
+            lastUsedAt: jsonDateFromMillis(map['lastUsedAtMillis']),
+          );
+        })
+        .toList(growable: false);
   }
 
   Future<Map<String, dynamic>?> _invokeMap(
@@ -560,13 +591,24 @@ class DeviceAdminService extends GetxService {
     return null;
   }
 
-  Future<T?> _invoke<T>(String method, [Map<String, dynamic>? arguments]) async {
+  Future<T?> _invoke<T>(
+    String method, [
+    Map<String, dynamic>? arguments,
+  ]) async {
     if (!isAvailable) return null;
     try {
       return await _channel.invokeMethod<T>(method, arguments);
     } on MissingPluginException {
       return null;
     } on PlatformException catch (error) {
+      if (error.code == 'background_restricted') {
+        throw AppException(
+          'background_restricted',
+          error.message ??
+              'Child app must be in the foreground to start camera/microphone.',
+          cause: error,
+        );
+      }
       throw AppException.native(
         error.message ?? 'The device could not complete this operation.',
         error,

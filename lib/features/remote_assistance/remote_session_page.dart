@@ -98,8 +98,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
         PageSection(
           child: _StatusCard(session: session, controller: controller),
         ),
-        if (_endFailure != null)
-          PageSection(child: _endFailureCard(context)),
+        if (_endFailure != null) PageSection(child: _endFailureCard(context)),
         ..._banners(controller, session),
         if (controller.isViewOnly)
           const PageSection(
@@ -360,16 +359,26 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   StatusChip(
-                    label: controller.isMediaFlowing.value
-                        ? 'Media connected'
-                        : 'Connecting media…',
-                    tone: controller.isMediaFlowing.value
+                    label:
+                        (!controller.isLeaseUnconfirmed.value &&
+                            controller.isMediaFlowing.value)
+                        ? 'Media ready / Live'
+                        : (controller.isJoining.value ||
+                              (controller.isConnected.value &&
+                                  !controller.audioUnavailable &&
+                                  !controller.microphoneRevokedInSession.value))
+                        ? 'Starting media'
+                        : 'Connecting / Waiting for media',
+                    tone:
+                        (!controller.isLeaseUnconfirmed.value &&
+                            controller.isMediaFlowing.value)
                         ? StatusTone.success
                         : StatusTone.warning,
                   ),
                   StatusChip(
                     label: _audioChipLabel(controller),
-                    tone: (controller.isAudioFlowing.value &&
+                    tone:
+                        (controller.isAudioFlowing.value &&
                             !controller.isLeaseUnconfirmed.value)
                         ? StatusTone.success
                         : StatusTone.warning,
@@ -377,7 +386,8 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
                   if (session.kind == SessionKind.video)
                     StatusChip(
                       label: _videoChipLabel(controller),
-                      tone: (!controller.isLeaseUnconfirmed.value &&
+                      tone:
+                          (!controller.isLeaseUnconfirmed.value &&
                               controller.isVideoFlowing.value &&
                               controller.hasFirstVideoFrame.value)
                           ? StatusTone.success
@@ -389,10 +399,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
                 const SizedBox(height: 6),
                 Text(
                   _rtpDebugLabel(controller),
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: AppColors.muted, fontSize: 11),
                 ),
               ],
               const SizedBox(height: 8),
@@ -463,7 +470,8 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
     if (session.kind == SessionKind.audio) {
       // Live wording requires RTP evidence AND no failed/unconfirmed server lease.
       final live =
-          controller.isMediaFlowing.value && !controller.isLeaseUnconfirmed.value;
+          controller.isMediaFlowing.value &&
+          !controller.isLeaseUnconfirmed.value;
       return SectionCard(
         child: Column(
           children: [
@@ -475,7 +483,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
             const SizedBox(height: 12),
             Text(
               live
-                  ? 'One-way audio live'
+                  ? 'Media ready / Live'
                   : _audioStateTitle(session, controller),
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
@@ -499,7 +507,8 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
             aspectRatio: 16 / 9,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: controller.isRemoteVideoActive.value &&
+              child:
+                  controller.isRemoteVideoActive.value &&
                       !controller.isLeaseUnconfirmed.value
                   ? RTCVideoView(
                       controller.remoteRenderer,
@@ -513,9 +522,18 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
                       child: Text(
                         controller.isLeaseUnconfirmed.value
                             ? 'Server lease state unconfirmed.'
-                            : controller.isConnected.value
-                            ? 'Waiting for the child’s video…'
-                            : 'The child device is not sending video.',
+                            : (controller.cameraRevokedInSession.value ||
+                                  (controller.isConnected.value &&
+                                      controller
+                                          .parentViewerHealth
+                                          .value
+                                          .video
+                                          .isStaleOrUnavailable))
+                            ? 'Camera unavailable / Blocked'
+                            : (controller.isJoining.value ||
+                                  controller.isConnected.value)
+                            ? 'Starting media'
+                            : 'Connecting / Waiting for media',
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.white70),
                       ),
@@ -540,18 +558,22 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
     RemoteSession session,
     RemoteSessionController controller,
   ) {
-    if (!session.status.isOpen) return 'Session ended';
+    if (!session.status.isOpen) {
+      return session.status == RemoteSessionStatus.failed ? 'Failed' : 'Ended';
+    }
     if (controller.isLeaseUnconfirmed.value) {
       return 'Server lease state unconfirmed';
     }
-    if (controller.parentViewerHealth.value.audio == TrackHealthStatus.stale) {
-      return 'Audio telemetry stale';
+    if (controller.microphoneRevokedInSession.value ||
+        controller.parentViewerHealth.value.audio.isStaleOrUnavailable ||
+        controller.audioUnavailable) {
+      return 'Microphone unavailable / Blocked';
     }
-    if (controller.isJoining.value || !controller.isConnected.value) {
-      return 'Connecting to the child device…';
+    if (controller.isJoining.value ||
+        (controller.isConnected.value && controller.isCheckingAudio)) {
+      return 'Starting media';
     }
-    if (controller.isCheckingAudio) return 'Checking audio…';
-    return 'Audio unavailable';
+    return 'Connecting / Waiting for media';
   }
 
   static String _audioStateDetail(
@@ -580,29 +602,37 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
 
   static String _audioChipLabel(RemoteSessionController controller) {
     if (controller.isLeaseUnconfirmed.value) return 'Audio unconfirmed';
-    if (controller.parentViewerHealth.value.audio == TrackHealthStatus.stale) {
-      return 'Audio unavailable';
+    if (controller.microphoneRevokedInSession.value ||
+        controller.parentViewerHealth.value.audio.isStaleOrUnavailable ||
+        controller.audioUnavailable) {
+      return 'Microphone unavailable / Blocked';
     }
-    if (controller.isAudioFlowing.value) return 'Audio live';
-    if (controller.isJoining.value) return 'Audio connecting…';
-    if (controller.isCheckingAudio) return 'Audio checking…';
-    return 'Audio not live';
+    if (controller.isAudioFlowing.value) return 'Audio: Media ready / Live';
+    if (controller.isJoining.value ||
+        (controller.isConnected.value && controller.isCheckingAudio)) {
+      return 'Audio: Starting media';
+    }
+    return 'Audio: Connecting / Waiting for media';
   }
 
   static String _videoChipLabel(RemoteSessionController controller) {
     if (controller.isLeaseUnconfirmed.value) return 'Video unconfirmed';
-    if (controller.parentViewerHealth.value.video == TrackHealthStatus.stale) {
-      return 'Video unavailable';
+    if (controller.cameraRevokedInSession.value ||
+        controller.parentViewerHealth.value.video.isStaleOrUnavailable) {
+      return 'Camera unavailable / Blocked';
     }
-    if (controller.isVideoFlowing.value && controller.hasFirstVideoFrame.value) {
-      return 'Video live';
+    if (controller.isVideoFlowing.value &&
+        controller.hasFirstVideoFrame.value) {
+      return 'Video: Media ready / Live';
     }
-    if (controller.isRemoteVideoActive.value &&
-        !controller.hasFirstVideoFrame.value) {
-      return 'Video awaiting frame…';
+    if (controller.isJoining.value ||
+        (controller.isConnected.value &&
+            (controller.isRemoteVideoActive.value ||
+                controller.parentViewerHealth.value.video ==
+                    TrackHealthStatus.checking))) {
+      return 'Video: Starting media';
     }
-    if (controller.isJoining.value) return 'Video connecting…';
-    return 'Video not live';
+    return 'Video: Connecting / Waiting for media';
   }
 
   /// Debug-only numeric proof that RTP counters advance. Never shown in a
@@ -680,7 +710,8 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
     }
     setState(() {
       _ending = false;
-      _endFailure = controller.endError ??
+      _endFailure =
+          controller.endError ??
           'The server did not confirm that this session ended.';
     });
   }
@@ -717,9 +748,12 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
       case RemoteSessionStatus.expired:
         return 'Session expired';
       case RemoteSessionStatus.ended:
-        return 'Session ended';
+        return 'Ended';
       case RemoteSessionStatus.failed:
-        return 'Session failed';
+        final reason = session.endedReason?.trim();
+        return (reason != null && reason.isNotEmpty)
+            ? 'Failed: $reason'
+            : 'Failed';
       case RemoteSessionStatus.requested:
       case RemoteSessionStatus.accepted:
       case RemoteSessionStatus.active:
@@ -757,12 +791,53 @@ class _StatusCard extends StatelessWidget {
   final RemoteSession session;
   final RemoteSessionController controller;
 
+  static String _parentStatusLabel(
+    RemoteSession session,
+    RemoteSessionController controller,
+  ) {
+    if (session.status == RemoteSessionStatus.failed) {
+      final reason = session.endedReason?.trim().isNotEmpty == true
+          ? session.endedReason!
+          : (controller.iceError.value?.message ??
+                controller.actionError.value?.message);
+      return (reason != null && reason.isNotEmpty)
+          ? 'Failed: $reason'
+          : 'Failed';
+    }
+    if (session.status == RemoteSessionStatus.ended) {
+      return 'Ended';
+    }
+    if (session.status == RemoteSessionStatus.active) {
+      if (controller.isLeaseUnconfirmed.value) return 'Lease unconfirmed';
+      if (controller.isJoining.value) return 'Starting media';
+      if (!controller.hasActivePeer.value) {
+        return 'Connecting / Waiting for media';
+      }
+      final partialLive =
+          (controller.microphoneRevokedInSession.value !=
+              controller.cameraRevokedInSession.value) &&
+          controller.isMediaFlowing.value;
+      if (!controller.isConnected.value && !partialLive) {
+        return 'Connecting / Waiting for media';
+      }
+      if (controller.isMediaFlowing.value) return 'Media ready / Live';
+      if (controller.audioUnavailable ||
+          controller.microphoneRevokedInSession.value) {
+        return 'Microphone unavailable / Blocked';
+      }
+      return 'Starting media';
+    }
+    return controller.statusLabel;
+  }
+
   @override
   Widget build(BuildContext context) {
     return SectionCard(
       title: session.kind.label,
       trailing: StatusChip(
-        label: controller.statusLabel,
+        label: controller.isViewOnly
+            ? controller.statusLabel
+            : _parentStatusLabel(session, controller),
         tone: _tone(session, controller),
       ),
       child: Column(

@@ -42,6 +42,20 @@ enum PeerJoinDecision {
   noOp,
 }
 
+/// Lifecycle state separating signaling/ICE from actual media readiness.
+enum MediaReadinessState {
+  idle,
+  requesting,
+  signalingConnected,
+  mediaInitializing,
+  mediaReady,
+  blocked,
+  unavailable,
+  failed,
+  ending,
+  ended,
+}
+
 /// Numeric, non-content media counters sampled from WebRTC statistics.
 ///
 /// Only counters and timestamp deltas are kept; payloads, audio and any other
@@ -136,6 +150,7 @@ class RemoteSessionController extends GetxController {
     Duration statsSampleInterval = const Duration(seconds: 5),
     Duration audioFlowGrace = const Duration(seconds: 12),
     Duration audioIdleTimeout = const Duration(seconds: 8),
+    Duration mediaStartupTimeout = const Duration(seconds: 15),
     Duration captureHeartbeatInterval = const Duration(seconds: 10),
     Duration leaseRenewInterval = const Duration(seconds: 30),
     Duration childReadyCooldown = const Duration(seconds: 3),
@@ -162,6 +177,7 @@ class RemoteSessionController extends GetxController {
        _statsSampleInterval = statsSampleInterval,
        _audioFlowGrace = audioFlowGrace,
        _audioIdleTimeout = audioIdleTimeout,
+       _mediaStartupTimeout = mediaStartupTimeout,
        _captureHeartbeatInterval = captureHeartbeatInterval,
        _leaseRenewInterval = leaseRenewInterval,
        _childReadyCooldown = childReadyCooldown,
@@ -170,7 +186,8 @@ class RemoteSessionController extends GetxController {
        _suppressParentLeaseRenewForTest =
            kDebugMode && suppressParentLeaseRenewForTest,
        _connectivityStream = connectivityStream,
-       _lifecycleStateProvider = lifecycleStateProvider ?? _defaultLifecycleState,
+       _lifecycleStateProvider =
+           lifecycleStateProvider ?? _defaultLifecycleState,
        _networkRecoveryDebounce = networkRecoveryDebounce,
        _maxNetworkRecoveryAttempts = maxNetworkRecoveryAttempts,
        remoteRenderer = remoteRenderer ?? RTCVideoRenderer() {
@@ -199,6 +216,7 @@ class RemoteSessionController extends GetxController {
   final Duration _statsSampleInterval;
   final Duration _audioFlowGrace;
   final Duration _audioIdleTimeout;
+  final Duration _mediaStartupTimeout;
   final Duration _captureHeartbeatInterval;
   final Duration _leaseRenewInterval;
   final Duration _childReadyCooldown;
@@ -245,6 +263,10 @@ class RemoteSessionController extends GetxController {
   final RxBool isVideoFlowing = false.obs;
   final RxBool isRemoteVideoActive = false.obs;
   final RxBool hasFirstVideoFrame = false.obs;
+  final Rx<MediaReadinessState> mediaReadiness = MediaReadinessState.idle.obs;
+  final Rx<MediaReadinessState> audioReadiness = MediaReadinessState.idle.obs;
+  final Rx<MediaReadinessState> videoReadiness = MediaReadinessState.idle.obs;
+  final RxnString mediaBlockReason = RxnString();
   final Rx<MediaDomainHealth> childCaptureHealth =
       const MediaDomainHealth().obs;
   final Rx<MediaDomainHealth> parentViewerHealth =
@@ -294,6 +316,7 @@ class RemoteSessionController extends GetxController {
   Timer? _ticker;
   Timer? _permissionTimer;
   Timer? _statsTimer;
+  Timer? _mediaStartupTimer;
   Timer? _iceGraceTimer;
   Timer? _iceRetryTimer;
   Timer? _iceAttemptTimer;
@@ -383,10 +406,7 @@ class RemoteSessionController extends GetxController {
   void setLocalOfferPendingForTest(bool value) => _localOfferPending = value;
 
   @visibleForTesting
-  Future<void> applySignalForTest(
-    RTCPeerConnection peer,
-    WebRtcSignal signal,
-  ) {
+  Future<void> applySignalForTest(RTCPeerConnection peer, WebRtcSignal signal) {
     _peer ??= peer;
     return _applySignal(peer, signal);
   }
@@ -404,6 +424,7 @@ class RemoteSessionController extends GetxController {
     }
     await revokeModalityConsent(kind);
   }
+
   int _serverHeartbeatSequence = 0;
   int _nativeHeartbeatSequence = 0;
   bool _nativeInvalidationSent = false;
@@ -608,7 +629,8 @@ class RemoteSessionController extends GetxController {
       }
       if (isJoining.value) return 'Connecting';
       if (hasActivePeer.value) {
-        final partialConsentRevoked = isParentRole &&
+        final partialConsentRevoked =
+            isParentRole &&
             (microphoneRevokedInSession.value != cameraRevokedInSession.value);
         if (!isConnected.value &&
             !(partialConsentRevoked && isMediaFlowing.value)) {
@@ -855,8 +877,7 @@ class RemoteSessionController extends GetxController {
         unawaited(
           _terminateForFailure(
             code: 'sharing_stopped',
-            message:
-                'Sharing was stopped from the assistance notification.',
+            message: 'Sharing was stopped from the assistance notification.',
           ),
         );
         break;
@@ -936,8 +957,7 @@ class RemoteSessionController extends GetxController {
       consentRecorded: updated.consentRecorded,
       parentDisplayName:
           updated.parentDisplayName ?? existing?.parentDisplayName,
-      childDisplayName:
-          updated.childDisplayName ?? existing?.childDisplayName,
+      childDisplayName: updated.childDisplayName ?? existing?.childDisplayName,
       deviceName: updated.deviceName ?? existing?.deviceName,
     );
   }
@@ -1428,6 +1448,12 @@ class RemoteSessionController extends GetxController {
     _setCaptureActive(false);
     _serviceConfirmed = false;
     _resetAudioFlow();
+    mediaBlockReason.value = null;
+    mediaReadiness.value = MediaReadinessState.requesting;
+    audioReadiness.value = MediaReadinessState.requesting;
+    videoReadiness.value = (session.value?.kind == SessionKind.video)
+        ? MediaReadinessState.requesting
+        : MediaReadinessState.idle;
     sharingStopped.value = false;
     _resetSignalRetry();
     _ensureSignalWatch();
@@ -1514,6 +1540,15 @@ class RemoteSessionController extends GetxController {
         }
         localStream = stream;
         _localStream = stream;
+        if (!hasLiveLocalCaptureTracks()) {
+          mediaBlockReason.value =
+              'Local audio or video capture tracks are muted or unavailable.';
+          mediaReadiness.value = MediaReadinessState.blocked;
+          throw const AppException(
+            'media_capture_unusable',
+            'Camera or microphone capture started in an unusable state and was stopped.',
+          );
+        }
         _setCaptureActive(true);
         _startCaptureHeartbeat();
       }
@@ -1535,17 +1570,25 @@ class RemoteSessionController extends GetxController {
       peer = peerConnection;
       _peer = peerConnection;
       _localOfferPending = false;
+      final callbackSessionId = sessionId;
+      bool isStalePeerCallback() =>
+          _isClosed ||
+          _terminalLocked ||
+          (session.value?.status.isTerminal ?? false) ||
+          callbackSessionId != sessionId ||
+          (session.value != null && session.value!.id != sessionId) ||
+          !identical(_peer, peerConnection);
+
       peerConnection.onIceCandidate = (candidate) {
-        if (candidate.candidate == null) return;
-        if (!identical(_peer, peerConnection)) return;
+        if (candidate.candidate == null || isStalePeerCallback()) return;
         unawaited(_sendIce(peerConnection, candidate));
       };
       peerConnection.onIceConnectionState = (state) {
-        if (!identical(_peer, peerConnection)) return;
+        if (isStalePeerCallback()) return;
         _handleIceConnectionState(state);
       };
       peerConnection.onTrack = (event) {
-        if (!identical(_peer, peerConnection)) return;
+        if (isStalePeerCallback()) return;
         MediaStream? stream;
         if (event.streams.isNotEmpty) {
           stream = event.streams.first;
@@ -1556,7 +1599,7 @@ class RemoteSessionController extends GetxController {
         if (stream != null) unawaited(_attachRemote(stream));
       };
       peerConnection.onConnectionState = (state) {
-        if (!identical(_peer, peerConnection)) return;
+        if (isStalePeerCallback()) return;
         _handlePeerConnectionState(state);
       };
 
@@ -1623,6 +1666,7 @@ class RemoteSessionController extends GetxController {
       }
       hasActivePeer.value = true;
       pausedForConnectionLoss.value = false;
+      _refreshDomainHealth();
       if (isChildRole) {
         _startPermissionWatch();
       }
@@ -1640,12 +1684,23 @@ class RemoteSessionController extends GetxController {
       );
       final message = _mediaErrorMessage(caught);
       if (message == null) {
-        actionError.value = AppException.from(caught);
+        final failure = AppException.from(caught);
+        actionError.value = failure;
+        mediaBlockReason.value ??= failure.message;
+        if (mediaReadiness.value != MediaReadinessState.blocked) {
+          mediaReadiness.value = MediaReadinessState.failed;
+        }
       } else if (message == _permissionMessage) {
         permissionDenied.value = true;
         pausedForConnectionLoss.value = false;
+        mediaBlockReason.value = message;
+        mediaReadiness.value = MediaReadinessState.blocked;
       } else {
         actionError.value = AppException('media_failed', message);
+        mediaBlockReason.value ??= message;
+        if (mediaReadiness.value != MediaReadinessState.blocked) {
+          mediaReadiness.value = MediaReadinessState.failed;
+        }
       }
     } finally {
       isJoining.value = false;
@@ -1744,7 +1799,16 @@ class RemoteSessionController extends GetxController {
         _serviceStartCompleter = null;
       }
       await _stopAudioAssistanceService();
-      actionError.value = AppException.from(caught);
+      final failure = AppException.from(caught);
+      actionError.value = failure;
+      if (failure.code == 'background_restricted') {
+        mediaBlockReason.value = failure.message;
+        mediaReadiness.value = MediaReadinessState.blocked;
+        audioReadiness.value = MediaReadinessState.blocked;
+        if (targetKind == SessionKind.video) {
+          videoReadiness.value = MediaReadinessState.blocked;
+        }
+      }
       return false;
     }
 
@@ -1892,7 +1956,10 @@ class RemoteSessionController extends GetxController {
   Future<void> _markActiveStarted() async {
     try {
       final updated = await _remoteSessionRepository.markActive(sessionId);
-      if (_isClosed || _fatalCaptureFailure || _terminalLocked || _childStoppedSession) {
+      if (_isClosed ||
+          _fatalCaptureFailure ||
+          _terminalLocked ||
+          _childStoppedSession) {
         return;
       }
       _applyIncomingSession(updated);
@@ -1996,10 +2063,22 @@ class RemoteSessionController extends GetxController {
         }
         if (_isClosed) return;
         hasFirstVideoFrame.value = false;
+        final attachedSessionId = sessionId;
         remoteRenderer.onFirstFrameRendered = () {
-          if (_isClosed) return;
+          if (_isClosed ||
+              _terminalLocked ||
+              (session.value?.status.isTerminal ?? false) ||
+              attachedSessionId != sessionId ||
+              (session.value != null && session.value!.id != sessionId) ||
+              !hasActivePeer.value ||
+              !isRemoteVideoActive.value ||
+              !identical(remoteRenderer.srcObject, stream)) {
+            return;
+          }
           hasFirstVideoFrame.value = true;
-          if (_lastVideoPacketElapsed != null && !_videoStale) {
+          if (_lastVideoPacketElapsed != null &&
+              !_videoStale &&
+              (mediaStats.value?.videoFramesDecoded ?? 0) > 0) {
             isVideoFlowing.value = true;
           }
           _refreshDomainHealth();
@@ -2161,6 +2240,7 @@ class RemoteSessionController extends GetxController {
   }
 
   void _handleIceConnectionState(RTCIceConnectionState state) {
+    if (_isClosed || _terminalLocked) return;
     switch (state) {
       case RTCIceConnectionState.RTCIceConnectionStateConnected:
       case RTCIceConnectionState.RTCIceConnectionStateCompleted:
@@ -2185,6 +2265,7 @@ class RemoteSessionController extends GetxController {
   }
 
   void _handlePeerConnectionState(RTCPeerConnectionState state) {
+    if (_isClosed || _terminalLocked) return;
     switch (state) {
       case RTCPeerConnectionState.RTCPeerConnectionStateConnected:
         _onMediaConnected();
@@ -2208,6 +2289,7 @@ class RemoteSessionController extends GetxController {
   }
 
   void _onMediaConnected() {
+    if (_isClosed || _terminalLocked) return;
     _cancelIceRecovery();
     _networkRecoveryAttempts = 0;
     _childOfferRecoveryAttempts = 0;
@@ -2224,7 +2306,79 @@ class RemoteSessionController extends GetxController {
     // is connected again it must not outlive the failure.
     iceError.value = null;
     _refreshDomainHealth();
+    _startMediaStartupTimer();
     unawaited(_sampleMediaStats());
+  }
+
+  void _startMediaStartupTimer() {
+    if (_isClosed ||
+        _terminalLocked ||
+        !hasActivePeer.value ||
+        isMediaFlowing.value ||
+        _mediaStartupTimer != null) {
+      return;
+    }
+    final expectedJoinToken = _joinToken;
+    final expectedSessionId = sessionId;
+    _mediaStartupTimer = Timer(_mediaStartupTimeout, () {
+      _mediaStartupTimer = null;
+      _onMediaStartupTimeout(
+        expectedJoinToken: expectedJoinToken,
+        expectedSessionId: expectedSessionId,
+      );
+    });
+  }
+
+  void _cancelMediaStartupTimer() {
+    _mediaStartupTimer?.cancel();
+    _mediaStartupTimer = null;
+  }
+
+  void _onMediaStartupTimeout({
+    required int expectedJoinToken,
+    required String expectedSessionId,
+  }) {
+    if (_isClosed ||
+        _terminalLocked ||
+        !hasActivePeer.value ||
+        !isConnected.value ||
+        isMediaFlowing.value ||
+        expectedJoinToken != _joinToken ||
+        expectedSessionId != sessionId) {
+      return;
+    }
+    final isVideoSession =
+        (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
+
+    if (audioReadiness.value != MediaReadinessState.mediaReady &&
+        audioReadiness.value != MediaReadinessState.blocked) {
+      audioReadiness.value = MediaReadinessState.unavailable;
+    }
+    if (isVideoSession &&
+        videoReadiness.value != MediaReadinessState.mediaReady &&
+        videoReadiness.value != MediaReadinessState.blocked) {
+      videoReadiness.value = MediaReadinessState.unavailable;
+    }
+
+    final hasReadyOrBlockedModality =
+        audioReadiness.value == MediaReadinessState.mediaReady ||
+        audioReadiness.value == MediaReadinessState.blocked ||
+        (isVideoSession &&
+            (videoReadiness.value == MediaReadinessState.mediaReady ||
+                videoReadiness.value == MediaReadinessState.blocked));
+    if (!hasReadyOrBlockedModality) {
+      mediaReadiness.value = MediaReadinessState.unavailable;
+    }
+
+    final anyModalityFlowing =
+        isAudioFlowing.value || (isVideoSession && isVideoFlowing.value);
+    if (anyModalityFlowing) {
+      return;
+    }
+
+    mediaBlockReason.value ??=
+        'Media failed to start within the startup timeout.';
+    unawaited(_teardownMedia());
   }
 
   void _onMediaDisconnected() {
@@ -2375,8 +2529,12 @@ class RemoteSessionController extends GetxController {
   /// the server session stays open for the parent to end.
   void _exhaustIceRecovery() {
     _cancelIceRecovery();
+    _cancelMediaStartupTimer();
     if (_isClosed) return;
     _localOfferPending = false;
+    mediaBlockReason.value =
+        'The media connection could not be restored after ICE recovery attempts.';
+    mediaReadiness.value = MediaReadinessState.failed;
     iceError.value = const AppException(
       'media_connection_failed',
       'The media connection could not be restored. Sharing is paused on this '
@@ -2443,7 +2601,8 @@ class RemoteSessionController extends GetxController {
     }
     if (_connectivitySubscription != null) return;
     try {
-      final stream = _connectivityStream ?? Connectivity().onConnectivityChanged;
+      final stream =
+          _connectivityStream ?? Connectivity().onConnectivityChanged;
       _connectivitySubscription = stream.listen(
         _onConnectivityChanged,
         onError: (_) {},
@@ -2607,14 +2766,14 @@ class RemoteSessionController extends GetxController {
           }
         }
       } catch (e, st) {
-        debugPrint('_stopLocalTracksByKind($kind) peer.removeTrack error: $e\n$st');
+        debugPrint(
+          '_stopLocalTracksByKind($kind) peer.removeTrack error: $e\n$st',
+        );
       }
     }
     if (stream != null) {
       final tracks = List<MediaStreamTrack>.of(
-        kind == 'video'
-            ? stream.getVideoTracks()
-            : stream.getAudioTracks(),
+        kind == 'video' ? stream.getVideoTracks() : stream.getAudioTracks(),
       );
       for (final track in tracks) {
         try {
@@ -2792,7 +2951,10 @@ class RemoteSessionController extends GetxController {
         return;
       }
 
-      if (camMissing && !cameraRevokedInSession.value && _captureActive && !_isClosed) {
+      if (camMissing &&
+          !cameraRevokedInSession.value &&
+          _captureActive &&
+          !_isClosed) {
         cameraRevokedInSession.value = true;
         permissionDenied.value = true;
         await _stopLocalTracksByKind('video');
@@ -2805,7 +2967,10 @@ class RemoteSessionController extends GetxController {
         return;
       }
 
-      if (micMissing && !microphoneRevokedInSession.value && _captureActive && !_isClosed) {
+      if (micMissing &&
+          !microphoneRevokedInSession.value &&
+          _captureActive &&
+          !_isClosed) {
         microphoneRevokedInSession.value = true;
         permissionDenied.value = true;
         await _stopLocalTracksByKind('audio');
@@ -2854,9 +3019,19 @@ class RemoteSessionController extends GetxController {
   }) async {
     if (_isClosed || _fatalCaptureFailure) return;
     _fatalCaptureFailure = true;
+    _cancelMediaStartupTimer();
     _serviceConfirmed = false;
     _setCaptureActive(false);
     pausedForConnectionLoss.value = false;
+    mediaBlockReason.value = message;
+    mediaReadiness.value =
+        (permission ||
+            code == 'permission_revoked' ||
+            code == 'consent_revoked' ||
+            code == 'microphone_service_failed' ||
+            code == 'background_restricted')
+        ? MediaReadinessState.blocked
+        : MediaReadinessState.failed;
     if (isChildRole) sharingStopped.value = true;
     _stopPermissionWatch();
     _stopStatsSampling();
@@ -3112,13 +3287,14 @@ class RemoteSessionController extends GetxController {
     _nativeInvalidationSent = true;
     final targetKind = session.value?.kind ?? SessionKind.audio;
     final stream = _localStream;
-    final audioOk = stream != null &&
+    final audioOk =
+        stream != null &&
         _hasLiveTracksFor(stream.getAudioTracks()) &&
         !_audioStale;
     final videoOk = targetKind == SessionKind.video
         ? (stream != null &&
-            _hasLiveTracksFor(stream.getVideoTracks()) &&
-            !_videoStale)
+              _hasLiveTracksFor(stream.getVideoTracks()) &&
+              !_videoStale)
         : null;
     final nextSeq = ++_nativeHeartbeatSequence;
     unawaited(
@@ -3159,7 +3335,9 @@ class RemoteSessionController extends GetxController {
         generation: _nativeGeneration,
         kind: current.kind,
         audioHealthy: !_audioStale && hasLiveLocalCaptureTracks(),
-        videoHealthy: isVideo ? (!_videoStale && hasLiveLocalCaptureTracks()) : null,
+        videoHealthy: isVideo
+            ? (!_videoStale && hasLiveLocalCaptureTracks())
+            : null,
       );
       _applyIncomingSession(updated);
       isServerChildHeartbeatUnconfirmed.value = false;
@@ -3254,6 +3432,12 @@ class RemoteSessionController extends GetxController {
   @visibleForTesting
   void onMediaDisconnectedForTest() => _onMediaDisconnected();
 
+  @visibleForTesting
+  void onMediaConnectedForTest() => _onMediaConnected();
+
+  @visibleForTesting
+  bool get hasMediaStartupTimerForTest => _mediaStartupTimer?.isActive ?? false;
+
   /// Clears media-flow evidence on disconnect/teardown so a stale sample never
   /// survives onto a rebuilt peer. Uses monotonic elapsed clock only.
   void _resetAudioFlow() {
@@ -3333,8 +3517,8 @@ class RemoteSessionController extends GetxController {
       final videoFrameDelta = previous == null
           ? 0
           : (isParentRole
-              ? videoFramesDecoded - previous.videoFramesDecoded
-              : videoFramesSent - previous.videoFramesSent);
+                ? videoFramesDecoded - previous.videoFramesDecoded
+                : videoFramesSent - previous.videoFramesSent);
       final relevantVideoDelta =
           (isParentRole ? videoReceivedDelta : videoSentDelta) +
           (videoFrameDelta > 0 ? videoFrameDelta : 0);
@@ -3344,12 +3528,24 @@ class RemoteSessionController extends GetxController {
 
       final isVideoSession =
           (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
-      final partialConsentRevoked = isParentRole &&
+      final partialConsentRevoked =
+          isParentRole &&
           isVideoSession &&
           (microphoneRevokedInSession.value != cameraRevokedInSession.value);
 
       if (isConnected.value || partialConsentRevoked) {
-        if (relevantAudioDelta > 0) {
+        final childAudioCaptureReady =
+            !isChildRole ||
+            (_captureActive &&
+                _serviceConfirmed &&
+                hasLiveLocalCaptureTracks() &&
+                !microphoneRevokedInSession.value);
+        final parentAudioNotRevoked =
+            !isParentRole || !microphoneRevokedInSession.value;
+
+        if (relevantAudioDelta > 0 &&
+            childAudioCaptureReady &&
+            parentAudioNotRevoked) {
           if (!isMediaFlowing.value) {
             _recoveryJoinAttempts = 0;
             _readyRestartAttempts = 0;
@@ -3359,14 +3555,19 @@ class RemoteSessionController extends GetxController {
           _audioStale = false;
           _checkedStaleAudioConsent = false;
         } else {
+          if (!childAudioCaptureReady || !parentAudioNotRevoked) {
+            isAudioFlowing.value = false;
+            if (isChildRole && _captureActive && !hasLiveLocalCaptureTracks()) {
+              mediaBlockReason.value ??=
+                  'Child audio capture is muted or unavailable.';
+            }
+          }
           final lastAudio = _lastAudioPacketElapsed;
           if (lastAudio != null &&
               (nowElapsed - lastAudio) > _audioIdleTimeout) {
             isAudioFlowing.value = false;
             _audioStale = true;
-            if (isParentRole &&
-                isVideoSession &&
-                !_checkedStaleAudioConsent) {
+            if (isParentRole && isVideoSession && !_checkedStaleAudioConsent) {
               _checkedStaleAudioConsent = true;
               unawaited(_reconcileParentModalityConsent());
             }
@@ -3377,7 +3578,7 @@ class RemoteSessionController extends GetxController {
           if (isParentRole &&
               isRemoteVideoActive.value &&
               !hasFirstVideoFrame.value &&
-              (videoFramesDecoded > 0 || remoteRenderer.value.renderVideo)) {
+              videoFramesDecoded > 0) {
             hasFirstVideoFrame.value = true;
           }
           if (relevantVideoDelta > 0) {
@@ -3385,8 +3586,11 @@ class RemoteSessionController extends GetxController {
             _videoStale = false;
             _checkedStaleVideoConsent = false;
             isVideoFlowing.value = isParentRole
-                ? hasFirstVideoFrame.value
-                : hasLiveLocalCaptureTracks();
+                ? (hasFirstVideoFrame.value && videoFramesDecoded > 0)
+                : (_captureActive &&
+                      _serviceConfirmed &&
+                      hasLiveLocalCaptureTracks() &&
+                      !cameraRevokedInSession.value);
           } else {
             final lastVideo = _lastVideoPacketElapsed;
             if (lastVideo != null &&
@@ -3409,6 +3613,10 @@ class RemoteSessionController extends GetxController {
             : isVideoFlowing.value;
         isMediaFlowing.value =
             isAudioFlowing.value || (isVideoSession && videoLive);
+        if (isMediaFlowing.value) {
+          _cancelMediaStartupTimer();
+          mediaBlockReason.value = null;
+        }
       }
 
       mediaStats.value = MediaStatsSnapshot(
@@ -3443,16 +3651,21 @@ class RemoteSessionController extends GetxController {
   }
 
   void _refreshDomainHealth() {
-    final isVideo = (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
+    final isVideo =
+        (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
     final elapsedNow = _mediaClock.elapsed;
     final connectedSince = _connectedAtElapsed;
-    final beyondGrace = connectedSince != null &&
+    final beyondGrace =
+        connectedSince != null &&
         (elapsedNow - connectedSince) >= _audioFlowGrace;
 
     if (isChildRole) {
       final hasTracks = hasLiveLocalCaptureTracks();
       TrackHealthStatus audioStatus;
-      if (!_captureActive || !_serviceConfirmed || _terminalLocked || _childStoppedSession) {
+      if (!_captureActive ||
+          !_serviceConfirmed ||
+          _terminalLocked ||
+          _childStoppedSession) {
         audioStatus = TrackHealthStatus.stopped;
       } else if (!hasTracks) {
         audioStatus = TrackHealthStatus.unavailable;
@@ -3471,7 +3684,10 @@ class RemoteSessionController extends GetxController {
 
       TrackHealthStatus videoStatus = TrackHealthStatus.stopped;
       if (isVideo) {
-        if (!_captureActive || !_serviceConfirmed || _terminalLocked || _childStoppedSession) {
+        if (!_captureActive ||
+            !_serviceConfirmed ||
+            _terminalLocked ||
+            _childStoppedSession) {
           videoStatus = TrackHealthStatus.stopped;
         } else if (!hasTracks) {
           videoStatus = TrackHealthStatus.unavailable;
@@ -3512,7 +3728,9 @@ class RemoteSessionController extends GetxController {
           videoStatus = TrackHealthStatus.stale;
         } else if (isVideoFlowing.value && hasFirstVideoFrame.value) {
           videoStatus = TrackHealthStatus.healthy;
-        } else if (isConnected.value && beyondGrace && !hasFirstVideoFrame.value) {
+        } else if (isConnected.value &&
+            beyondGrace &&
+            !hasFirstVideoFrame.value) {
           videoStatus = TrackHealthStatus.unavailable;
         } else {
           videoStatus = TrackHealthStatus.checking;
@@ -3523,6 +3741,84 @@ class RemoteSessionController extends GetxController {
         video: videoStatus,
         firstVideoFrameRendered: hasFirstVideoFrame.value,
       );
+    }
+    _syncReadinessStates(isVideo: isVideo, beyondGrace: beyondGrace);
+  }
+
+  void _syncReadinessStates({
+    required bool isVideo,
+    required bool beyondGrace,
+  }) {
+    if (_terminalLocked || (session.value?.status.isTerminal ?? false)) {
+      mediaReadiness.value = MediaReadinessState.ended;
+      audioReadiness.value = MediaReadinessState.ended;
+      videoReadiness.value = MediaReadinessState.ended;
+      return;
+    }
+    if (isEnding.value) {
+      mediaReadiness.value = MediaReadinessState.ending;
+      audioReadiness.value = MediaReadinessState.ending;
+      videoReadiness.value = MediaReadinessState.ending;
+      return;
+    }
+    if (mediaBlockReason.value != null &&
+        !hasActivePeer.value &&
+        !isJoining.value &&
+        (mediaReadiness.value == MediaReadinessState.blocked ||
+            mediaReadiness.value == MediaReadinessState.unavailable ||
+            mediaReadiness.value == MediaReadinessState.failed)) {
+      return;
+    }
+
+    if (microphoneRevokedInSession.value || permissionDenied.value) {
+      audioReadiness.value = MediaReadinessState.blocked;
+    } else if (isAudioFlowing.value) {
+      audioReadiness.value = MediaReadinessState.mediaReady;
+    } else if (_audioStale || (isConnected.value && beyondGrace)) {
+      audioReadiness.value = MediaReadinessState.unavailable;
+    } else if (hasActivePeer.value || isConnected.value) {
+      audioReadiness.value = MediaReadinessState.mediaInitializing;
+    } else if (isJoining.value) {
+      audioReadiness.value = MediaReadinessState.requesting;
+    } else {
+      audioReadiness.value = MediaReadinessState.idle;
+    }
+
+    if (!isVideo) {
+      videoReadiness.value = MediaReadinessState.idle;
+    } else if (cameraRevokedInSession.value || permissionDenied.value) {
+      videoReadiness.value = MediaReadinessState.blocked;
+    } else if (isVideoFlowing.value &&
+        (isChildRole || hasFirstVideoFrame.value)) {
+      videoReadiness.value = MediaReadinessState.mediaReady;
+    } else if (_videoStale || (isConnected.value && beyondGrace)) {
+      videoReadiness.value = MediaReadinessState.unavailable;
+    } else if (hasActivePeer.value || isConnected.value) {
+      videoReadiness.value = MediaReadinessState.mediaInitializing;
+    } else if (isJoining.value) {
+      videoReadiness.value = MediaReadinessState.requesting;
+    } else {
+      videoReadiness.value = MediaReadinessState.idle;
+    }
+
+    if (isMediaFlowing.value) {
+      mediaReadiness.value = MediaReadinessState.mediaReady;
+    } else if (audioReadiness.value == MediaReadinessState.blocked &&
+        (!isVideo || videoReadiness.value == MediaReadinessState.blocked)) {
+      mediaReadiness.value = MediaReadinessState.blocked;
+    } else if (audioReadiness.value == MediaReadinessState.unavailable &&
+        (!isVideo || videoReadiness.value == MediaReadinessState.unavailable)) {
+      mediaReadiness.value = MediaReadinessState.unavailable;
+    } else if (isConnected.value) {
+      mediaReadiness.value = hasActivePeer.value
+          ? MediaReadinessState.mediaInitializing
+          : MediaReadinessState.signalingConnected;
+    } else if (hasActivePeer.value) {
+      mediaReadiness.value = MediaReadinessState.mediaInitializing;
+    } else if (isJoining.value) {
+      mediaReadiness.value = MediaReadinessState.requesting;
+    } else {
+      mediaReadiness.value = MediaReadinessState.idle;
     }
   }
 
@@ -3675,11 +3971,14 @@ class RemoteSessionController extends GetxController {
 
   Future<void> _teardownMediaOnce() async {
     _cancelIceRecovery();
+    _cancelMediaStartupTimer();
     _stopPermissionWatch();
     _stopStatsSampling();
     _stopCaptureHeartbeat();
     _serviceConfirmed = false;
     _setCaptureActive(false);
+    hasActivePeer.value = false;
+    isConnected.value = false;
     _resetAudioFlow();
     cameraRevokedInSession.value = false;
     microphoneRevokedInSession.value = false;
@@ -3693,8 +3992,6 @@ class RemoteSessionController extends GetxController {
     if (waiter != null && !waiter.isCompleted) waiter.complete(false);
     _serviceStartCompleter = null;
     _joinToken += 1;
-    hasActivePeer.value = false;
-    isConnected.value = false;
     isRemoteVideoActive.value = false;
     _pendingOffer = null;
     _pendingOfferGeneration = null;
@@ -3714,6 +4011,10 @@ class RemoteSessionController extends GetxController {
     final releaseService = _nativeServiceRunning;
     _nativeServiceRunning = false;
     if (peer != null) {
+      peer.onIceCandidate = null;
+      peer.onIceConnectionState = null;
+      peer.onTrack = null;
+      peer.onConnectionState = null;
       try {
         await peer.close();
       } catch (_) {
@@ -3832,6 +4133,7 @@ class RemoteSessionController extends GetxController {
     _stopLeaseRenewTimer();
     _stopConnectivityWatch();
     _cancelIceRecovery();
+    _cancelMediaStartupTimer();
     _stopPermissionWatch();
     _stopStatsSampling();
     _stopCaptureHeartbeat();

@@ -27,7 +27,8 @@ class _MockRTCPeerConnection extends Mock implements RTCPeerConnection {}
 
 class _MockRTCRtpSender extends Mock implements RTCRtpSender {}
 
-class _FakeRTCSessionDescription extends Fake implements RTCSessionDescription {}
+class _FakeRTCSessionDescription extends Fake
+    implements RTCSessionDescription {}
 
 class _FakeMediaStreamTrack extends Fake implements MediaStreamTrack {
   _FakeMediaStreamTrack(this.kind);
@@ -64,7 +65,10 @@ class _FakeMediaStream extends Fake implements MediaStream {
   List<MediaStreamTrack> getTracks() => [..._audioTracks, ..._videoTracks];
 
   @override
-  Future<void> removeTrack(MediaStreamTrack track, {bool removeFromNative = true}) async {
+  Future<void> removeTrack(
+    MediaStreamTrack track, {
+    bool removeFromNative = true,
+  }) async {
     _audioTracks.remove(track);
     _videoTracks.remove(track);
   }
@@ -88,7 +92,10 @@ class _LiveMutableMediaStream extends Fake implements MediaStream {
   List<MediaStreamTrack> getTracks() => [..._audioTracks, ..._videoTracks];
 
   @override
-  Future<void> removeTrack(MediaStreamTrack track, {bool removeFromNative = true}) async {
+  Future<void> removeTrack(
+    MediaStreamTrack track, {
+    bool removeFromNative = true,
+  }) async {
     _audioTracks.remove(track);
     _videoTracks.remove(track);
   }
@@ -200,8 +207,9 @@ void main() {
       final audioTrack = _FakeMediaStreamTrack('audio');
       final videoTrack = _FakeMediaStreamTrack('video');
       final stream = _FakeMediaStream([audioTrack], [videoTrack]);
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
 
       // 1) Camera revoked only -> stops videoTrack, preserves audioTrack.
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
@@ -252,8 +260,9 @@ void main() {
       final audioTrack = _FakeMediaStreamTrack('audio');
       final videoTrack = _FakeMediaStreamTrack('video');
       final stream = _FakeMediaStream([audioTrack], [videoTrack]);
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -288,8 +297,9 @@ void main() {
       final audioTrack = _FakeMediaStreamTrack('audio');
       final videoTrack = _FakeMediaStreamTrack('video');
       final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -528,8 +538,9 @@ void main() {
     'FN06.07-ConsentRepoError: Consent repository error fails closed to Reconnecting on disconnect',
     () async {
       final consentRepo = _MockRemoteConsentRepository();
-      when(() => consentRepo.fetchForDevice('dev-1'))
-          .thenThrow(Exception('network timeout'));
+      when(
+        () => consentRepo.fetchForDevice('dev-1'),
+      ).thenThrow(Exception('network timeout'));
       final controller = RemoteSessionController(
         remoteSessionRepository: repo,
         remoteConsentRepository: consentRepo,
@@ -561,8 +572,9 @@ void main() {
       final audioTrack = _FakeMediaStreamTrack('audio');
       final videoTrack = _FakeMediaStreamTrack('video');
       final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -603,8 +615,9 @@ void main() {
       final videoTrack = _FakeMediaStreamTrack('video');
       final stream = _LiveMutableMediaStream([audioTrack], [videoTrack]);
       var serviceRunning = true;
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => serviceRunning);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => serviceRunning);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -645,10 +658,15 @@ void main() {
       final videoSender = _MockRTCRtpSender();
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => videoSender.track).thenReturn(videoTrack);
-      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(
+        () => peer.getSenders(),
+      ).thenAnswer((_) async => [audioSender, videoSender]);
       when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
       when(() => peer.createOffer(any())).thenAnswer(
-        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+        (_) async => RTCSessionDescription(
+          'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n',
+          'offer',
+        ),
       );
       when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
       when(
@@ -658,7 +676,9 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -678,7 +698,10 @@ void main() {
       controller.session.value = _videoSession();
       await controller.checkPermissionsForTest(localStream: stream);
 
-      await controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+      await controller.revokeModalityConsentForTest(
+        SessionKind.audio,
+        peer: peer,
+      );
 
       expect(controller.microphoneRevokedInSession.value, isTrue);
       expect(controller.cameraRevokedInSession.value, isFalse);
@@ -717,10 +740,15 @@ void main() {
       final videoSender = _MockRTCRtpSender();
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => videoSender.track).thenReturn(videoTrack);
-      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(
+        () => peer.getSenders(),
+      ).thenAnswer((_) async => [audioSender, videoSender]);
       when(() => peer.removeTrack(videoSender)).thenAnswer((_) async => true);
       when(() => peer.createOffer(any())).thenAnswer(
-        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+        (_) async => RTCSessionDescription(
+          'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n',
+          'offer',
+        ),
       );
       when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
       when(
@@ -730,7 +758,9 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -750,7 +780,10 @@ void main() {
       controller.session.value = _videoSession();
       await controller.checkPermissionsForTest(localStream: stream);
 
-      await controller.revokeModalityConsentForTest(SessionKind.video, peer: peer);
+      await controller.revokeModalityConsentForTest(
+        SessionKind.video,
+        peer: peer,
+      );
 
       expect(controller.cameraRevokedInSession.value, isTrue);
       expect(controller.microphoneRevokedInSession.value, isFalse);
@@ -787,11 +820,16 @@ void main() {
       final videoSender = _MockRTCRtpSender();
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => videoSender.track).thenReturn(videoTrack);
-      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(
+        () => peer.getSenders(),
+      ).thenAnswer((_) async => [audioSender, videoSender]);
       when(() => peer.removeTrack(any())).thenAnswer((_) async => true);
       when(() => peer.createOffer(any())).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 10));
-        return RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer');
+        return RTCSessionDescription(
+          'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n',
+          'offer',
+        );
       });
       when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
       when(() => peer.close()).thenAnswer((_) async {});
@@ -803,7 +841,9 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -944,13 +984,19 @@ void main() {
       final audioSender = _MockRTCRtpSender();
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => childPeer.getSenders()).thenAnswer((_) async => [audioSender]);
-      when(() => childPeer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(
+        () => childPeer.removeTrack(audioSender),
+      ).thenAnswer((_) async => true);
       when(() => childPeer.createOffer(any())).thenAnswer(
         (_) async => RTCSessionDescription('v=0\r\noffer\r\n', 'offer'),
       );
       when(() => childPeer.setLocalDescription(any())).thenAnswer((_) async {});
-      when(() => childPeer.setRemoteDescription(any())).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => childPeer.setRemoteDescription(any()),
+      ).thenAnswer((_) async {});
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -969,7 +1015,10 @@ void main() {
       );
       childController.session.value = _videoSession();
       await childController.checkPermissionsForTest(localStream: stream);
-      await childController.revokeModalityConsentForTest(SessionKind.audio, peer: childPeer);
+      await childController.revokeModalityConsentForTest(
+        SessionKind.audio,
+        peer: childPeer,
+      );
       expect(childController.pendingOfferGenerationForTest, 1);
 
       await childController.applySignalForTest(
@@ -1052,8 +1101,13 @@ void main() {
 
       expect(controller.localOfferPendingForTest, isFalse);
       expect(controller.cameraRevokedInSession.value, isTrue);
-      final localDescs = verify(() => peer.setLocalDescription(captureAny())).captured;
-      expect(localDescs.map((d) => (d as RTCSessionDescription).type), containsAll(['rollback', 'answer']));
+      final localDescs = verify(
+        () => peer.setLocalDescription(captureAny()),
+      ).captured;
+      expect(
+        localDescs.map((d) => (d as RTCSessionDescription).type),
+        containsAll(['rollback', 'answer']),
+      );
       verify(
         () => repo.sendSignal(
           sessionId: 'sess-1',
@@ -1075,8 +1129,12 @@ void main() {
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => peer.getSenders()).thenAnswer((_) async => [audioSender]);
       when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
-      when(() => peer.createOffer(any())).thenThrow(Exception('SDP createOffer failed'));
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => peer.createOffer(any()),
+      ).thenThrow(Exception('SDP createOffer failed'));
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -1096,7 +1154,10 @@ void main() {
       controller.session.value = _videoSession();
       await controller.checkPermissionsForTest(localStream: stream);
 
-      await controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+      await controller.revokeModalityConsentForTest(
+        SessionKind.audio,
+        peer: peer,
+      );
 
       expect(controller.renegotiationError.value, isNotNull);
       expect(controller.isRenegotiating.value, isFalse);
@@ -1116,7 +1177,9 @@ void main() {
       final audioSender = _MockRTCRtpSender();
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => childPeer.getSenders()).thenAnswer((_) async => [audioSender]);
-      when(() => childPeer.removeTrack(audioSender)).thenAnswer((_) async => true);
+      when(
+        () => childPeer.removeTrack(audioSender),
+      ).thenAnswer((_) async => true);
       when(() => childPeer.createOffer(any())).thenAnswer(
         (_) async => RTCSessionDescription('v=0\r\nreneg-offer\r\n', 'offer'),
       );
@@ -1124,7 +1187,9 @@ void main() {
         (_) async => RTCSessionDescription('v=0\r\ninit-answer\r\n', 'answer'),
       );
       when(() => childPeer.setLocalDescription(any())).thenAnswer((_) async {});
-      when(() => childPeer.setRemoteDescription(any())).thenAnswer((_) async {});
+      when(
+        () => childPeer.setRemoteDescription(any()),
+      ).thenAnswer((_) async {});
       when(
         () => repo.sendSignal(
           sessionId: any(named: 'sessionId'),
@@ -1132,8 +1197,9 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -1242,19 +1308,23 @@ void main() {
       expect(childController.localOfferPendingForTest, isFalse);
       expect(childController.pendingOfferGenerationForTest, isNull);
       expect(childController.connectionWarning.value, isNull);
-      final localDescs = verify(() => peer.setLocalDescription(captureAny())).captured;
+      final localDescs = verify(
+        () => peer.setLocalDescription(captureAny()),
+      ).captured;
       expect(
         localDescs.map((d) => (d as RTCSessionDescription).type).toList(),
         ['rollback', 'answer'],
       );
       verify(() => peer.setRemoteDescription(any())).called(1);
-      final sentPayload = verify(
-        () => repo.sendSignal(
-          sessionId: 'sess-1',
-          kind: SignalKind.answer,
-          payload: captureAny(named: 'payload'),
-        ),
-      ).captured.single as Map<String, dynamic>;
+      final sentPayload =
+          verify(
+                () => repo.sendSignal(
+                  sessionId: 'sess-1',
+                  kind: SignalKind.answer,
+                  payload: captureAny(named: 'payload'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(sentPayload['gen'], 3);
       expect(sentPayload['type'], 'answer');
     },
@@ -1271,10 +1341,13 @@ void main() {
       final videoSender = _MockRTCRtpSender();
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => videoSender.track).thenReturn(videoTrack);
-      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(
+        () => peer.getSenders(),
+      ).thenAnswer((_) async => [audioSender, videoSender]);
       when(() => peer.removeTrack(videoSender)).thenAnswer((_) async => true);
       when(() => peer.createOffer(any())).thenAnswer(
-        (_) async => RTCSessionDescription('v=0\r\noffer-cam-revoked\r\n', 'offer'),
+        (_) async =>
+            RTCSessionDescription('v=0\r\noffer-cam-revoked\r\n', 'offer'),
       );
       when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
       when(
@@ -1284,8 +1357,9 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -1317,13 +1391,15 @@ void main() {
 
       verify(() => peer.removeTrack(videoSender)).called(1);
       verifyNever(() => peer.removeTrack(audioSender));
-      final payload = verify(
-        () => repo.sendSignal(
-          sessionId: 'sess-1',
-          kind: SignalKind.offer,
-          payload: captureAny(named: 'payload'),
-        ),
-      ).captured.single as Map<String, dynamic>;
+      final payload =
+          verify(
+                () => repo.sendSignal(
+                  sessionId: 'sess-1',
+                  kind: SignalKind.offer,
+                  payload: captureAny(named: 'payload'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(payload['renegotiate'], isTrue);
       expect(payload['revoked_kind'], 'video');
       expect(payload['gen'], 1);
@@ -1341,10 +1417,13 @@ void main() {
       final videoSender = _MockRTCRtpSender();
       when(() => audioSender.track).thenReturn(audioTrack);
       when(() => videoSender.track).thenReturn(videoTrack);
-      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender, videoSender]);
+      when(
+        () => peer.getSenders(),
+      ).thenAnswer((_) async => [audioSender, videoSender]);
       when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
       when(() => peer.createOffer(any())).thenAnswer(
-        (_) async => RTCSessionDescription('v=0\r\noffer-mic-revoked\r\n', 'offer'),
+        (_) async =>
+            RTCSessionDescription('v=0\r\noffer-mic-revoked\r\n', 'offer'),
       );
       when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
       when(
@@ -1354,8 +1433,9 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning())
-          .thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -1387,13 +1467,15 @@ void main() {
 
       verify(() => peer.removeTrack(audioSender)).called(1);
       verifyNever(() => peer.removeTrack(videoSender));
-      final payload = verify(
-        () => repo.sendSignal(
-          sessionId: 'sess-1',
-          kind: SignalKind.offer,
-          payload: captureAny(named: 'payload'),
-        ),
-      ).captured.single as Map<String, dynamic>;
+      final payload =
+          verify(
+                () => repo.sendSignal(
+                  sessionId: 'sess-1',
+                  kind: SignalKind.offer,
+                  payload: captureAny(named: 'payload'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(payload['renegotiate'], isTrue);
       expect(payload['revoked_kind'], 'audio');
       expect(payload['gen'], 1);
@@ -1406,18 +1488,30 @@ void main() {
       final audioTrack1 = _FakeMediaStreamTrack('audio');
       final audioTrack2 = _FakeMediaStreamTrack('audio');
       final videoTrack = _FakeMediaStreamTrack('video');
-      final stream = _LiveMutableMediaStream([audioTrack1, audioTrack2], [videoTrack]);
+      final stream = _LiveMutableMediaStream(
+        [audioTrack1, audioTrack2],
+        [videoTrack],
+      );
       final peer = _MockRTCPeerConnection();
       final audioSender1 = _MockRTCRtpSender();
       final audioSender2 = _MockRTCRtpSender();
       when(() => audioSender1.track).thenReturn(audioTrack1);
       when(() => audioSender2.track).thenReturn(audioTrack2);
-      when(() => peer.getSenders()).thenAnswer((_) async => [audioSender1, audioSender2]);
-      when(() => peer.removeTrack(audioSender1)).thenThrow(Exception('removeTrack failed'));
-      when(() => audioSender1.replaceTrack(null)).thenThrow(Exception('replaceTrack failed'));
+      when(
+        () => peer.getSenders(),
+      ).thenAnswer((_) async => [audioSender1, audioSender2]);
+      when(
+        () => peer.removeTrack(audioSender1),
+      ).thenThrow(Exception('removeTrack failed'));
+      when(
+        () => audioSender1.replaceTrack(null),
+      ).thenThrow(Exception('replaceTrack failed'));
       when(() => peer.removeTrack(audioSender2)).thenAnswer((_) async => true);
       when(() => peer.createOffer(any())).thenAnswer(
-        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+        (_) async => RTCSessionDescription(
+          'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n',
+          'offer',
+        ),
       );
       when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
       when(
@@ -1427,7 +1521,9 @@ void main() {
           payload: any(named: 'payload'),
         ),
       ).thenAnswer((_) async {});
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -1447,7 +1543,10 @@ void main() {
       controller.session.value = _videoSession();
       await controller.checkPermissionsForTest(localStream: stream);
 
-      await controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+      await controller.revokeModalityConsentForTest(
+        SessionKind.audio,
+        peer: peer,
+      );
 
       verify(() => audioSender1.replaceTrack(null)).called(1);
       verify(() => peer.removeTrack(audioSender2)).called(1);
@@ -1475,7 +1574,9 @@ void main() {
         if (!offerStarted.isCompleted) offerStarted.complete();
         return offerCompleter.future;
       });
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -1495,13 +1596,18 @@ void main() {
       controller.session.value = _videoSession();
       await controller.checkPermissionsForTest(localStream: stream);
 
-      final future = controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+      final future = controller.revokeModalityConsentForTest(
+        SessionKind.audio,
+        peer: peer,
+      );
       await offerStarted.future;
       expect(controller.localOfferPendingForTest, isTrue);
       expect(controller.pendingOfferGenerationForTest, isNotNull);
 
       controller.onClose();
-      offerCompleter.complete(RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'));
+      offerCompleter.complete(
+        RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+      );
       await future;
 
       expect(controller.localOfferPendingForTest, isFalse);
@@ -1525,13 +1631,18 @@ void main() {
       when(() => peer.getSenders()).thenAnswer((_) async => [audioSender]);
       when(() => peer.removeTrack(audioSender)).thenAnswer((_) async => true);
       when(() => peer.createOffer(any())).thenAnswer(
-        (_) async => RTCSessionDescription('v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n', 'offer'),
+        (_) async => RTCSessionDescription(
+          'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\n',
+          'offer',
+        ),
       );
       when(() => peer.setLocalDescription(any())).thenAnswer((_) {
         if (!setLocalStarted.isCompleted) setLocalStarted.complete();
         return setLocalCompleter.future;
       });
-      when(() => deviceAdmin.probeAudioAssistanceServiceRunning()).thenAnswer((_) async => true);
+      when(
+        () => deviceAdmin.probeAudioAssistanceServiceRunning(),
+      ).thenAnswer((_) async => true);
       when(() => deviceAdmin.getCapabilities()).thenAnswer(
         (_) async => const DeviceCapabilities(
           available: true,
@@ -1551,7 +1662,10 @@ void main() {
       controller.session.value = _videoSession();
       await controller.checkPermissionsForTest(localStream: stream);
 
-      final future = controller.revokeModalityConsentForTest(SessionKind.audio, peer: peer);
+      final future = controller.revokeModalityConsentForTest(
+        SessionKind.audio,
+        peer: peer,
+      );
       await setLocalStarted.future;
       expect(controller.localOfferPendingForTest, isTrue);
       expect(controller.pendingOfferGenerationForTest, isNotNull);
@@ -1570,6 +1684,352 @@ void main() {
           payload: any(named: 'payload'),
         ),
       );
+    },
+  );
+
+  test(
+    'FN06.28-1: ICE connected with renderVideo=true but 0 decoded frames does NOT mark video media_ready',
+    () async {
+      final peer = _MockRTCPeerConnection();
+      when(() => peer.getStats()).thenAnswer(
+        (_) async => [
+          StatsReport('video-1', 'inbound-rtp', 0, {
+            'kind': 'video',
+            'packetsReceived': 0,
+            'bytesReceived': 0,
+            'framesDecoded': 0,
+          }),
+        ],
+      );
+      when(() => renderer.value).thenReturn(
+        const RTCVideoValue(width: 1280, height: 720, renderVideo: true),
+      );
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+      controller.isConnected.value = true;
+      controller.isRemoteVideoActive.value = true;
+
+      await controller.sampleMediaStatsForTest(peer);
+      await controller.sampleMediaStatsForTest(peer);
+
+      expect(controller.hasFirstVideoFrame.value, isFalse);
+      expect(controller.isVideoFlowing.value, isFalse);
+      expect(controller.isMediaFlowing.value, isFalse);
+      expect(
+        controller.videoReadiness.value,
+        isNot(MediaReadinessState.mediaReady),
+      );
+      expect(
+        controller.mediaReadiness.value,
+        isNot(MediaReadinessState.mediaReady),
+      );
+    },
+  );
+
+  test(
+    'FN06.28-2: Independent audio/video readiness tracks audio ready while video blocked and vice versa',
+    () async {
+      final peer = _MockRTCPeerConnection();
+      var sampleCall = 0;
+      when(() => peer.getStats()).thenAnswer((_) async {
+        sampleCall++;
+        return [
+          StatsReport('audio-1', 'inbound-rtp', 0, {
+            'kind': 'audio',
+            'packetsReceived': sampleCall * 20,
+            'bytesReceived': sampleCall * 1000,
+          }),
+          StatsReport('video-1', 'inbound-rtp', 0, {
+            'kind': 'video',
+            'packetsReceived': 0,
+            'bytesReceived': 0,
+            'framesDecoded': 0,
+          }),
+        ];
+      });
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+      controller.isConnected.value = true;
+      controller.cameraRevokedInSession.value = true;
+
+      await controller.sampleMediaStatsForTest(peer);
+      await controller.sampleMediaStatsForTest(peer);
+
+      expect(controller.audioReadiness.value, MediaReadinessState.mediaReady);
+      expect(controller.videoReadiness.value, MediaReadinessState.blocked);
+      expect(controller.mediaReadiness.value, MediaReadinessState.mediaReady);
+    },
+  );
+
+  test(
+    'FN06.28-3: Late peer/ICE callbacks after session ended cannot revive mediaReadiness or isConnected',
+    () async {
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession(status: 'ended');
+      controller.isConnected.value = false;
+      controller.mediaReadiness.value = MediaReadinessState.ended;
+
+      controller.onClose();
+      controller.onMediaDisconnectedForTest();
+
+      expect(controller.isConnected.value, isFalse);
+      expect(controller.mediaReadiness.value, MediaReadinessState.ended);
+    },
+  );
+
+  test(
+    'FN06.28-4: Startup timer activates on ICE connect and cancels when media becomes ready',
+    () async {
+      final peer = _MockRTCPeerConnection();
+      var sampleCall = 0;
+      when(() => peer.getStats()).thenAnswer((_) async {
+        sampleCall++;
+        return [
+          StatsReport('audio-1', 'inbound-rtp', 0, {
+            'kind': 'audio',
+            'packetsReceived': sampleCall * 25,
+            'bytesReceived': sampleCall * 1200,
+          }),
+          StatsReport('video-1', 'inbound-rtp', 0, {
+            'kind': 'video',
+            'packetsReceived': sampleCall * 30,
+            'bytesReceived': sampleCall * 15000,
+            'framesDecoded': sampleCall * 10,
+          }),
+        ];
+      });
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        mediaStartupTimeout: const Duration(milliseconds: 50),
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+      controller.isRemoteVideoActive.value = true;
+
+      controller.onMediaConnectedForTest();
+      expect(controller.isConnected.value, isTrue);
+      expect(controller.hasMediaStartupTimerForTest, isTrue);
+      expect(
+        controller.mediaReadiness.value,
+        MediaReadinessState.mediaInitializing,
+      );
+
+      await controller.sampleMediaStatsForTest(peer);
+      await controller.sampleMediaStatsForTest(peer);
+
+      expect(controller.isMediaFlowing.value, isTrue);
+      expect(controller.mediaReadiness.value, MediaReadinessState.mediaReady);
+      expect(controller.hasMediaStartupTimerForTest, isFalse);
+
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(controller.mediaReadiness.value, MediaReadinessState.mediaReady);
+      expect(controller.hasActivePeer.value, isTrue);
+    },
+  );
+
+  test(
+    'FN06.28-5: Startup timeout transitions mediaReadiness to unavailable and tears down when no media flows',
+    () async {
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        audioFlowGrace: const Duration(milliseconds: 20),
+        mediaStartupTimeout: const Duration(milliseconds: 40),
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+
+      controller.onMediaConnectedForTest();
+      expect(controller.isConnected.value, isTrue);
+
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(controller.isMediaFlowing.value, isFalse);
+      expect(controller.mediaReadiness.value, MediaReadinessState.unavailable);
+      expect(controller.hasActivePeer.value, isFalse);
+      expect(controller.isConnected.value, isFalse);
+    },
+  );
+
+  test(
+    'FN06.28-6: Startup timeout does NOT override MediaReadinessState.blocked',
+    () async {
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        audioFlowGrace: const Duration(milliseconds: 20),
+        mediaStartupTimeout: const Duration(milliseconds: 40),
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+      controller.permissionDenied.value = true;
+      controller.microphoneRevokedInSession.value = true;
+      controller.cameraRevokedInSession.value = true;
+      controller.mediaReadiness.value = MediaReadinessState.blocked;
+
+      controller.onMediaConnectedForTest();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(controller.mediaReadiness.value, MediaReadinessState.blocked);
+    },
+  );
+
+  test(
+    'FN06.28-7: Startup timer is cancelled on session end (onClose / teardown)',
+    () async {
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        mediaStartupTimeout: const Duration(milliseconds: 40),
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+
+      controller.onMediaConnectedForTest();
+      expect(controller.hasMediaStartupTimerForTest, isTrue);
+
+      controller.session.value = _videoSession(status: 'ended');
+      controller.onClose();
+
+      expect(controller.hasMediaStartupTimerForTest, isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(
+        controller.mediaReadiness.value,
+        isNot(MediaReadinessState.unavailable),
+      );
+    },
+  );
+
+  test(
+    'FN06.28-8: Late startup timer callback after session replacement is ignored',
+    () async {
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        mediaStartupTimeout: const Duration(milliseconds: 40),
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+
+      controller.onMediaConnectedForTest();
+      expect(controller.hasMediaStartupTimerForTest, isTrue);
+
+      await controller.releaseNativeResources();
+      controller.hasActivePeer.value = true;
+      controller.mediaReadiness.value = MediaReadinessState.mediaInitializing;
+
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(controller.hasActivePeer.value, isTrue);
+      expect(
+        controller.mediaReadiness.value,
+        MediaReadinessState.mediaInitializing,
+      );
+    },
+  );
+
+  test(
+    'FN06.28-9: Independent audio/video timeout keeps audio mediaReady and marks video unavailable without teardown',
+    () async {
+      final peer = _MockRTCPeerConnection();
+      var sampleCall = 0;
+      when(() => peer.getStats()).thenAnswer((_) async {
+        sampleCall++;
+        return [
+          StatsReport('audio-1', 'inbound-rtp', 0, {
+            'kind': 'audio',
+            'packetsReceived': sampleCall * 20,
+            'bytesReceived': sampleCall * 1000,
+          }),
+          StatsReport('video-1', 'inbound-rtp', 0, {
+            'kind': 'video',
+            'packetsReceived': 0,
+            'bytesReceived': 0,
+            'framesDecoded': 0,
+          }),
+        ];
+      });
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        audioFlowGrace: const Duration(milliseconds: 20),
+        mediaStartupTimeout: const Duration(milliseconds: 40),
+        suppressParentLeaseRenewForTest: true,
+      );
+      controller.session.value = _videoSession();
+      controller.hasActivePeer.value = true;
+
+      controller.onMediaConnectedForTest();
+      await controller.sampleMediaStatsForTest(peer);
+      await controller.sampleMediaStatsForTest(peer);
+
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await controller.sampleMediaStatsForTest(peer);
+
+      expect(controller.audioReadiness.value, MediaReadinessState.mediaReady);
+      expect(controller.videoReadiness.value, MediaReadinessState.unavailable);
+      expect(controller.mediaReadiness.value, MediaReadinessState.mediaReady);
+      expect(controller.hasActivePeer.value, isTrue);
     },
   );
 }
