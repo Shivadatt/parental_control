@@ -509,6 +509,19 @@ class DeviceAdminService extends GetxService {
   Future<bool> openBackgroundLocationSettings() async =>
       await _invoke<bool>('openBackgroundLocationSettings') ?? false;
 
+  /// Tri-state battery optimization check (`true` = unrestricted,
+  /// `false` = optimized/restricted, `null` = unavailable/unknown).
+  Future<bool?> isIgnoringBatteryOptimizations() async {
+    final result = await _invoke<dynamic>('isIgnoringBatteryOptimizations');
+    return result is bool ? result : null;
+  }
+
+  Future<bool> openBatteryOptimizationSettings() async =>
+      await _invoke<bool>('openBatteryOptimizationSettings') ?? false;
+
+  Future<bool> openOemBackgroundSettings() async =>
+      await _invoke<bool>('openOemBackgroundSettings') ?? false;
+
   Future<Map<String, bool>> requestPermissions({
     bool camera = false,
     bool microphone = false,

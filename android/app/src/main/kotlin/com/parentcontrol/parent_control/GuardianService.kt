@@ -38,8 +38,13 @@ class GuardianService : Service() {
         private const val TICK_MS = 10_000L
         private const val POLL_INTERVAL_MS = 20_000L
         private const val POLICY_TICK_MS = 60_000L
-        private const val HEARTBEAT_MS = 5 * 60_000L
+        internal const val HEARTBEAT_MS = 60_000L
         private const val APPS_UPLOAD_MS = 30 * 60_000L
+
+        internal fun hasValidatedInternet(
+            hasInternet: Boolean,
+            hasValidated: Boolean
+        ): Boolean = hasInternet && hasValidated
         internal const val USAGE_UPLOAD_MS: Long = BuildConfig.USAGE_UPLOAD_INTERVAL_MS
         internal const val INITIAL_RETRY_MS = 30_000L
         internal const val MAX_RETRY_MS = 900_000L
@@ -484,6 +489,18 @@ class GuardianService : Service() {
             return START_NOT_STICKY
         }
         return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Keep GuardianService alive across task removal; OEMs may still freeze
+        // the UID unless the user excludes the app from battery optimization.
+        NativeEventBus.emit(
+            mapOf(
+                "type" to "guardian_task_removed",
+                "running" to isRunning
+            )
+        )
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -978,7 +995,10 @@ class GuardianService : Service() {
             val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             val network = manager.activeNetwork ?: return false
             val capabilities = manager.getNetworkCapabilities(network) ?: return false
-            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            hasValidatedInternet(
+                hasInternet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
+                hasValidated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            )
         } catch (_: Exception) {
             false
         }

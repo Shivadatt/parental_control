@@ -56,6 +56,103 @@ enum MediaReadinessState {
   ended,
 }
 
+/// Truthful composite availability and remote-assistance lifecycle state.
+///
+/// Device reachability, background restrictions, pending requests, user action
+/// requirements, and actual media flow remain strictly separate states.
+enum BackgroundAvailabilityState {
+  onlineActive,
+  onlineBackground,
+  backgroundRestricted,
+  heartbeatStale,
+  deviceUnreachable,
+  sessionRequestPending,
+  userActionRequired,
+  audioStarting,
+  audioLive,
+  videoStarting,
+  videoLive,
+  mediaInterrupted,
+  permissionDenied,
+  permissionRevoked,
+  serviceError;
+
+  String get label => switch (this) {
+        BackgroundAvailabilityState.onlineActive => 'Online (active)',
+        BackgroundAvailabilityState.onlineBackground => 'Online (background)',
+        BackgroundAvailabilityState.backgroundRestricted =>
+          'Background restricted',
+        BackgroundAvailabilityState.heartbeatStale => 'Heartbeat stale',
+        BackgroundAvailabilityState.deviceUnreachable => 'Device unreachable',
+        BackgroundAvailabilityState.sessionRequestPending =>
+          'Request pending — waiting for child',
+        BackgroundAvailabilityState.userActionRequired =>
+          'User action required on child device',
+        BackgroundAvailabilityState.audioStarting => 'Audio starting',
+        BackgroundAvailabilityState.audioLive => 'Audio live',
+        BackgroundAvailabilityState.videoStarting => 'Video starting',
+        BackgroundAvailabilityState.videoLive => 'Video live',
+        BackgroundAvailabilityState.mediaInterrupted => 'Media interrupted',
+        BackgroundAvailabilityState.permissionDenied => 'Permission denied',
+        BackgroundAvailabilityState.permissionRevoked => 'Permission revoked',
+        BackgroundAvailabilityState.serviceError => 'Service error',
+      };
+}
+
+/// Pure resolver for [BackgroundAvailabilityState]. Never infers live media
+/// from a running service or an `accepted` server session row alone.
+BackgroundAvailabilityState resolveBackgroundAvailabilityState({
+  required SessionKind kind,
+  required bool hasActivePeer,
+  required bool isConnected,
+  required bool isAudioFlowing,
+  required bool isVideoFlowing,
+  required bool hasFirstVideoFrame,
+  required bool isLeaseUnconfirmed,
+  required bool permissionDenied,
+  required bool permissionRevoked,
+  required bool serviceError,
+  required bool userActionRequired,
+  required bool backgroundRestricted,
+  required bool sessionRequestPending,
+  required bool isChildForeground,
+  required bool isHeartbeatStale,
+  required bool isDeviceUnreachable,
+}) {
+  if (permissionRevoked) return BackgroundAvailabilityState.permissionRevoked;
+  if (permissionDenied) return BackgroundAvailabilityState.permissionDenied;
+  if (serviceError) return BackgroundAvailabilityState.serviceError;
+  if (userActionRequired) return BackgroundAvailabilityState.userActionRequired;
+
+  if (hasActivePeer) {
+    if (!isConnected || isLeaseUnconfirmed) {
+      return BackgroundAvailabilityState.mediaInterrupted;
+    }
+    if (kind == SessionKind.video) {
+      if (isVideoFlowing && hasFirstVideoFrame) {
+        return BackgroundAvailabilityState.videoLive;
+      }
+      return BackgroundAvailabilityState.videoStarting;
+    }
+    if (isAudioFlowing) {
+      return BackgroundAvailabilityState.audioLive;
+    }
+    return BackgroundAvailabilityState.audioStarting;
+  }
+
+  if (sessionRequestPending) {
+    return BackgroundAvailabilityState.sessionRequestPending;
+  }
+  if (isDeviceUnreachable) return BackgroundAvailabilityState.deviceUnreachable;
+  if (isHeartbeatStale) return BackgroundAvailabilityState.heartbeatStale;
+  if (backgroundRestricted) {
+    return BackgroundAvailabilityState.backgroundRestricted;
+  }
+  return isChildForeground
+      ? BackgroundAvailabilityState.onlineActive
+      : BackgroundAvailabilityState.onlineBackground;
+}
+
 /// Numeric, non-content media counters sampled from WebRTC statistics.
 ///
 /// Only counters and timestamp deltas are kept; payloads, audio and any other
@@ -267,6 +364,8 @@ class RemoteSessionController extends GetxController {
   final Rx<MediaReadinessState> audioReadiness = MediaReadinessState.idle.obs;
   final Rx<MediaReadinessState> videoReadiness = MediaReadinessState.idle.obs;
   final RxnString mediaBlockReason = RxnString();
+  final RxBool userActionRequired = false.obs;
+  final RxnString userActionReason = RxnString();
   final Rx<MediaDomainHealth> childCaptureHealth =
       const MediaDomainHealth().obs;
   final Rx<MediaDomainHealth> parentViewerHealth =
@@ -343,9 +442,56 @@ class RemoteSessionController extends GetxController {
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Timer? _networkRecoveryDebounceTimer;
   bool _hadUsableNetwork = true;
+  bool _pendingNetworkRecovery = false;
+  bool _pendingOfferRecovery = false;
   bool _networkRecoveryInFlight = false;
   int _networkRecoveryAttempts = 0;
   int _childOfferRecoveryAttempts = 0;
+
+  bool get _isVideoSession =>
+      (session.value?.kind ?? SessionKind.audio) == SessionKind.video;
+
+  String get _mediaSubjectLabel =>
+      _isVideoSession ? 'camera and microphone' : 'microphone';
+
+  String get _mediaServiceLabel => _isVideoSession
+      ? 'camera and microphone foreground service'
+      : 'microphone foreground service';
+
+  String get _mediaSubjectCapitalized =>
+      _isVideoSession ? 'Camera and microphone' : 'Microphone';
+
+  BackgroundAvailabilityState get availabilityState {
+    final current = session.value;
+    final code = actionError.value?.code;
+    final isPermissionRevoked = code == 'permission_revoked';
+    final isServiceError =
+        code == 'microphone_service_failed' || code == 'video_service_failed';
+    return resolveBackgroundAvailabilityState(
+      kind: current?.kind ?? SessionKind.audio,
+      hasActivePeer: hasActivePeer.value,
+      isConnected: isConnected.value,
+      isAudioFlowing: isAudioFlowing.value,
+      isVideoFlowing: isVideoFlowing.value,
+      hasFirstVideoFrame: hasFirstVideoFrame.value,
+      isLeaseUnconfirmed: isLeaseUnconfirmed.value,
+      permissionDenied: permissionDenied.value && !isPermissionRevoked,
+      permissionRevoked: isPermissionRevoked,
+      serviceError: isServiceError,
+      userActionRequired: userActionRequired.value,
+      backgroundRestricted: code == 'background_restricted',
+      sessionRequestPending:
+          current != null &&
+          (current.status == RemoteSessionStatus.requested ||
+              current.status == RemoteSessionStatus.accepted) &&
+          !current.isExpired &&
+          !hasActivePeer.value,
+      isChildForeground:
+          _lifecycleStateProvider() == AppLifecycleState.resumed,
+      isHeartbeatStale: false,
+      isDeviceUnreachable: false,
+    );
+  }
 
   /// True between sending an offer and applying its answer. An answer that
   /// arrives while no local offer is pending belongs to a previous negotiation
@@ -365,9 +511,10 @@ class RemoteSessionController extends GetxController {
   /// replays stored rows on every subscribe, so offers older than this horizon
   /// are ignored instead of being answered by a fresh peer. Ten seconds of
   /// slack absorbs small client/server clock differences.
-  final DateTime _signalHorizon = DateTime.now().subtract(
+  DateTime _signalHorizon = DateTime.now().subtract(
     const Duration(seconds: 10),
   );
+  DateTime? _latestRemoteSignalAt;
 
   DateTime? _lastChildReadyAt;
   bool _childReadyRecoveryInFlight = false;
@@ -808,9 +955,11 @@ class RemoteSessionController extends GetxController {
     if (!hasActivePeer.value && !isJoining.value && !_captureActive) return;
     unawaited(
       _terminateForFailure(
-        code: 'microphone_service_failed',
+        code: _isVideoSession
+            ? 'video_service_failed'
+            : 'microphone_service_failed',
         message:
-            'The microphone foreground service stopped ($reason), so sharing '
+            'The $_mediaServiceLabel stopped ($reason), so sharing '
             'ended on this phone. The session stays open until your guardian '
             'ends it.',
       ),
@@ -821,8 +970,8 @@ class RemoteSessionController extends GetxController {
     final reason = jsonString(event['reason']) ?? 'unknown';
     if (reason == 'task_removed') {
       // An older APK reports a Recents swipe as a service stop even though the
-      // microphone service keeps running. That is a detached UI, never a
-      // reason to end a live consented session or release the microphone.
+      // foreground service keeps running. That is a detached UI, never a
+      // reason to end a live consented session or release media capture.
       childUiDetached.value = true;
       return;
     }
@@ -836,6 +985,9 @@ class RemoteSessionController extends GetxController {
     }
     if (!hasActivePeer.value && !isJoining.value && !_captureActive) return;
 
+    final failureCode = _isVideoSession
+        ? 'video_service_failed'
+        : 'microphone_service_failed';
     switch (reason) {
       case 'permission_denied':
       case 'permission_revoked':
@@ -844,18 +996,19 @@ class RemoteSessionController extends GetxController {
             code: 'permission_revoked',
             permission: true,
             message:
-                'Microphone permission was revoked, so sharing stopped on this '
-                'phone. The microphone will not be re-opened automatically; the '
-                'session stays open until your guardian ends it.',
+                '$_mediaSubjectCapitalized permission was revoked, so sharing '
+                'stopped on this phone. The $_mediaSubjectLabel will not be '
+                're-opened automatically; the session stays open until your '
+                'guardian ends it.',
           ),
         );
         break;
       case 'service_destroyed':
         unawaited(
           _terminateForFailure(
-            code: 'microphone_service_failed',
+            code: failureCode,
             message:
-                'The microphone foreground service stopped unexpectedly, so '
+                'The $_mediaServiceLabel stopped unexpectedly, so '
                 'sharing stopped on this phone. The session stays open until '
                 'your guardian ends it.',
           ),
@@ -864,11 +1017,12 @@ class RemoteSessionController extends GetxController {
       case 'capture_lost':
         unawaited(
           _terminateForFailure(
-            code: 'microphone_service_failed',
+            code: failureCode,
             message:
-                'The microphone service stopped because this phone could no '
-                'longer confirm live audio capture. Sharing stopped; the '
-                'session stays open until your guardian ends it.',
+                'The $_mediaServiceLabel stopped because this phone could no '
+                'longer confirm live ${_isVideoSession ? 'video and audio' : 'audio'} '
+                'capture. Sharing stopped; the session stays open until your '
+                'guardian ends it.',
           ),
         );
         break;
@@ -884,9 +1038,9 @@ class RemoteSessionController extends GetxController {
       default:
         unawaited(
           _terminateForFailure(
-            code: 'microphone_service_failed',
+            code: failureCode,
             message:
-                'The microphone foreground service stopped ($reason), so '
+                'The $_mediaServiceLabel stopped ($reason), so '
                 'sharing stopped on this phone. The session stays open until '
                 'your guardian ends it.',
           ),
@@ -1138,6 +1292,10 @@ class RemoteSessionController extends GetxController {
         ? '${signal.kind.wireName}:${signal.sequence}'
         : signal.id;
     if (!_processedSignals.add(key)) return;
+    if (_latestRemoteSignalAt == null ||
+        signal.createdAt.isAfter(_latestRemoteSignalAt!)) {
+      _latestRemoteSignalAt = signal.createdAt;
+    }
     if (signal.kind != SignalKind.ice &&
         signal.createdAt.isBefore(_signalHorizon)) {
       // Stored rows from an earlier negotiation (a dead peer, a previous
@@ -1158,21 +1316,35 @@ class RemoteSessionController extends GetxController {
       // losing the negotiation.
       if (isChildRole && signal.kind == SignalKind.offer) {
         final sdp = jsonString(signal.payload['sdp']);
+        final generation = jsonInt(signal.payload['gen']);
         if (sdp != null && sdp.isNotEmpty) {
+          if (_pendingOffer != null &&
+              generation != null &&
+              _pendingOfferGeneration != null &&
+              generation <= _pendingOfferGeneration!) {
+            return;
+          }
           _pendingOffer = RTCSessionDescription(
             sdp,
             jsonStringOr(signal.payload['type'], 'offer'),
           );
-          _pendingOfferGeneration = jsonInt(signal.payload['gen']);
+          _pendingOfferGeneration = generation;
           if (pausedForConnectionLoss.value &&
               !_childStoppedSession &&
               !sharingStopped.value &&
               !_terminalLocked &&
               !isJoining.value &&
               !_networkRecoveryInFlight &&
-              _childOfferRecoveryAttempts < _maxNetworkRecoveryAttempts &&
-              _lifecycleStateProvider() == AppLifecycleState.resumed) {
-            unawaited(_recoverChildFromPendingOffer());
+              _childOfferRecoveryAttempts < _maxNetworkRecoveryAttempts) {
+            if (_lifecycleStateProvider() == AppLifecycleState.resumed) {
+              _pendingOfferRecovery = false;
+              unawaited(_recoverChildFromPendingOffer());
+            } else {
+              // Defer recovery until the app returns to resumed (for example,
+              // after closing the Quick Settings shade) instead of stranding
+              // the fresh Parent offer.
+              _pendingOfferRecovery = true;
+            }
           }
         }
       } else if (signal.kind == SignalKind.ice) {
@@ -1751,23 +1923,24 @@ class RemoteSessionController extends GetxController {
     final notificationsGranted = await _notificationsGranted();
     if (token != _joinToken || _isClosed) return false;
     if (!notificationsGranted) {
-      actionError.value = const AppException(
+      actionError.value = AppException(
         'notifications_required',
         'Notifications are turned off for this app, so Android cannot show '
-            'the microphone status notification. Allow notifications for Parent '
-            'Control, then try joining again. The microphone stays off.',
+            'the $_mediaSubjectLabel status notification. Allow notifications '
+            'for Parent Control, then try joining again. The $_mediaSubjectLabel '
+            'stays off.',
       );
       return false;
     }
 
     if (await _isOneTimeMicrophoneGrant()) {
       if (token != _joinToken || _isClosed) return false;
-      actionError.value = const AppException(
+      actionError.value = AppException(
         'microphone_one_time',
         'Android allowed the microphone only for this one time. Open Android '
             'Settings > Apps > Parent Control > Permissions > Microphone and '
             'choose "While using the app" (not "Only this time"), then join '
-            'again. No audio was captured.',
+            'again. No ${_isVideoSession ? 'video or audio' : 'audio'} was captured.',
       );
       return false;
     }
@@ -1802,6 +1975,8 @@ class RemoteSessionController extends GetxController {
       final failure = AppException.from(caught);
       actionError.value = failure;
       if (failure.code == 'background_restricted') {
+        userActionRequired.value = true;
+        userActionReason.value = failure.message;
         mediaBlockReason.value = failure.message;
         mediaReadiness.value = MediaReadinessState.blocked;
         audioReadiness.value = MediaReadinessState.blocked;
@@ -1825,11 +2000,14 @@ class RemoteSessionController extends GetxController {
         _serviceStartCompleter = null;
       }
       await _stopAudioAssistanceService();
-      actionError.value = const AppException(
-        'microphone_service_failed',
-        'Android could not start the microphone status service, so the '
-            'microphone stayed off. Check microphone and notification permission, '
-            'then try again.',
+      actionError.value = AppException(
+        targetKind == SessionKind.video
+            ? 'video_service_failed'
+            : 'microphone_service_failed',
+        'Android could not start the $_mediaServiceLabel, so the '
+            '$_mediaSubjectLabel stayed off. Check '
+            '${targetKind == SessionKind.video ? 'camera, microphone' : 'microphone'} '
+            'and notification permission, then try again.',
       );
       return false;
     }
@@ -1854,17 +2032,21 @@ class RemoteSessionController extends GetxController {
       await _stopAudioAssistanceService();
       final failure = _serviceStartFailureReason;
       actionError.value = AppException(
-        'microphone_service_failed',
+        targetKind == SessionKind.video
+            ? 'video_service_failed'
+            : 'microphone_service_failed',
         failure == null
-            ? 'Android did not confirm the microphone status notification, so '
-                  'the microphone stayed off. Check notification permission '
-                  'and try again.'
-            : 'Android could not start the microphone status service '
-                  '($failure), so the microphone stayed off.',
+            ? 'Android did not confirm the $_mediaSubjectLabel status notification, '
+                  'so the $_mediaSubjectLabel stayed off. Check notification '
+                  'permission and try again.'
+            : 'Android could not start the $_mediaServiceLabel '
+                  '($failure), so the $_mediaSubjectLabel stayed off.',
       );
       return false;
     }
 
+    userActionRequired.value = false;
+    userActionReason.value = null;
     _serviceConfirmed = true;
     _nativeServiceRunning = true;
     return true;
@@ -2135,8 +2317,9 @@ class RemoteSessionController extends GetxController {
     if (_isClosed ||
         token != _joinToken ||
         !isChildRole ||
-        !_captureActive ||
-        !_serviceConfirmed ||
+        !((_captureActive && _serviceConfirmed) ||
+            (pausedForConnectionLoss.value && !_terminalLocked)) ||
+        _childStoppedSession ||
         sharingStopped.value) {
       return;
     }
@@ -2179,7 +2362,12 @@ class RemoteSessionController extends GetxController {
   /// idempotent: a pending local offer is reused, and repeated requests are
   /// rate-limited and bounded.
   Future<void> _handleChildReady() async {
-    if (_isClosed || !isParentRole || _childReadyRecoveryInFlight) return;
+    if (_isClosed ||
+        _terminalLocked ||
+        !isParentRole ||
+        _childReadyRecoveryInFlight) {
+      return;
+    }
     final current = session.value;
     if (current == null ||
         (current.status != RemoteSessionStatus.accepted &&
@@ -2219,6 +2407,10 @@ class RemoteSessionController extends GetxController {
         // spent on the dead peer.
         _iceRestartAttempts = 0;
         _cancelDisconnectGrace();
+        if (_signalTerminal) {
+          _resetSignalRetry();
+          _ensureSignalWatch();
+        }
         await _attemptIceRestart(force: true);
         return;
       }
@@ -2256,6 +2448,9 @@ class RemoteSessionController extends GetxController {
         _cancelIceRecovery();
         _resetAudioFlow();
         isConnected.value = false;
+        if (_peer != null || hasActivePeer.value) {
+          unawaited(_teardownMedia());
+        }
         break;
       case RTCIceConnectionState.RTCIceConnectionStateChecking:
       case RTCIceConnectionState.RTCIceConnectionStateNew:
@@ -2280,6 +2475,9 @@ class RemoteSessionController extends GetxController {
         _cancelIceRecovery();
         _resetAudioFlow();
         isConnected.value = false;
+        if (_peer != null || hasActivePeer.value) {
+          unawaited(_teardownMedia());
+        }
         break;
       case RTCPeerConnectionState.RTCPeerConnectionStateNew:
       case RTCPeerConnectionState.RTCPeerConnectionStateConnecting:
@@ -2461,6 +2659,8 @@ class RemoteSessionController extends GetxController {
     if (!isParentRole ||
         peer == null ||
         _isClosed ||
+        _terminalLocked ||
+        !hasActivePeer.value ||
         (isConnected.value && !force)) {
       return;
     }
@@ -2478,6 +2678,17 @@ class RemoteSessionController extends GetxController {
       // Reissues them through the authorized backend before every restart so a
       // connection is never attempted with an expired credential.
       final iceServers = await _refreshIceServers();
+      if (_isClosed ||
+          _terminalLocked ||
+          !hasActivePeer.value ||
+          (isConnected.value && !force) ||
+          !identical(_peer, peer)) {
+        if (identical(_iceAttemptTimer, capTimer)) {
+          _iceAttemptTimer = null;
+        }
+        capTimer.cancel();
+        return;
+      }
       if (iceServers != null && iceServers.isNotEmpty) {
         try {
           await peer.setConfiguration({'iceServers': iceServers});
@@ -2626,13 +2837,24 @@ class RemoteSessionController extends GetxController {
     final hasUsable = results.any((r) => r != ConnectivityResult.none);
     if (!hasUsable) {
       _hadUsableNetwork = false;
+      _pendingNetworkRecovery = false;
       _networkRecoveryDebounceTimer?.cancel();
       _networkRecoveryDebounceTimer = null;
       return;
     }
     if (_hadUsableNetwork) return;
     _hadUsableNetwork = true;
-    if (_lifecycleStateProvider() != AppLifecycleState.resumed) return;
+    // A valid connectivity restoration re-arms signaling retries that were
+    // exhausted during a long outage (> 31 s).
+    _resetSignalRetry();
+    if (_lifecycleStateProvider() != AppLifecycleState.resumed) {
+      // Preserve the recovery edge while the app is inactive (for example,
+      // while the Quick Settings shade is still open) so reconcileAfterResume()
+      // triggers recovery as soon as the app resumes.
+      _pendingNetworkRecovery = true;
+      return;
+    }
+    _pendingNetworkRecovery = false;
     if (_networkRecoveryDebounceTimer != null) return;
     _networkRecoveryDebounceTimer = Timer(_networkRecoveryDebounce, () {
       _networkRecoveryDebounceTimer = null;
@@ -2656,10 +2878,15 @@ class RemoteSessionController extends GetxController {
                 !(hasActivePeer.value && !isConnected.value)))) {
       return;
     }
-    if (_lifecycleStateProvider() != AppLifecycleState.resumed) return;
+    if (_lifecycleStateProvider() != AppLifecycleState.resumed) {
+      _pendingNetworkRecovery = true;
+      return;
+    }
     if (_networkRecoveryAttempts >= _maxNetworkRecoveryAttempts) return;
     if (isConnected.value && hasActivePeer.value) return;
 
+    _pendingNetworkRecovery = false;
+    _resetSignalRetry();
     _networkRecoveryInFlight = true;
     _networkRecoveryAttempts += 1;
     try {
@@ -2673,7 +2900,26 @@ class RemoteSessionController extends GetxController {
         return;
       }
       if (!hasActivePeer.value && !isJoining.value) {
-        await join();
+        if (isChildRole) {
+          if (_pendingOffer != null) {
+            await join();
+          } else {
+            _ensureSignalWatch();
+            await _announceChildReady(_joinToken);
+            if (_pendingOffer != null &&
+                !_isClosed &&
+                !_terminalLocked &&
+                !_childStoppedSession &&
+                !sharingStopped.value &&
+                !hasActivePeer.value &&
+                !isJoining.value &&
+                _lifecycleStateProvider() == AppLifecycleState.resumed) {
+              await join();
+            }
+          }
+        } else {
+          await join();
+        }
       } else if (hasActivePeer.value && !isConnected.value && _peer != null) {
         if (_iceRetryTimer == null && _iceAttemptTimer == null) {
           _iceRestartAttempts = 0;
@@ -2990,9 +3236,11 @@ class RemoteSessionController extends GetxController {
         if (serviceRunning == false && _captureActive && !_isClosed) {
           unawaited(
             _terminateForFailure(
-              code: 'microphone_service_failed',
+              code: _isVideoSession
+                  ? 'video_service_failed'
+                  : 'microphone_service_failed',
               message:
-                  'The microphone foreground service is no longer running, so '
+                  'The $_mediaServiceLabel is no longer running, so '
                   'sharing stopped on this phone. The session stays open until '
                   'your guardian ends it.',
             ),
@@ -3098,6 +3346,18 @@ class RemoteSessionController extends GetxController {
       return true;
     } catch (caught) {
       final failure = AppException.from(caught);
+      if (failure.code == 'parent_only' ||
+          failure.code == AppErrorCodes.forbidden) {
+        // Under FN-06.05, Parent-only session authority keeps the server row
+        // open while local capture remains stopped. Never pretend the server
+        // ended the session, and report the actual policy outcome clearly.
+        const msg =
+            'Sharing stopped on this phone. Only your guardian can end this '
+            'session.';
+        endErrorText.value = msg;
+        actionError.value = const AppException('parent_only', msg);
+        return false;
+      }
       endErrorText.value = failure.message;
       actionError.value = failure;
       return false;
@@ -3985,6 +4245,19 @@ class RemoteSessionController extends GetxController {
     _checkedStaleAudioConsent = false;
     _checkedStaleVideoConsent = false;
     _lastRemoteOfferGen = null;
+    final teardownHorizon = DateTime.now().subtract(
+      const Duration(seconds: 2),
+    );
+    if (teardownHorizon.isAfter(_signalHorizon)) {
+      _signalHorizon = teardownHorizon;
+    }
+    final latestSeen = _latestRemoteSignalAt;
+    if (latestSeen != null) {
+      final afterLatest = latestSeen.add(const Duration(microseconds: 1));
+      if (afterLatest.isAfter(_signalHorizon)) {
+        _signalHorizon = afterLatest;
+      }
+    }
     _renegotiationChain = null;
     isRenegotiating.value = false;
     renegotiationError.value = null;
@@ -3995,6 +4268,7 @@ class RemoteSessionController extends GetxController {
     isRemoteVideoActive.value = false;
     _pendingOffer = null;
     _pendingOfferGeneration = null;
+    _pendingOfferRecovery = false;
     _pendingIce.clear();
     _remoteDescriptionSet = false;
     _localOfferPending = false;
@@ -4188,6 +4462,15 @@ class RemoteSessionController extends GetxController {
     }
     if (!current.status.isOpen || current.isExpired) return;
     _ensureSignalWatch();
+    if (_pendingNetworkRecovery) {
+      await recoverAfterNetworkRestore();
+      if (_isClosed || hasActivePeer.value) return;
+    }
+    if (_pendingOfferRecovery && _pendingOffer != null) {
+      _pendingOfferRecovery = false;
+      await _recoverChildFromPendingOffer();
+      if (_isClosed || hasActivePeer.value) return;
+    }
     if (!hasActivePeer.value) {
       await load(showLoading: false);
       if (_isClosed) return;
@@ -4210,7 +4493,23 @@ class RemoteSessionController extends GetxController {
             !_childStoppedSession &&
             !sharingStopped.value &&
             _peer == null) {
-          await join();
+          _recoveryJoinAttempts += 1;
+          if (_recoveryJoinAttempts > _maxRecoveryJoins) return;
+          if (_captureActive || _pendingOffer != null) {
+            await join();
+          } else {
+            await _announceChildReady(_joinToken);
+            if (_pendingOffer != null &&
+                !_isClosed &&
+                !_terminalLocked &&
+                !_childStoppedSession &&
+                !sharingStopped.value &&
+                !hasActivePeer.value &&
+                !isJoining.value &&
+                _lifecycleStateProvider() == AppLifecycleState.resumed) {
+              await join();
+            }
+          }
         }
         return;
       }
@@ -4237,9 +4536,11 @@ class RemoteSessionController extends GetxController {
     if (_isClosed || !_captureActive) return;
     if (running == false) {
       await _terminateForFailure(
-        code: 'microphone_service_failed',
+        code: _isVideoSession
+            ? 'video_service_failed'
+            : 'microphone_service_failed',
         message:
-            'The microphone foreground service is no longer running, so '
+            'The $_mediaServiceLabel is no longer running, so '
             'sharing stopped on this phone. The session stays open until your '
             'guardian ends it.',
       );

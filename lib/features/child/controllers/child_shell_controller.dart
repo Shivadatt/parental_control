@@ -20,6 +20,9 @@ import 'package:parent_control/features/child/services/child_preferences.dart';
 import 'package:parent_control/features/remote_assistance/remote_session_controller.dart';
 import 'package:parent_control/features/remote_assistance/remote_session_registry.dart';
 
+/// Outcome of attempting to confirm a child-initiated stop on the server.
+enum _ChildStopServerOutcome { confirmedTerminal, parentOnlyPolicy, retryLater }
+
 /// Drives the child shell: linked family, this device's registration, the
 /// latest downloaded policy and the visible background services.
 ///
@@ -602,8 +605,8 @@ class ChildShellController extends GetxController {
   }
 
   /// Child Stop sharing: stops local capture immediately, marks the session
-  /// non-revivable locally, and requests server-side termination via
-  /// `child_stop_sharing` (failing closed if backend confirmation is pending).
+  /// non-revivable locally, and respects FN-06.05 Parent-only session
+  /// termination authority without treating 403 `parent_only` as a network error.
   Future<void> stopActiveSession() async {
     final current = activeSession.value;
     if (current == null || isStoppingActiveSession.value) return;
@@ -615,28 +618,50 @@ class ChildShellController extends GetxController {
     try {
       await _stopAssistanceServices(sessionId: current.id, kind: current.kind);
       await _releaseSessionRegistry(sessionId: current.id);
-      final confirmed = await _confirmChildStopOnServer(current.id);
-      if (confirmed) {
-        _terminalSessionIds.add(current.id);
-        try {
-          if (_deviceAdmin.isAvailable) {
-            await _deviceAdmin.acknowledgeChildStop(
-              sessionId: current.id,
-              generation: _highestNativeGeneration,
-            );
+      final outcome = await _confirmChildStopOnServer(current.id);
+      switch (outcome) {
+        case _ChildStopServerOutcome.confirmedTerminal:
+          _terminalSessionIds.add(current.id);
+          try {
+            if (_deviceAdmin.isAvailable) {
+              await _deviceAdmin.acknowledgeChildStop(
+                sessionId: current.id,
+                generation: _highestNativeGeneration,
+              );
+            }
+          } catch (_) {}
+          if (pendingChildStopSessionId.value == current.id) {
+            pendingChildStopSessionId.value = null;
           }
-        } catch (_) {}
-        if (pendingChildStopSessionId.value == current.id) {
-          pendingChildStopSessionId.value = null;
-        }
-        activeSession.value = null;
-        actionMessage.value = 'Sharing stopped. Assistance session ended.';
-      } else {
-        actionError.value = const AppException(
-          AppErrorCodes.network,
-          'Sharing stopped on this phone, but the server could not yet confirm '
-          'ending the session.',
-        );
+          activeSession.value = null;
+          actionMessage.value = 'Sharing stopped. Assistance session ended.';
+          break;
+        case _ChildStopServerOutcome.parentOnlyPolicy:
+          // FN-06.05: Parent owns ending the server session. Clear the native
+          // retry marker so it does not spin forever, never mark the session
+          // terminal locally, and report the actual policy outcome honestly.
+          try {
+            if (_deviceAdmin.isAvailable) {
+              await _deviceAdmin.acknowledgeChildStop(
+                sessionId: current.id,
+                generation: _highestNativeGeneration,
+              );
+            }
+          } catch (_) {}
+          if (pendingChildStopSessionId.value == current.id) {
+            pendingChildStopSessionId.value = null;
+          }
+          actionMessage.value =
+              'Sharing stopped on this phone. Only your guardian can end the '
+              'session.';
+          break;
+        case _ChildStopServerOutcome.retryLater:
+          actionError.value = const AppException(
+            AppErrorCodes.network,
+            'Sharing stopped on this phone, but the server could not yet '
+            'confirm ending the session.',
+          );
+          break;
       }
     } finally {
       isStoppingActiveSession.value = false;
@@ -1033,33 +1058,43 @@ class ChildShellController extends GetxController {
     }
   }
 
-  Future<bool> _confirmChildStopOnServer(String sessionId) async {
+  Future<_ChildStopServerOutcome> _confirmChildStopOnServer(
+    String sessionId,
+  ) async {
     final handler = _childStopSharingHandler;
     if (handler != null) {
       try {
-        return await handler(sessionId);
+        return (await handler(sessionId))
+            ? _ChildStopServerOutcome.confirmedTerminal
+            : _ChildStopServerOutcome.retryLater;
       } catch (_) {
-        return false;
+        return _ChildStopServerOutcome.retryLater;
       }
     }
+    bool sawParentOnlyPolicy = false;
     try {
       final stopped = await _remoteSessionRepository.childStopSharing(
         sessionId: sessionId,
       );
       if (stopped.status.isTerminal) {
-        return true;
+        return _ChildStopServerOutcome.confirmedTerminal;
       }
-    } catch (_) {
-      // Fall back to reading server row below in case a server lease/watchdog
-      // already terminated it.
+    } catch (caught) {
+      final failure = AppException.from(caught);
+      if (failure.code == 'parent_only' ||
+          failure.code == AppErrorCodes.forbidden) {
+        sawParentOnlyPolicy = true;
+      }
     }
     try {
       final serverRow = await _remoteSessionRepository.fetchById(sessionId);
       if (serverRow != null && serverRow.status.isTerminal) {
-        return true;
+        return _ChildStopServerOutcome.confirmedTerminal;
       }
     } catch (_) {}
-    return false;
+    return sawParentOnlyPolicy
+        ? _ChildStopServerOutcome.parentOnlyPolicy
+        : _ChildStopServerOutcome.retryLater;
   }
 
   Future<void> _reconcilePendingChildStop({
@@ -1067,12 +1102,14 @@ class ChildShellController extends GetxController {
     required int generation,
   }) async {
     _childStoppedSessionIds.add(sessionId);
-    final serverConfirmed = await _confirmChildStopOnServer(sessionId);
-    if (!serverConfirmed) {
+    final outcome = await _confirmChildStopOnServer(sessionId);
+    if (outcome == _ChildStopServerOutcome.retryLater) {
       // Fail closed: keep pendingChildStop intact until server confirms or lease expires.
       return;
     }
-    _terminalSessionIds.add(sessionId);
+    if (outcome == _ChildStopServerOutcome.confirmedTerminal) {
+      _terminalSessionIds.add(sessionId);
+    }
     try {
       await _deviceAdmin.acknowledgeChildStop(
         sessionId: sessionId,
@@ -1174,6 +1211,52 @@ class ChildShellController extends GetxController {
     } catch (caught) {
       actionError.value = AppException.from(caught);
     }
+  }
+
+  Future<void> openBatteryOptimizationSettings() async {
+    actionError.value = null;
+    actionMessage.value = null;
+    try {
+      final opened = await _deviceAdmin.openBatteryOptimizationSettings();
+      if (!opened) {
+        actionError.value = const AppException(
+          AppErrorCodes.unsupported,
+          'Android did not open battery optimization settings on this phone.',
+        );
+      }
+    } catch (caught) {
+      actionError.value = AppException.from(caught);
+    }
+  }
+
+  Future<void> openOemBackgroundSettings() async {
+    actionError.value = null;
+    actionMessage.value = null;
+    try {
+      final opened = await _deviceAdmin.openOemBackgroundSettings();
+      if (!opened) {
+        actionError.value = const AppException(
+          AppErrorCodes.unsupported,
+          'Android did not open background/auto-start settings on this phone.',
+        );
+      }
+    } catch (caught) {
+      actionError.value = AppException.from(caught);
+    }
+  }
+
+  String get batteryOptimizationLabel {
+    final ignored = capabilities.value?.batteryOptimizationIgnored;
+    if (ignored == true) return 'Unrestricted';
+    if (ignored == false) return 'Optimized (may freeze when closed)';
+    return 'Unknown';
+  }
+
+  bool get isOemColorOsOrRealme {
+    final mfr = (capabilities.value?.manufacturer ?? '').toLowerCase();
+    return mfr.contains('realme') ||
+        mfr.contains('oppo') ||
+        mfr.contains('oneplus');
   }
 
   Future<void> requestDeviceAdmin() async {

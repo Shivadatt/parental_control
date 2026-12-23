@@ -424,13 +424,15 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
               Text(
                 session.kind == SessionKind.video
                     ? 'Persistent video consent is enabled on the child phone. '
-                          'Connecting opens the live viewer when the child app '
-                          'is active in the foreground. Your microphone will '
-                          'not be used.'
+                          'This request is accepted on the server, not proof '
+                          'that the child has joined yet. Connecting opens the '
+                          'live viewer when the child app is active in the '
+                          'foreground. Your microphone will not be used.'
                     : 'Persistent audio consent is enabled on the child phone. '
-                          'Connecting opens one-way listening when the child '
-                          'app is active in the foreground. Your microphone '
-                          'will not be used.',
+                          'This request is accepted on the server, not proof '
+                          'that the child has joined yet. Connecting opens '
+                          'one-way listening when the child app is active in '
+                          'the foreground. Your microphone will not be used.',
                 style: const TextStyle(height: 1.45),
               ),
               const SizedBox(height: 14),
@@ -667,6 +669,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
     final controller = _controller;
     final current = controller.session.value;
     final isRequest = current?.status == RemoteSessionStatus.requested;
+    final isVideo = current?.kind == SessionKind.video;
     final confirmed = await ConfirmDialog.show(
       context,
       title: isRequest
@@ -674,6 +677,9 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
           : 'End assistance session?',
       message: isRequest
           ? 'The child will no longer see this request.'
+          : isVideo
+          ? 'This stops video and audio playback and ends the session for '
+                'both participants.'
           : 'This stops audio playback and ends the session for both '
                 'participants.',
       confirmLabel: isRequest ? 'Cancel request' : 'End session',
@@ -822,8 +828,11 @@ class _StatusCard extends StatelessWidget {
       }
       if (controller.isMediaFlowing.value) return 'Media ready / Live';
       if (controller.audioUnavailable ||
-          controller.microphoneRevokedInSession.value) {
-        return 'Microphone unavailable / Blocked';
+          controller.microphoneRevokedInSession.value ||
+          controller.cameraRevokedInSession.value) {
+        return session.kind == SessionKind.video
+            ? 'Camera or microphone unavailable / Blocked'
+            : 'Microphone unavailable / Blocked';
       }
       return 'Starting media';
     }

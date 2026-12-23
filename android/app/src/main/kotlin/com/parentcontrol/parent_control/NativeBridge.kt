@@ -13,6 +13,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import io.flutter.plugin.common.BinaryMessenger
@@ -139,6 +140,12 @@ class NativeBridge private constructor(
                 "openUsageAccessSettings" -> result.success(openUsageAccessSettings())
                 "openBackgroundLocationSettings" ->
                     result.success(openBackgroundLocationSettings())
+                "isIgnoringBatteryOptimizations" ->
+                    result.success(isIgnoringBatteryOptimizations())
+                "openBatteryOptimizationSettings" ->
+                    result.success(openBatteryOptimizationSettings())
+                "openOemBackgroundSettings" ->
+                    result.success(openOemBackgroundSettings())
                 "requestPermissions" -> requestPermissions(call, result)
                 "getLastKnownLocation" -> result.success(lastKnownLocation())
                 "startLocationTracking" -> result.success(startLocationTracking(call))
@@ -155,9 +162,14 @@ class NativeBridge private constructor(
                     if (!started &&
                         AssistanceFgsCoordinator.lastError == AssistanceFgsCoordinator.REASON_BACKGROUND_RESTRICTED
                     ) {
+                        val subject = if (kind == AssistanceFgsCoordinator.ModalityKind.VIDEO) {
+                            "camera and microphone"
+                        } else {
+                            "microphone"
+                        }
                         result.error(
                             AssistanceFgsCoordinator.REASON_BACKGROUND_RESTRICTED,
-                            "Child app must be in the foreground to start camera/microphone.",
+                            "Child app must be in the foreground to start $subject.",
                             null
                         )
                     } else {
@@ -214,7 +226,7 @@ class NativeBridge private constructor(
                     ) {
                         result.error(
                             AssistanceFgsCoordinator.REASON_BACKGROUND_RESTRICTED,
-                            "Child app must be in the foreground to start camera/microphone.",
+                            "Child app must be in the foreground to start microphone.",
                             null
                         )
                     } else {
@@ -272,7 +284,8 @@ class NativeBridge private constructor(
             "cameraGranted" to NativePermissions.hasCamera(context),
             "microphoneGranted" to NativePermissions.hasMicrophone(context),
             "notificationsGranted" to NativePermissions.hasNotifications(context),
-            "guardianServiceRunning" to GuardianService.isRunning
+            "guardianServiceRunning" to GuardianService.isRunning,
+            "batteryOptimizationIgnored" to isIgnoringBatteryOptimizations()
         )
     }
 
@@ -491,6 +504,76 @@ class NativeBridge private constructor(
     }
 
     private fun openBackgroundLocationSettings(): Boolean = openAppDetails()
+
+    private fun isIgnoringBatteryOptimizations(): Boolean? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        return try {
+            val manager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                ?: return null
+            manager.isIgnoringBatteryOptimizations(context.packageName)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun openBatteryOptimizationSettings(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return openAppDetails()
+        val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        return try {
+            if (!startActivitySafely(intent)) {
+                openAppDetails()
+            } else {
+                true
+            }
+        } catch (_: Exception) {
+            openAppDetails()
+        }
+    }
+
+    private fun openOemBackgroundSettings(): Boolean {
+        val candidates = listOf(
+            // ColorOS / realme / OPPO Auto-start and startup manager screens.
+            ComponentName(
+                "com.coloros.safecenter",
+                "com.coloros.safecenter.permission.startup.StartupAppListActivity"
+            ),
+            ComponentName(
+                "com.coloros.safecenter",
+                "com.coloros.safecenter.startupapp.StartupAppListActivity"
+            ),
+            ComponentName(
+                "com.oplus.battery",
+                "com.oplus.powermanager.fuelgaue.PowerUsageModelActivity"
+            ),
+            ComponentName(
+                "com.oppo.safe",
+                "com.oppo.safe.permission.startup.StartupAppListActivity"
+            ),
+            // Xiaomi MIUI / HyperOS autostart.
+            ComponentName(
+                "com.miui.securitycenter",
+                "com.miui.permcenter.autostart.AutoStartManagementActivity"
+            ),
+            // Vivo / iQOO background start manager.
+            ComponentName(
+                "com.vivo.permissionmanager",
+                "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"
+            )
+        )
+        val pm = context.packageManager
+        for (component in candidates) {
+            val intent = Intent().setComponent(component)
+            val resolvable = try {
+                intent.resolveActivity(pm) != null
+            } catch (_: Exception) {
+                false
+            }
+            if (resolvable && startActivitySafely(intent)) {
+                return true
+            }
+        }
+        return openAppDetails()
+    }
 
     private fun openAppDetails(): Boolean {
         return startActivitySafely(

@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:ui' show AppLifecycleState;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:get/get.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:parent_control/core/errors/app_exception.dart';
 import 'package:parent_control/data/models/device.dart';
 import 'package:parent_control/data/models/remote_consent.dart';
 import 'package:parent_control/data/models/remote_session.dart';
@@ -23,9 +26,14 @@ class _MockDeviceAdminService extends Mock implements DeviceAdminService {}
 
 class _MockRTCVideoRenderer extends Mock implements RTCVideoRenderer {}
 
-class _MockRTCPeerConnection extends Mock implements RTCPeerConnection {}
+class _MockRTCPeerConnection extends Mock implements RTCPeerConnection {
+  @override
+  void Function(RTCIceConnectionState)? onIceConnectionState;
+}
 
 class _MockRTCRtpSender extends Mock implements RTCRtpSender {}
+
+class _MockRTCRtpTransceiver extends Mock implements RTCRtpTransceiver {}
 
 class _FakeRTCSessionDescription extends Fake
     implements RTCSessionDescription {}
@@ -125,6 +133,10 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(SignalKind.offer);
+    registerFallbackValue(SessionKind.audio);
+    registerFallbackValue(RTCRtpMediaType.RTCRtpMediaTypeAudio);
+    registerFallbackValue(RTCRtpTransceiverInit());
+    registerFallbackValue(RTCDataChannelInit());
     registerFallbackValue(_FakeRTCSessionDescription());
     registerFallbackValue(_MockRTCRtpSender());
   });
@@ -2030,6 +2042,507 @@ void main() {
       expect(controller.videoReadiness.value, MediaReadinessState.unavailable);
       expect(controller.mediaReadiness.value, MediaReadinessState.mediaReady);
       expect(controller.hasActivePeer.value, isTrue);
+    },
+  );
+
+  test(
+    'FN06.39-1: Child recoverAfterNetworkRestore and reconcileAfterResume announce ready without starting FGS/peer until Parent offer arrives',
+    () async {
+      final sessionStream = StreamController<RemoteSession>.broadcast();
+      final signalStream = StreamController<List<WebRtcSignal>>.broadcast();
+      var peerCreates = 0;
+
+      when(() => repo.fetchById('sess-1'))
+          .thenAnswer((_) async => _videoSession(status: 'active'));
+      when(() => repo.watchSession('sess-1'))
+          .thenAnswer((_) => sessionStream.stream);
+      when(() => repo.watchSignals('sess-1'))
+          .thenAnswer((_) => signalStream.stream);
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+      when(
+        () => deviceAdmin.startAssistanceService(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+        ),
+      ).thenAnswer((_) async => true);
+
+      final childSession = SessionService()..userId.value = 'u-child';
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: childSession,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+        lifecycleStateProvider: () => AppLifecycleState.resumed,
+        peerConnectionFactory: (_) async {
+          peerCreates += 1;
+          return _MockRTCPeerConnection();
+        },
+      );
+      addTearDown(() async {
+        await controller.releaseNativeResources();
+        await sessionStream.close();
+        await signalStream.close();
+      });
+
+      controller.session.value = _videoSession(status: 'active');
+      controller.pausedForConnectionLoss.value = true;
+
+      await controller.recoverAfterNetworkRestore();
+      expect(peerCreates, 0);
+      expect(controller.hasActivePeer.value, isFalse);
+      verifyNever(
+        () => deviceAdmin.startAssistanceService(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+        ),
+      );
+      verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.offer,
+          payload: const {'ready': true, 'sdp': '', 'type': 'offer'},
+        ),
+      ).called(1);
+
+      // Reconcile on resume without a pending offer must also NOT start FGS/peer.
+      await controller.reconcileAfterResume();
+      expect(peerCreates, 0);
+      expect(controller.hasActivePeer.value, isFalse);
+    },
+  );
+
+  test(
+    'FN06.39-2: Stale pre-teardown Parent offer replayed after native Closed teardown is ignored and does not trigger Child join',
+    () async {
+      final sessionStream = StreamController<RemoteSession>.broadcast();
+      final signalStream = StreamController<List<WebRtcSignal>>.broadcast();
+      var peerCreates = 0;
+      final peer1 = _MockRTCPeerConnection();
+      when(() => peer1.close()).thenAnswer((_) async {});
+      when(() => peer1.dispose()).thenAnswer((_) async {});
+
+      when(() => repo.fetchById('sess-1'))
+          .thenAnswer((_) async => _videoSession(status: 'active'));
+      when(() => repo.watchSession('sess-1'))
+          .thenAnswer((_) => sessionStream.stream);
+      when(() => repo.watchSignals('sess-1'))
+          .thenAnswer((_) => signalStream.stream);
+      when(() => repo.fetchIceConfig(any())).thenAnswer(
+        (_) async => const IceConfig(
+          iceServers: [
+            IceServerConfig(urls: ['stun:stun.example.com:3478']),
+          ],
+        ),
+      );
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final childSession = SessionService()..userId.value = 'u-child';
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: childSession,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+        lifecycleStateProvider: () => AppLifecycleState.resumed,
+        peerConnectionFactory: (_) async {
+          peerCreates += 1;
+          return peer1;
+        },
+      );
+      addTearDown(() async {
+        await controller.releaseNativeResources();
+        await sessionStream.close();
+        await signalStream.close();
+      });
+
+      controller.session.value = _videoSession(status: 'active');
+      await controller.load(showLoading: false);
+
+      // Deliver a current signal so _latestRemoteSignalAt is recorded, then
+      // trigger native Closed -> _teardownMediaOnce() advances _signalHorizon.
+      final preTeardownTime = DateTime.now();
+      signalStream.add([
+        WebRtcSignal(
+          id: 'sig-ice-1',
+          sessionId: 'sess-1',
+          fromUserId: 'u-parent',
+          kind: SignalKind.ice,
+          payload: const {'candidate': 'c1', 'sdpMid': '0', 'sdpMLineIndex': 0},
+          sequence: 1,
+          createdAt: preTeardownTime,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+
+      controller.hasActivePeer.value = true;
+      await controller.releaseNativeResources();
+      controller.pausedForConnectionLoss.value = true;
+
+      // Replay a pre-teardown offer from before _latestRemoteSignalAt.
+      signalStream.add([
+        WebRtcSignal(
+          id: 'sig-dead-offer',
+          sessionId: 'sess-1',
+          fromUserId: 'u-parent',
+          kind: SignalKind.offer,
+          payload: const {'sdp': 'v=0dead', 'type': 'offer', 'gen': 2},
+          sequence: 2,
+          createdAt: preTeardownTime.subtract(const Duration(milliseconds: 50)),
+        ),
+      ]);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(peerCreates, 0);
+      expect(controller.hasActivePeer.value, isFalse);
+    },
+  );
+
+  test(
+    'FN06.39-3: Parent _handleChildReady recreates PeerConnection and sends a fresh offer when hasActivePeer is false',
+    () async {
+      final sessionStream = StreamController<RemoteSession>.broadcast();
+      final signalStream = StreamController<List<WebRtcSignal>>.broadcast();
+      final newPeer = _MockRTCPeerConnection();
+      when(() => newPeer.createOffer(any()))
+          .thenAnswer((_) async => RTCSessionDescription('v=0fresh', 'offer'));
+      when(() => newPeer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => newPeer.addTransceiver(
+            kind: any(named: 'kind'),
+            init: any(named: 'init'),
+          )).thenAnswer((_) async => _MockRTCRtpTransceiver());
+      when(() => newPeer.close()).thenAnswer((_) async {});
+      when(() => newPeer.dispose()).thenAnswer((_) async {});
+
+      when(() => repo.fetchById('sess-1'))
+          .thenAnswer((_) async => _videoSession(status: 'active'));
+      when(() => repo.watchSession('sess-1'))
+          .thenAnswer((_) => sessionStream.stream);
+      when(() => repo.watchSignals('sess-1'))
+          .thenAnswer((_) => signalStream.stream);
+      when(() => repo.fetchIceConfig(any())).thenAnswer(
+        (_) async => const IceConfig(
+          iceServers: [
+            IceServerConfig(urls: ['stun:stun.example.com:3478']),
+          ],
+        ),
+      );
+      when(() => repo.renew(sessionId: any(named: 'sessionId')))
+          .thenAnswer((_) async => _videoSession(status: 'active'));
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        suppressParentLeaseRenewForTest: true,
+        peerConnectionFactory: (_) async => newPeer,
+      );
+      addTearDown(() async {
+        await controller.releaseNativeResources();
+        await sessionStream.close();
+        await signalStream.close();
+      });
+
+      controller.session.value = _videoSession(status: 'active');
+      await controller.load(showLoading: false);
+      expect(controller.hasActivePeer.value, isFalse);
+
+      signalStream.add([
+        WebRtcSignal(
+          id: 'sig-child-ready',
+          sessionId: 'sess-1',
+          fromUserId: 'u-child',
+          kind: SignalKind.offer,
+          payload: const {'ready': true, 'sdp': '', 'type': 'offer'},
+          sequence: 10,
+          createdAt: DateTime.now(),
+        ),
+      ]);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(controller.hasActivePeer.value, isTrue);
+      verify(
+        () => repo.sendSignal(
+          sessionId: 'sess-1',
+          kind: SignalKind.offer,
+          payload: any(
+            named: 'payload',
+            that: predicate<Map<String, dynamic>>(
+              (p) => p['sdp'] == 'v=0fresh' && p['type'] == 'offer',
+            ),
+          ),
+        ),
+      ).called(1);
+    },
+  );
+
+  test(
+    'FN06.39-4: Native RTCIceConnectionStateClosed triggers teardown so closed PeerConnection is not reused',
+    () async {
+      final sessionStream = StreamController<RemoteSession>.broadcast();
+      final signalStream = StreamController<List<WebRtcSignal>>.broadcast();
+      final peer = _MockRTCPeerConnection();
+      when(() => peer.createOffer(any()))
+          .thenAnswer((_) async => RTCSessionDescription('v=0init', 'offer'));
+      when(() => peer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => peer.addTransceiver(
+            kind: any(named: 'kind'),
+            init: any(named: 'init'),
+          )).thenAnswer((_) async => _MockRTCRtpTransceiver());
+      when(() => peer.close()).thenAnswer((_) async {});
+      when(() => peer.dispose()).thenAnswer((_) async {});
+
+      when(() => repo.fetchById('sess-1'))
+          .thenAnswer((_) async => _videoSession(status: 'active'));
+      when(() => repo.watchSession('sess-1'))
+          .thenAnswer((_) => sessionStream.stream);
+      when(() => repo.watchSignals('sess-1'))
+          .thenAnswer((_) => signalStream.stream);
+      when(() => repo.fetchIceConfig(any())).thenAnswer(
+        (_) async => const IceConfig(
+          iceServers: [
+            IceServerConfig(urls: ['stun:stun.example.com:3478']),
+          ],
+        ),
+      );
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: sessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'parent',
+        remoteRenderer: renderer,
+        suppressParentLeaseRenewForTest: true,
+        peerConnectionFactory: (_) async => peer,
+      );
+      addTearDown(() async {
+        await controller.releaseNativeResources();
+        await sessionStream.close();
+        await signalStream.close();
+      });
+
+      controller.session.value = _videoSession(status: 'active');
+      await controller.join();
+      expect(controller.hasActivePeer.value, isTrue);
+
+      peer.onIceConnectionState?.call(
+        RTCIceConnectionState.RTCIceConnectionStateClosed,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(controller.hasActivePeer.value, isFalse);
+      expect(controller.isConnected.value, isFalse);
+      verify(() => peer.close()).called(1);
+    },
+  );
+
+  test(
+    'FN06.43 RC-04: Connectivity restored while inactive defers recovery until resumed',
+    () async {
+      final sessionStream = StreamController<RemoteSession>.broadcast();
+      final signalStream = StreamController<List<WebRtcSignal>>.broadcast();
+      final connectivityStream =
+          StreamController<List<ConnectivityResult>>.broadcast();
+      var lifecycle = AppLifecycleState.inactive;
+      var fetchCalls = 0;
+
+      when(() => repo.fetchById('sess-1')).thenAnswer((_) async {
+        fetchCalls += 1;
+        return _videoSession(status: 'active');
+      });
+      when(() => repo.watchSession('sess-1'))
+          .thenAnswer((_) => sessionStream.stream);
+      when(() => repo.watchSignals('sess-1'))
+          .thenAnswer((_) => signalStream.stream);
+      when(() => repo.fetchIceConfig(any())).thenAnswer(
+        (_) async => const IceConfig(
+          iceServers: [
+            IceServerConfig(urls: ['stun:stun.example.com:3478']),
+          ],
+        ),
+      );
+      when(
+        () => repo.sendSignal(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+          payload: any(named: 'payload'),
+        ),
+      ).thenAnswer((_) async {});
+
+      final childPeer = _MockRTCPeerConnection();
+      when(() => childPeer.setRemoteDescription(any())).thenAnswer((_) async {});
+      when(() => childPeer.createAnswer(any()))
+          .thenAnswer((_) async => RTCSessionDescription('v=0ans', 'answer'));
+      when(() => childPeer.setLocalDescription(any())).thenAnswer((_) async {});
+      when(() => childPeer.close()).thenAnswer((_) async {});
+      when(() => childPeer.dispose()).thenAnswer((_) async {});
+
+      final childSessionService = SessionService()..userId.value = 'u-child';
+      final controller = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: childSessionService,
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+        connectivityStream: connectivityStream.stream,
+        lifecycleStateProvider: () => lifecycle,
+        networkRecoveryDebounce: const Duration(milliseconds: 10),
+        userMediaCapture: (_) async => _LiveMutableMediaStream(
+          [_FakeMediaStreamTrack('audio')],
+          [_FakeMediaStreamTrack('video')],
+        ),
+        peerConnectionFactory: (_) async => childPeer,
+      );
+      addTearDown(() async {
+        await controller.releaseNativeResources();
+        await sessionStream.close();
+        await signalStream.close();
+        await connectivityStream.close();
+      });
+
+      await controller.load(showLoading: false);
+      controller.pausedForConnectionLoss.value = true;
+      final baselineFetches = fetchCalls;
+
+      // Simulate Wi-Fi OFF then restored while Quick Settings shade is open.
+      connectivityStream.add([ConnectivityResult.none]);
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      connectivityStream.add([ConnectivityResult.wifi]);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      // Must NOT run recovery while inactive.
+      expect(fetchCalls, baselineFetches);
+
+      // Now close Quick Settings (app resumes) -> deferred recovery executes!
+      lifecycle = AppLifecycleState.resumed;
+      await controller.reconcileAfterResume();
+      expect(fetchCalls, greaterThan(baselineFetches));
+    },
+  );
+
+  test(
+    'FN06.43 RC-07: withdrawConsent handles 403 parent_only honestly without claiming ended',
+    () async {
+      final sessionStream = StreamController<RemoteSession>.broadcast();
+      final signalStream = StreamController<List<WebRtcSignal>>.broadcast();
+      when(() => repo.watchSession('sess-1'))
+          .thenAnswer((_) => sessionStream.stream);
+      when(() => repo.watchSignals('sess-1'))
+          .thenAnswer((_) => signalStream.stream);
+      when(() => repo.childStopSharing(sessionId: 'sess-1')).thenThrow(
+        const AppException(
+          'parent_only',
+          'Only the parent can stop or end remote assistance.',
+        ),
+      );
+      when(
+        () => deviceAdmin.stopAssistanceService(
+          sessionId: any(named: 'sessionId'),
+          kind: any(named: 'kind'),
+        ),
+      ).thenAnswer((_) async => true);
+
+      final childController = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      addTearDown(() async {
+        await childController.releaseNativeResources();
+        await sessionStream.close();
+        await signalStream.close();
+      });
+
+      childController.session.value = _videoSession(status: 'active');
+      final ended = await childController.withdrawConsent();
+
+      expect(ended, isFalse);
+      expect(childController.sharingStopped.value, isTrue);
+      expect(childController.session.value?.status, RemoteSessionStatus.active);
+      expect(
+        childController.endErrorText.value,
+        contains('Only your guardian can end this session'),
+      );
+      expect(childController.actionError.value?.code, 'parent_only');
+    },
+  );
+
+  test(
+    'FN06.43 RC-06: Video service failure uses camera and microphone copy, not microphone-only',
+    () async {
+      final sessionStream = StreamController<RemoteSession>.broadcast();
+      final signalStream = StreamController<List<WebRtcSignal>>.broadcast();
+      final nativeEvents = StreamController<Map<String, dynamic>>.broadcast();
+      when(() => deviceAdmin.events).thenAnswer((_) => nativeEvents.stream);
+
+      final childController = RemoteSessionController(
+        remoteSessionRepository: repo,
+        session: SessionService()..userId.value = 'u-child',
+        deviceAdmin: deviceAdmin,
+        sessionId: 'sess-1',
+        role: 'child',
+        remoteRenderer: renderer,
+      );
+      addTearDown(() async {
+        await childController.releaseNativeResources();
+        await sessionStream.close();
+        await signalStream.close();
+        await nativeEvents.close();
+      });
+
+      childController.session.value = _videoSession(status: 'active');
+      childController.hasActivePeer.value = true;
+
+      nativeEvents.add({
+        'type': 'assistance_stopped',
+        'kind': 'video',
+        'sessionId': 'sess-1',
+        'generation': 1,
+        'reason': 'service_destroyed',
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(childController.actionError.value?.code, 'video_service_failed');
+      expect(
+        childController.actionError.value?.message,
+        contains('camera and microphone foreground service'),
+      );
     },
   );
 }

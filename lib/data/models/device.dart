@@ -386,17 +386,15 @@ class Device {
   bool get isActive => status == DeviceStatus.active;
   bool get isRevoked => status == DeviceStatus.revoked;
 
-  /// GuardianService sends a heartbeat every five minutes
-  /// (`HEARTBEAT_MS` in `GuardianService.kt`). A window shorter than that
-  /// marked a healthy device "Offline" for part of every cycle (BUG-038), so
-  /// this covers two full heartbeat intervals plus two minutes of scheduling
-  /// grace: one missed beat and a delayed scheduler tick still read healthy.
-  static const Duration onlineWindow = Duration(minutes: 12);
+  /// GuardianService sends a heartbeat every minute
+  /// (`HEARTBEAT_MS` in `GuardianService.kt`). This covers two full beats plus
+  /// one minute of scheduling grace so a frozen or disconnected child stops
+  /// reading green "Online" within ~3 minutes instead of lingering for 12.
+  static const Duration onlineWindow = Duration(minutes: 3);
 
-  /// Beyond this age the device has missed several beats. Reports may still
-  /// arrive, but the guardian is not reliably syncing, so the UI says
-  /// "sync stalled" instead of claiming the device is simply online.
-  static const Duration stalledWindow = Duration(minutes: 30);
+  /// Beyond this age the device has missed many heartbeats and is treated as
+  /// unreachable/offline instead of merely stale.
+  static const Duration stalledWindow = Duration(minutes: 10);
 
   /// Age of [lastSeenAt], or null when the device never reported.
   ///
@@ -450,7 +448,7 @@ class Device {
       case DeviceSyncHealth.stalled:
         // A device that stopped beating is not online, and a second chip must
         // not repeat this in other words.
-        return 'Sync stalled';
+        return 'Heartbeat stale';
       case DeviceSyncHealth.offline:
         return 'Offline';
     }
@@ -727,6 +725,7 @@ class DeviceCapabilities {
     this.microphoneGranted = false,
     this.notificationsGranted = false,
     this.guardianServiceRunning = false,
+    this.batteryOptimizationIgnored,
   });
 
   final bool available;
@@ -745,6 +744,10 @@ class DeviceCapabilities {
   final bool microphoneGranted;
   final bool notificationsGranted;
   final bool guardianServiceRunning;
+
+  /// Tri-state result from `PowerManager.isIgnoringBatteryOptimizations`:
+  /// `null` when unavailable or unsupported so restricted state is never guessed.
+  final bool? batteryOptimizationIgnored;
 
   bool get isFullyManaged => isDeviceOwner && canSuspendPackages;
   String get deviceLabel => [manufacturer, model].where((part) => part.isNotEmpty).join(' ');
@@ -780,6 +783,9 @@ class DeviceCapabilities {
         json['notificationsGranted'] ?? permissions['notifications'],
       ),
       guardianServiceRunning: jsonBoolOr(json['guardianServiceRunning']),
+      batteryOptimizationIgnored: json['batteryOptimizationIgnored'] is bool
+          ? json['batteryOptimizationIgnored'] as bool
+          : null,
     );
   }
 }

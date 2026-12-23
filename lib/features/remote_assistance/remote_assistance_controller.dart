@@ -43,7 +43,7 @@ class RemoteAssistanceController extends GetxController {
       DeviceRemoteConsents.unconfigured().obs;
   final Rxn<AppException> consentError = Rxn<AppException>();
 
-  static const Duration telemetryStaleThreshold = Duration(minutes: 10);
+  static const Duration telemetryStaleThreshold = Duration(minutes: 3);
 
   bool get audioAllowedByChild => childConsents.value.audioConsented;
   bool get videoAllowedByChild => childConsents.value.videoConsented;
@@ -98,10 +98,15 @@ class RemoteAssistanceController extends GetxController {
       return 'Child OS permission telemetry is unavailable. Permissions are '
           'verified on the child phone before capture starts.';
     }
-    if (hasStaleOrUnavailableTelemetry ||
+    if (dev.syncHealth == DeviceSyncHealth.offline) {
+      return 'Device unreachable (${dev.lastSeenAgeLabel}). The child app may '
+          'be closed, offline, or frozen by battery optimization.';
+    }
+    if (dev.syncHealth == DeviceSyncHealth.stalled ||
+        hasStaleOrUnavailableTelemetry ||
         hasMissingPermissionTelemetry(SessionKind.video)) {
-      return 'Device telemetry may be stale (${dev.lastSeenAgeLabel}). The '
-          'child phone checks live OS permissions before capture starts.';
+      return 'Heartbeat stale (${dev.lastSeenAgeLabel}). The child phone may '
+          'not respond until the app is opened or connectivity returns.';
     }
     return null;
   }

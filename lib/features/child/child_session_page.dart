@@ -346,8 +346,8 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
         message:
             'Leaving does not stop an active session. Tap Stop sharing at '
             'any time to turn off this phone\'s '
-            '${video ? 'camera and microphone' : 'microphone'} and end the '
-            'session.',
+            '${video ? 'camera and microphone' : 'microphone'}. Only your '
+            'guardian can end the session.',
       );
     }
     return InfoBanner(
@@ -485,11 +485,15 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
             ),
           ],
           const SizedBox(height: 8),
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Stop sharing turns off camera and microphone on this phone.',
-              style: TextStyle(color: AppColors.muted, fontSize: 12),
+              video
+                  ? 'Stop sharing turns off camera and microphone on this '
+                        'phone. Only your guardian can end the session.'
+                  : 'Stop sharing turns off the microphone on this phone. Only '
+                        'your guardian can end the session.',
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
             ),
           ),
           if (!captureOn && controller.canJoin) ...[
@@ -505,11 +509,21 @@ class _ChildSessionPageState extends State<ChildSessionPage> {
           ],
           if (captureOn && waiting) ...[
             const SizedBox(height: 10),
-            const Text(
-              'The microphone is on. Waiting for the media connection to the '
-              'parent to complete. You can stop sharing at any time; the '
-              'session stays open until your guardian ends it.',
-              style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
+            Text(
+              video
+                  ? 'The camera and microphone are on. Waiting for the media '
+                        'connection to the parent to complete. You can stop '
+                        'sharing at any time; the session stays open until '
+                        'your guardian ends it.'
+                  : 'The microphone is on. Waiting for the media connection to '
+                        'the parent to complete. You can stop sharing at any '
+                        'time; the session stays open until your guardian ends '
+                        'it.',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontSize: 12,
+                height: 1.4,
+              ),
             ),
           ],
         ],

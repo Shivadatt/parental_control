@@ -415,6 +415,55 @@ class ChildSettingsTab extends GetView<ChildShellController> {
               ),
             ),
           const SizedBox(height: 10),
+          KeyValueRow(
+            label: 'Battery optimization',
+            value: controller.batteryOptimizationLabel,
+            valueColor:
+                controller.capabilities.value?.batteryOptimizationIgnored ==
+                    true
+                ? AppColors.success
+                : (controller.capabilities.value?.batteryOptimizationIgnored ==
+                          false
+                      ? AppColors.warning
+                      : AppColors.muted),
+          ),
+          if (controller.capabilities.value?.batteryOptimizationIgnored ==
+              false)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: InfoBanner(
+                tone: BannerTone.warning,
+                title: 'Background activity may be restricted',
+                message: controller.isOemColorOsOrRealme
+                    ? 'On realme/OPPO/ColorOS phones, Android can freeze this '
+                          'app after it is swiped from Recents even while the '
+                          'notification stays visible. Set battery usage to '
+                          'Unrestricted and allow Auto-launch / Background '
+                          'activity so status sync stays accurate.'
+                    : 'Battery optimization may pause status sync when this '
+                          'app is closed. Set battery usage to Unrestricted to '
+                          'keep heartbeats reliable. Android still requires '
+                          'opening the app before starting camera or microphone '
+                          'capture.',
+              ),
+            ),
+          const SizedBox(height: 10),
+          AppButton(
+            label: 'Open battery optimization settings',
+            icon: Icons.battery_saver_outlined,
+            outlined: true,
+            onPressed: controller.openBatteryOptimizationSettings,
+          ),
+          const SizedBox(height: 8),
+          AppButton(
+            label: controller.isOemColorOsOrRealme
+                ? 'Open Auto-start & background settings'
+                : 'Open app background settings',
+            icon: Icons.settings_applications_outlined,
+            outlined: true,
+            onPressed: controller.openOemBackgroundSettings,
+          ),
+          const SizedBox(height: 10),
           AppButton(
             label: 'Retry background protection',
             icon: Icons.sync,
