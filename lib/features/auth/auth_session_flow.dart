@@ -33,7 +33,9 @@ class AuthSessionFlow {
   final SessionService _session;
   final LocalSettingsService _settings;
 
-  Future<SignedInDestination> resolve() async {
+  Future<SignedInDestination> resolve({
+    bool ignorePasswordRecovery = false,
+  }) async {
     final userId = _auth.currentUserId;
     if (userId == null || userId.isEmpty) {
       _session.clear();
@@ -50,7 +52,9 @@ class AuthSessionFlow {
     _session.setActiveDevice(null);
     _session.setDeviceIdentity(null);
 
-    if (_auth.isPasswordRecovery) return SignedInDestination.resetPassword;
+    if (!ignorePasswordRecovery && _auth.isPasswordRecovery) {
+      return SignedInDestination.resetPassword;
+    }
     if (!verified) return SignedInDestination.verifyEmail;
 
     var profile = await _auth.fetchProfile();

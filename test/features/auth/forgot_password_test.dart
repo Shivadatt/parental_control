@@ -23,6 +23,7 @@ import 'package:parent_control/features/auth/forgot_password_page.dart';
 import 'package:parent_control/features/auth/login_page.dart';
 import 'package:parent_control/features/auth/reset_password_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -48,6 +49,18 @@ class _FakeSupabaseService extends GetxService
   final Rxn<AppException> authCallbackError = Rxn<AppException>();
 
   @override
+  final RxInt recoveryEventVersion = 0.obs;
+
+  @override
+  User? get currentUser => null;
+
+  @override
+  String? get preRecoveryUserId => null;
+
+  @override
+  bool get canDismissRecoverySafely => false;
+
+  @override
   bool get isConfigured => true;
 
   @override
@@ -59,6 +72,11 @@ class _FakeSupabaseService extends GetxService
   @override
   void clearPasswordRecovery() {
     isPasswordRecovery.value = false;
+    authCallbackError.value = null;
+  }
+
+  @override
+  void clearAuthCallbackError() {
     authCallbackError.value = null;
   }
 
@@ -89,7 +107,11 @@ void main() {
 
     when(() => authRepo.authChanges).thenAnswer((_) => const Stream<void>.empty());
     when(() => authRepo.isPasswordRecovery).thenAnswer((_) => supabase.isPasswordRecovery.value);
+    when(() => authRepo.canDismissRecoverySafely).thenReturn(false);
+    when(() => authRepo.preRecoveryUserId).thenReturn(null);
+    when(() => authRepo.recoveryEventVersion).thenAnswer((_) => supabase.recoveryEventVersion.value);
     when(() => authRepo.clearPasswordRecovery()).thenAnswer((_) => supabase.clearPasswordRecovery());
+    when(() => authRepo.clearAuthCallbackError()).thenAnswer((_) => supabase.clearAuthCallbackError());
     when(() => authRepo.signOut()).thenAnswer((_) async {});
     when(() => authRepo.currentUserId).thenReturn(null);
     when(() => authRepo.currentEmail).thenReturn(null);
@@ -340,6 +362,7 @@ void main() {
 
   group('FN02-FP-016 to FP-024: Reset Password Screen & Post-Reset Auth', () {
     testWidgets('FN02-FP-016 to FP-018: ResetPasswordPage validates empty and mismatched passwords', (tester) async {
+      supabase.isPasswordRecovery.value = true;
       when(() => authRepo.currentUserId).thenReturn('u-1');
       makeResetController();
 
@@ -384,6 +407,7 @@ void main() {
     });
 
     testWidgets('FN02-FP-019, FP-020, FP-023: Valid update clears recovery, signs out, and routes to login with notice; failure preserves form', (tester) async {
+      supabase.isPasswordRecovery.value = true;
       when(() => authRepo.currentUserId).thenReturn('u-1');
       when(() => authRepo.currentEmail).thenReturn('parent3@yopmail.com');
       makeLoginController();

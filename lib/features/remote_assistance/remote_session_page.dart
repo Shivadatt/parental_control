@@ -65,11 +65,14 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
                 ),
             ],
           ),
-          body: Stack(
-            children: [
-              _body(context, controller),
-              if (_ending) const Positioned.fill(child: _EndingOverlay()),
-            ],
+          body: SafeArea(
+            top: false,
+            child: Stack(
+              children: [
+                _body(context, controller),
+                if (_ending) const Positioned.fill(child: _EndingOverlay()),
+              ],
+            ),
           ),
         );
       }),
@@ -92,6 +95,12 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
         message: 'This session could not be found or you cannot read it.',
       );
     }
+    final live = session.status.isOpen && !session.isExpired;
+    final showRelayBelowControls =
+        live &&
+        controller.turnWarning != null &&
+        !controller.hasActivePeer.value &&
+        !controller.isViewOnly;
     return ListView(
       padding: const EdgeInsets.only(top: 8, bottom: 32),
       children: [
@@ -99,7 +108,11 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
           child: _StatusCard(session: session, controller: controller),
         ),
         if (_endFailure != null) PageSection(child: _endFailureCard(context)),
-        ..._banners(controller, session),
+        ..._banners(
+          controller,
+          session,
+          includeTurnWarning: !showRelayBelowControls,
+        ),
         if (controller.isViewOnly)
           const PageSection(
             child: InfoBanner(
@@ -113,6 +126,14 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
           )
         else
           ..._parentControls(context, session, controller),
+        if (showRelayBelowControls)
+          PageSection(
+            child: InfoBanner(
+              tone: BannerTone.warning,
+              title: 'Relay not configured',
+              message: controller.turnWarning!,
+            ),
+          ),
         if (controller.canEnd)
           PageSection(
             child: AppButton(
@@ -175,8 +196,9 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
   /// ended or expired: "waiting" or "connecting" advice would be false there.
   List<Widget> _banners(
     RemoteSessionController controller,
-    RemoteSession session,
-  ) {
+    RemoteSession session, {
+    bool includeTurnWarning = true,
+  }) {
     final live = session.status.isOpen && !session.isExpired;
     return [
       if (controller.realtimeError.value != null && !controller.isLoading.value)
@@ -204,7 +226,7 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
             onAction: () => controller.load(showLoading: false),
           ),
         ),
-      if (live && controller.turnWarning != null)
+      if (includeTurnWarning && live && controller.turnWarning != null)
         PageSection(
           child: InfoBanner(
             tone: BannerTone.warning,
@@ -293,31 +315,12 @@ class _RemoteSessionPageState extends State<RemoteSessionPage> {
   ) {
     if (session.status == RemoteSessionStatus.accepted &&
         session.isAcceptedTimedOut) {
-      return const [
-        PageSection(
-          child: InfoBanner(
-            tone: BannerTone.warning,
-            title: 'Start window timed out',
-            message:
-                'This accepted session did not become active within 2 '
-                'minutes. No camera or microphone was opened. Start a new '
-                'session when needed.',
-          ),
-        ),
-      ];
+      // Banner is rendered once inside _StatusCard to avoid duplicate cards.
+      return const [];
     }
     if (session.isExpired && session.status.isOpen) {
-      return const [
-        PageSection(
-          child: InfoBanner(
-            tone: BannerTone.warning,
-            title: 'Request expired',
-            message:
-                'This request passed its expiry window. No camera or '
-                'microphone was opened. Start a new session when needed.',
-          ),
-        ),
-      ];
+      // Banner is rendered once inside _StatusCard to avoid duplicate cards.
+      return const [];
     }
     if (session.status == RemoteSessionStatus.requested) {
       return const [

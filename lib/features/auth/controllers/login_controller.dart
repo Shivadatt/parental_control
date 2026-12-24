@@ -71,6 +71,7 @@ class LoginController extends GetxController {
     isSubmitting.value = true;
     try {
       await _auth.signIn(email: email.trim(), password: password);
+      _auth.clearPasswordRecovery();
       final userId = _auth.currentUserId;
       if (userId == null || userId.isEmpty) {
         throw const AppException(

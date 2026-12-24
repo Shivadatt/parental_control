@@ -197,7 +197,7 @@ class DeviceDetailPage extends GetView<DeviceDetailController> {
       child: Column(
         children: [
           KeyValueRow(label: 'Name', value: device.displayName),
-          KeyValueRow(label: 'Platform', value: device.platform),
+          KeyValueRow(label: 'Platform', value: device.platformLabel),
           KeyValueRow(
             label: 'Android',
             value: device.androidVersion ?? 'Not reported',
@@ -270,7 +270,7 @@ class DeviceDetailPage extends GetView<DeviceDetailController> {
           if (policy?.lastError != null) ...[
             const SizedBox(height: 6),
             Text(
-              policy!.lastError!,
+              policyErrorLabel(policy!.lastError!),
               style: const TextStyle(color: AppColors.danger),
             ),
           ],
@@ -300,8 +300,9 @@ class DeviceDetailPage extends GetView<DeviceDetailController> {
             InfoBanner(
               tone: BannerTone.danger,
               title: 'Enforcement failed',
-              message: policy?.lastError ??
-                  'The device reported a failure without an explanation.',
+              message: policy?.lastError == null
+                  ? 'The device reported a failure without an explanation.'
+                  : policyErrorLabel(policy!.lastError!),
             ),
           ],
           if (controller.policyError.value != null) ...[
@@ -402,7 +403,9 @@ class DeviceDetailPage extends GetView<DeviceDetailController> {
                 leading: Icon(
                   command.status == DeviceCommandStatus.succeeded
                       ? Icons.check_circle_outline
-                      : Icons.hourglass_empty,
+                      : command.status == DeviceCommandStatus.failed
+                          ? Icons.error_outline
+                          : Icons.hourglass_empty,
                   color: command.status == DeviceCommandStatus.failed
                       ? AppColors.danger
                       : AppColors.muted,

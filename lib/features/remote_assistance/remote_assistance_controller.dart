@@ -152,7 +152,11 @@ class RemoteAssistanceController extends GetxController {
     if (hasStaleOrUnavailableTelemetry) {
       return 'Stale (${dev.lastSeenAgeLabel})';
     }
-    return 'Reported ${dev.lastSeenAgeLabel}';
+    final ageLabel = dev.lastSeenAgeLabel;
+    if (ageLabel.startsWith('synced ')) {
+      return 'Synced ${ageLabel.substring('synced '.length)}';
+    }
+    return ageLabel;
   }
 
   String get familyId => _session.activeFamily.value?.id ?? '';

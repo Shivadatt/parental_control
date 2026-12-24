@@ -40,9 +40,9 @@ String relativeTime(DateTime? value, {DateTime? now}) {
     return 'in ${ahead.inDays} d';
   }
   if (difference.inSeconds < 60) return 'Just now';
-  if (difference.inMinutes < 60) return '${difference.inMinutes} min ago';
-  if (difference.inHours < 24) return '${difference.inHours} h ago';
-  if (difference.inDays < 7) return '${difference.inDays} d ago';
+  if (difference.inMinutes < 60) return '${difference.inMinutes}\u00A0min\u00A0ago';
+  if (difference.inHours < 24) return '${difference.inHours}\u00A0h\u00A0ago';
+  if (difference.inDays < 7) return '${difference.inDays}\u00A0d\u00A0ago';
   return formatDate(value);
 }
 

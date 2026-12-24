@@ -82,11 +82,17 @@ class SplashController extends GetxController {
         error.value = AppException.network();
         return;
       }
-      if (_auth.isPasswordRecovery ||
-          _supabase.authCallbackError.value != null) {
+      final hasUnauthenticatedCallbackError =
+          _supabase.authCallbackError.value != null &&
+          _supabase.currentUser == null;
+      if (_auth.isPasswordRecovery || hasUnauthenticatedCallbackError) {
         await _leave();
         Get.offAllNamed(AppRoutes.resetPassword);
         return;
+      }
+      if (_supabase.authCallbackError.value != null &&
+          _supabase.currentUser != null) {
+        _supabase.clearAuthCallbackError();
       }
       final destination = await _flow.resolve();
       if (_disposed || _hasNavigated) return;

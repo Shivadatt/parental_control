@@ -20,6 +20,18 @@ String enforcementModeLabel(String? mode) {
 bool appSuspensionUnsupported(Device device) =>
     device.enforcementMode != 'device_owner';
 
+String policyErrorLabel(String raw) {
+  final normalized = raw.trim();
+  switch (normalized) {
+    case 'device_owner_required':
+      return 'Device Owner setup is required to suspend or block apps on this phone.';
+    case 'permission_denied':
+      return 'Required Android permission was denied on the child device.';
+    default:
+      return normalized.replaceAll('_', ' ');
+  }
+}
+
 String policyStatusLabel(
   PolicyEnforcementStatus status, {
   required bool enforcementAvailable,

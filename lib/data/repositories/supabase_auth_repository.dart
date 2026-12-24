@@ -41,6 +41,15 @@ class SupabaseAuthRepository implements AuthRepository {
   bool get isPasswordRecovery => _supabase.isPasswordRecovery.value;
 
   @override
+  bool get canDismissRecoverySafely => _supabase.canDismissRecoverySafely;
+
+  @override
+  int get recoveryEventVersion => _supabase.recoveryEventVersion.value;
+
+  @override
+  String? get preRecoveryUserId => _supabase.preRecoveryUserId;
+
+  @override
   Stream<void> get authChanges =>
       _supabase.authStateChanges.map<void>((_) {});
 
@@ -49,12 +58,18 @@ class SupabaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
+    _supabase.beginExplicitPasswordSignIn();
     try {
       await _supabase.client.auth.signInWithPassword(
         email: email.trim(),
         password: password,
       );
+      _supabase.completeExplicitPasswordSignIn(
+        succeeded: true,
+        userId: _supabase.currentUser?.id,
+      );
     } catch (error) {
+      _supabase.completeExplicitPasswordSignIn(succeeded: false);
       throw _mapError(error);
     }
   }
@@ -119,6 +134,11 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   void clearPasswordRecovery() {
     _supabase.clearPasswordRecovery();
+  }
+
+  @override
+  void clearAuthCallbackError() {
+    _supabase.clearAuthCallbackError();
   }
 
   @override

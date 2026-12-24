@@ -6,6 +6,9 @@ abstract class AuthRepository {
   String? get currentEmail;
   bool get isEmailVerified;
   bool get isPasswordRecovery => false;
+  bool get canDismissRecoverySafely => false;
+  int get recoveryEventVersion => 0;
+  String? get preRecoveryUserId => null;
   Stream<void> get authChanges;
 
   Future<void> signIn({required String email, required String password});
@@ -19,6 +22,7 @@ abstract class AuthRepository {
   Future<void> requestPasswordReset({required String email}) async {}
   Future<void> updatePassword({required String newPassword}) async {}
   void clearPasswordRecovery() {}
+  void clearAuthCallbackError() {}
   Future<void> resendVerificationEmail({String? email});
   Future<bool> refreshEmailVerification();
   Future<Profile?> fetchProfile();

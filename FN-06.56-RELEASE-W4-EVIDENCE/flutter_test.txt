@@ -1,0 +1,209 @@
+﻿fvm : Can't load Kernel binary: Invalid kernel binary format version (expected 125, found 130).
+At line:1 char:392
++ ... ing utf8; $analyzeExit = $LASTEXITCODE; fvm flutter test 2>&1 | Out-F ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Can't load Kern...25, found 130).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+00:00 +0: loading D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart
+00:00 +0: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: current-day valid snapshot preserves usage, remaining, and limit status
+00:00 +1: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:01 +2: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:01 +3: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:01 +4: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:02 +5: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:02 +6: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:02 +7: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:02 +8: D:/parentcontrol_app/test/features/app_restrictions/app_restrictions_quota_test.dart: previous-day snapshot renders stale state with source date and never shows 0 min or Reached as today
+00:02 +9: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:02 +10: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:02 +11: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:03 +12: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:03 +13: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:03 +14: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:03 +15: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:04 +16: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:04 +17: D:/parentcontrol_app/test/features/auth/app_auth_callback_error_widget_test.dart: Signed-out authCallbackError while ParentControlApp runs routes to ResetPasswordPage and retains error banner
+00:04 +18: D:/parentcontrol_app/test/features/auth/auth_and_session_test.dart: FN02-TC-001 to TC-003: Validators & Login Input FN02-TC-001 & TC-003: LoginPage shows validation errors and toggles password visibility
+00:05 +19: D:/parentcontrol_app/test/features/auth/fn06_52_regression_test.dart: FN-06.52 W2 — LoginPage Notice Semantics Success notice keeps BannerTone.success and Password updated title
+00:06 +20: D:/parentcontrol_app/test/features/auth/fn06_52_regression_test.dart: FN-06.52 W2 — LoginPage Notice Semantics Success notice keeps BannerTone.success and Password updated title
+00:06 +21: D:/parentcontrol_app/test/features/auth/fn06_52_regression_test.dart: FN-06.52 W2 — LoginPage Notice Semantics Success notice keeps BannerTone.success and Password updated title
+00:06 +22: D:/parentcontrol_app/test/features/auth/fn06_52_regression_test.dart: FN-06.52 W2 — LoginPage Notice Semantics Success notice keeps BannerTone.success and Password updated title
+00:06 +23: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +24: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +25: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +26: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +27: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +28: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +29: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +30: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +31: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +32: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +33: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +34: D:/parentcontrol_app/test/features/auth/fn06_56_w4_recovery_hardening_test.dart: Auth-state error during genuine signed-in recovery preserves recovery state and surfaces non-destructive notice
+00:07 +35: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:07 +36: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:07 +37: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +38: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +39: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +40: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +41: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +42: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +43: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +44: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +45: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +46: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +47: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +48: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:08 +49: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:09 +50: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001: Tapping Forgot password? on LoginPage navigates to ForgotPasswordPage
+00:09 +51: D:/parentcontrol_app/test/features/auth/fn06_52_regression_test.dart: FN-06.52 W5 — authCallbackError on ResetPasswordPage & Splash Signed-in user already on ResetPasswordPage clears stale authCallbackError without navigating away
+00:09 +52: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001b: ForgotPasswordPage prefills email, shows role banner, and uses parentcontrol://auth-callback
+00:09 +53: D:/parentcontrol_app/test/features/auth/forgot_password_test.dart: FN02-FP-001 to FP-010: Forgot Password Flow FN02-FP-001b: ForgotPasswordPage prefills email, shows role banner, and uses parentcontrol://auth-callback
+00:09 +54: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:10 +55: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:11 +56: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:11 +57: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:11 +58: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:11 +59: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:11 +60: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:11 +61: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:12 +62: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:12 +63: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:12 +64: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:12 +65: D:/parentcontrol_app/test/features/auth/reset_password_page_widget_test.dart: Cancel and return to app is hidden for cold-start recovery (canCancelToApp == false)
+00:13 +66: D:/parentcontrol_app/test/features/child/child_home_refresh_ux_test.dart: ChildHomeTab displays Refresh this phone, cadence helper text, and preserves refresh callback
+00:13 +67: D:/parentcontrol_app/test/features/child/child_home_refresh_ux_test.dart: ChildHomeTab displays Refresh this phone, cadence helper text, and preserves refresh callback
+00:13 +68: D:/parentcontrol_app/test/features/child/child_home_refresh_ux_test.dart: ChildHomeTab displays Refresh this phone, cadence helper text, and preserves refresh callback
+00:13 +69: D:/parentcontrol_app/test/features/child/child_home_refresh_ux_test.dart: ChildHomeTab displays Refresh this phone, cadence helper text, and preserves refresh callback
+00:13 +70: D:/parentcontrol_app/test/features/child/child_home_refresh_ux_test.dart: ChildHomeTab displays Refresh this phone, cadence helper text, and preserves refresh callback
+00:13 +71: D:/parentcontrol_app/test/features/child/child_home_refresh_ux_test.dart: ChildHomeTab displays Refresh this phone, cadence helper text, and preserves refresh callback
+00:13 +72: D:/parentcontrol_app/test/features/child/child_requests_tab_test.dart: Requests tab empty state omits Open requests CTA, keeps bottom nav, and refreshes cleanly
+00:13 +73: D:/parentcontrol_app/test/features/child/child_requests_tab_test.dart: Requests tab empty state omits Open requests CTA, keeps bottom nav, and refreshes cleanly
+00:13 +74: D:/parentcontrol_app/test/features/child/child_requests_tab_test.dart: Requests tab empty state omits Open requests CTA, keeps bottom nav, and refreshes cleanly
+00:14 +75: D:/parentcontrol_app/test/features/child/child_requests_tab_test.dart: Requests tab empty state omits Open requests CTA, keeps bottom nav, and refreshes cleanly
+00:14 +76: D:/parentcontrol_app/test/features/child/child_requests_tab_test.dart: Requests tab empty state omits Open requests CTA, keeps bottom nav, and refreshes cleanly
+00:14 +77: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:14 +78: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:14 +79: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:14 +80: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +81: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +82: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +83: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +84: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +85: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +86: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +87: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +88: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +89: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +90: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:16 +91: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:17 +92: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:18 +93: D:/parentcontrol_app/test/features/child/child_settings_consent_test.dart: FN06.03A-01..22: Audio & Video switches remain interactive in both ON and OFF states and update independently
+00:18 +94: D:/parentcontrol_app/test/features/devices/device_enforcement_presentation_test.dart: FN02.06 Parent DeviceDetailPage presentation unmanaged device with acknowledged empty Policy v1 shows Acknowledged by device and Not enforced
+00:18 +95: D:/parentcontrol_app/test/features/devices/device_enforcement_presentation_test.dart: FN02.06 Parent DeviceDetailPage presentation unmanaged device with acknowledged empty Policy v1 shows Acknowledged by device and Not enforced
+00:18 +96: D:/parentcontrol_app/test/features/devices/device_enforcement_presentation_test.dart: FN02.06 Parent DeviceDetailPage presentation unmanaged device with acknowledged empty Policy v1 shows Acknowledged by device and Not enforced
+00:19 +97: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +98: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +99: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +100: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +101: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +102: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +103: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +104: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +105: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:19 +106: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +107: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +108: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +109: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +110: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +111: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +112: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +113: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +114: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +115: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +116: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +117: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +118: D:/parentcontrol_app/test/features/family/family_page_test.dart: BUG-FN04-02: FamilyPage route re-entry & stale state Route re-entry triggers refresh and replaces stale Offline device state
+00:21 +119: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:21 +120: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:21 +121: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:21 +122: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:21 +123: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:21 +124: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:21 +125: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:21 +126: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +127: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +128: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +129: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +130: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +130: D:/parentcontrol_app/test/features/remote_assistance/remote_session_controller_fixes_test.dart: FN06.15-5: _stopLocalTracksByKind continues remaining senders when both removeTrack and replaceTrack(null) throw
+_stopLocalTracksByKind(audio) sender.replaceTrack(null) error: Exception: replaceTrack failed
+#0      When.thenThrow.<anonymous closure> (package:mocktail/src/mocktail.dart:249:7)
+#1      Mock.noSuchMethod (package:mocktail/src/mocktail.dart:131:37)
+#2      _MockRTCRtpSender.replaceTrack (file:///D:/parentcontrol_app/test/features/remote_assistance/remote_session_controller_fixes_test.dart:34:7)
+#3      RemoteSessionController._stopLocalTracksByKind (package:parent_control/features/remote_assistance/remote_session_controller.dart:3005:30)
+<asynchronous suspension>
+#4      RemoteSessionController.revokeModalityConsent (package:parent_control/features/remote_assistance/remote_session_controller.dart:3158:7)
+<asynchronous suspension>
+#5      RemoteSessionController.revokeModalityConsentForTest (package:parent_control/features/remote_assistance/remote_session_controller.dart:572:5)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///D:/parentcontrol_app/test/features/remote_assistance/remote_session_controller_fixes_test.dart:1558:7)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+00:22 +131: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +132: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +133: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +134: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +135: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +136: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +137: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +138: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +139: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +140: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +141: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +142: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +143: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +144: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +145: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +146: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:22 +147: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:23 +148: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:23 +149: D:/parentcontrol_app/test/features/pairing/pairing_redeem_page_test.dart: AV092-TEST-001: empty input shows required validation
+00:23 +150: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +151: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +152: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +153: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +154: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +155: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +156: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +157: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +158: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +159: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +160: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:23 +161: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:24 +162: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:24 +163: D:/parentcontrol_app/test/features/remote_assistance/remote_session_page_widget_test.dart: applies SafeArea(top: false) so ListView and DEBUG RTP stay above bottom gesture inset
+00:25 +164: D:/parentcontrol_app/test/features/safety_alerts/parent_alerts_tab_test.dart: applies SafeArea top inset once so Alerts title and Refresh sit below status bar and supports empty state and refresh
+00:25 +165: D:/parentcontrol_app/test/features/safety_alerts/parent_alerts_tab_test.dart: applies SafeArea top inset once so Alerts title and Refresh sit below status bar and supports empty state and refresh
+00:25 +166: D:/parentcontrol_app/test/features/safety_alerts/parent_alerts_tab_test.dart: applies SafeArea top inset once so Alerts title and Refresh sit below status bar and supports empty state and refresh
+00:25 +167: D:/parentcontrol_app/test/features/safety_alerts/parent_alerts_tab_test.dart: applies SafeArea top inset once so Alerts title and Refresh sit below status bar and supports empty state and refresh
+00:25 +168: D:/parentcontrol_app/test/features/safety_alerts/parent_alerts_tab_test.dart: applies SafeArea top inset once so Alerts title and Refresh sit below status bar and supports empty state and refresh
+00:25 +169: D:/parentcontrol_app/test/features/safety_alerts/parent_alerts_tab_test.dart: applies SafeArea top inset once so Alerts title and Refresh sit below status bar and supports empty state and refresh
+00:26 +170: D:/parentcontrol_app/test/features/screen_time/screen_time_layout_test.dart: adds bottom MediaQuery padding once so final content scrolls completely above gesture navigation pill
+00:26 +171: D:/parentcontrol_app/test/features/screen_time/screen_time_layout_test.dart: adds bottom MediaQuery padding once so final content scrolls completely above gesture navigation pill
+00:26 +172: D:/parentcontrol_app/test/features/screen_time/screen_time_layout_test.dart: adds bottom MediaQuery padding once so final content scrolls completely above gesture navigation pill
+00:26 +173: D:/parentcontrol_app/test/features/screen_time/screen_time_layout_test.dart: adds bottom MediaQuery padding once so final content scrolls completely above gesture navigation pill
+00:26 +174: D:/parentcontrol_app/test/features/screen_time/screen_time_layout_test.dart: adds bottom MediaQuery padding once so final content scrolls completely above gesture navigation pill
+00:26 +175: D:/parentcontrol_app/test/features/screen_time/screen_time_layout_test.dart: adds bottom MediaQuery padding once so final content scrolls completely above gesture navigation pill
+00:26 +176: D:/parentcontrol_app/test/features/screen_time/screen_time_layout_test.dart: adds bottom MediaQuery padding once so final content scrolls completely above gesture navigation pill
+00:28 +177: D:/parentcontrol_app/test/features/screen_time/screen_time_refresh_ux_test.dart: ScreenTimePage shows upload cadence helper for Recent, Stale, and No upload states and preserves Refresh callback
+00:29 +178: D:/parentcontrol_app/test/features/settings/parent_settings_tab_widget_test.dart: AppBar respects top status-bar inset, Account sits below AppBar, and Refresh calls controller.refresh()
+00:30 +179: D:/parentcontrol_app/test/features/settings/parent_settings_tab_widget_test.dart: (tearDownAll)
+00:30 +179: All tests passed!

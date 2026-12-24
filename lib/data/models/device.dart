@@ -386,6 +386,21 @@ class Device {
   bool get isActive => status == DeviceStatus.active;
   bool get isRevoked => status == DeviceStatus.revoked;
 
+  /// Human-readable platform label (never raw lowercase wire value).
+  String get platformLabel {
+    switch (platform.trim().toLowerCase()) {
+      case 'android':
+        return 'Android';
+      case 'ios':
+        return 'iOS';
+      case '':
+        return 'Unknown';
+      default:
+        final trimmed = platform.trim();
+        return '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
+    }
+  }
+
   /// GuardianService sends a heartbeat every minute
   /// (`HEARTBEAT_MS` in `GuardianService.kt`). This covers two full beats plus
   /// one minute of scheduling grace so a frozen or disconnected child stops

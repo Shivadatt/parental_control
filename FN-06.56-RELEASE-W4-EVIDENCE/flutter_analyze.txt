@@ -1,0 +1,9 @@
+﻿fvm : Can't load Kernel binary: Invalid kernel binary format version (expected 125, found 130).
+At line:1 char:228
++ ... .56-RELEASE-W4-EVIDENCE' | Out-Null; fvm flutter analyze 2>&1 | Out-F ...
++                                          ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Can't load Kern...25, found 130).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Analyzing parentcontrol_app...                                  
+No issues found! (ran in 14.1s)

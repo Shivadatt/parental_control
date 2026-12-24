@@ -29,7 +29,19 @@ class ParentSettingsTab extends StatelessWidget {
           edgeApi: Get.find<EdgeApi>(),
         ),
       ),
-      builder: (controller) => SettingsBody(controller: controller),
+      builder: (controller) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Settings'),
+          actions: [
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: () => controller.refresh(),
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        body: SettingsBody(controller: controller),
+      ),
     );
   }
 }

@@ -63,6 +63,7 @@ class _LoginPageState extends State<LoginPage> {
               child: Obx(() {
                 final error = _controller.error.value;
                 final notice = routeString('notice')?.trim() ?? '';
+                final errorNotice = routeString('errorNotice')?.trim() ?? '';
                 final intendedRole = _controller.intendedRole.value;
                 return Form(
                   key: _formKey,
@@ -81,7 +82,16 @@ class _LoginPageState extends State<LoginPage> {
                                 'by the server after sign-in.',
                           ),
                         ),
-                      if (notice.isNotEmpty)
+                      if (errorNotice.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: InfoBanner(
+                            tone: BannerTone.danger,
+                            title: 'Sign-out error',
+                            message: errorNotice,
+                          ),
+                        )
+                      else if (notice.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: InfoBanner(

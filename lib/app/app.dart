@@ -18,6 +18,58 @@ class ParentControlApp extends StatefulWidget {
 class _ParentControlAppState extends State<ParentControlApp> {
   Worker? _recoveryWorker;
   Worker? _authErrorWorker;
+  bool _isRedirectingToReset = false;
+
+  void _navigateToResetOnce() {
+    if (_isRedirectingToReset || Get.currentRoute == AppRoutes.resetPassword) {
+      return;
+    }
+    _isRedirectingToReset = true;
+    try {
+      Get.offAllNamed(AppRoutes.resetPassword);
+    } finally {
+      _isRedirectingToReset = false;
+    }
+  }
+
+  void _surfaceCallbackErrorNonDestructively(
+    SupabaseService supabase,
+    dynamic callbackError,
+  ) {
+    supabase.clearAuthCallbackError();
+    if (Get.context != null && !Get.isSnackbarOpen) {
+      Get.snackbar(
+        'Authentication link error',
+        callbackError.message,
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 5),
+      );
+    }
+  }
+
+  void _handleRecoveryState(SupabaseService supabase) {
+    final callbackError = supabase.authCallbackError.value;
+    if (supabase.isPasswordRecovery.value) {
+      _navigateToResetOnce();
+      if (callbackError != null &&
+          supabase.currentUser != null &&
+          Get.currentRoute != AppRoutes.splash) {
+        _surfaceCallbackErrorNonDestructively(supabase, callbackError);
+      }
+      return;
+    }
+    if (callbackError == null) return;
+    // Unrelated/expired callback errors must NOT wipe an already-authenticated
+    // Parent or Child session (including while already on ResetPasswordPage);
+    // clear the stale error and surface a non-destructive notice instead.
+    if (supabase.currentUser != null && Get.currentRoute != AppRoutes.splash) {
+      _surfaceCallbackErrorNonDestructively(supabase, callbackError);
+      return;
+    }
+    if (supabase.currentUser == null) {
+      _navigateToResetOnce();
+    }
+  }
 
   @override
   void initState() {
@@ -27,26 +79,17 @@ class _ParentControlAppState extends State<ParentControlApp> {
       _recoveryWorker = ever<bool>(supabase.isPasswordRecovery, (
         bool isRecovery,
       ) {
-        if (isRecovery && Get.currentRoute != AppRoutes.resetPassword) {
-          Get.offAllNamed(AppRoutes.resetPassword);
-        }
+        if (isRecovery) _navigateToResetOnce();
       });
       _authErrorWorker = ever<dynamic>(supabase.authCallbackError, (
         dynamic callbackError,
       ) {
-        if (callbackError != null &&
-            Get.currentRoute != AppRoutes.resetPassword) {
-          Get.offAllNamed(AppRoutes.resetPassword);
-        }
+        if (callbackError != null) _handleRecoveryState(supabase);
       });
       // Handle recovery/callback-error events emitted before initState ran.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        if ((supabase.isPasswordRecovery.value ||
-                supabase.authCallbackError.value != null) &&
-            Get.currentRoute != AppRoutes.resetPassword) {
-          Get.offAllNamed(AppRoutes.resetPassword);
-        }
+        _handleRecoveryState(supabase);
       });
     }
   }
